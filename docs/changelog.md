@@ -2,7 +2,45 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-11-26.
+**Last updated**: 2026-12-02.
+
+## v0.337.6 - The threat model page describes the plugin that ships
+
+**2026-12-02.** Documentation and one test. One page found wrong by reading the newcomer pages against six
+questions a reviewer asks before trusting an AI setup (what it can read, what it can change, who approves
+the code, which checks are mandatory, what is logged, how a bad change is traced).
+
+- **What was wrong.** `docs/threat-model.md` carried "Last updated: 2026-05-11". Under secret leakage it
+  said "Defense. None at framework layer", while the README, `PRIVACY.md` and the system card describe the
+  scan at commit and push that shipped in 0.323.0. It named three hook events where the plugin registers
+  six. It pointed readers twice at a file in the maintainer's private repository.
+- **The secret-leakage section says what holds.** The scan at the agent's commit and push, that it has no
+  switch, and what it does not cover: a secret written to a file and never committed by the agent, a commit
+  or push made in your own terminal, a push made inside another command, hook output and MCP tool output.
+- **Three other threats carry what shipped since May.** Hook loading: a project file can no longer be
+  loaded in place of a hook's helper (0.322.4); a changed plugin cache is still not detected. Sub-agents: a
+  sub-agent's write to the canvas or the diamonds file is refused on Claude Code (0.330.0); what it reports
+  back is still not verified. The audit trail: a diamond's recorded decision cannot be removed or rewritten
+  (0.309.1); the decision log is still protected by convention and git history only.
+- **A new section, "Six questions a reviewer asks first".** Short answers with a link each. Two of them
+  were on no page in plain words: nobody reviews the agent's code under Mycelium (you approve reasons,
+  folders, releases and switches, and code review is yours to arrange), and tracing a bad change rests on
+  three records of different strength (git, the committed decision log, a local change log kept 90 days).
+- **The private pointers are gone.** The page says the Tier 2 and Tier 3 candidates are in the
+  maintainer's own backlog and to open an issue to ask where one stands.
+- **The system card's line on this page** gives the new review date.
+- **One stale sentence in the system card, found on the way.** §7 still said "since 0.322.3 the secret scan
+  covers writes to those files too" (the canvas, memory and decision log). That scan was removed in 0.323.0,
+  as §6 of the same card says. §7 now says a key in one of those files is caught at the agent's commit or
+  push, not when it is written.
+- **One test that went red on its own, fixed.** `tests/bash/test_session_start_reflexion_debt.sh` planted
+  a log row dated 2026-09-01. Session start trims activity-log rows older than 90 days, so from 2026-12-01
+  the hook trimmed the row before counting it and the test failed with no code changed. The row is now
+  dated two days before the run. The hook is unchanged, and a carried-over row inside retention is still
+  what the test checks.
+- **Not shown.** No attack was replayed for this re-read. Six of the seven threats were checked against the
+  shipped hooks by search, not by test, and the page says which file each check found. The outside sources
+  the page cites were not opened again. No hook, script or skill changed.
 
 ## v0.337.5 - A `git add` Mycelium cannot replay exactly refuses the command
 
