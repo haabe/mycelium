@@ -448,18 +448,32 @@ def _removed_marker(tool_name: str, tool_input, project_dir: str) -> str | None:
     return None
 
 
-def _decide_guarded(name: str, what: str, permission_mode: str | None) -> None:
-    """Ask the person, or refuse where nobody would be asked. `what` ends in "it" ("... it")."""
+_REMOVAL_EXAMPLE = "(for example, to remove Mycelium from this project)"
+#: Said where the write is refused and where the person is asked (0.337.7). Until then the
+#: message said only that the write "adds a comment", so an agent refused over a sentence in a
+#: documentation page read a correct stop as a misfire and reported it as one (dogfood,
+#: 2026-12-02). The scanner reads the text on the line and does not care what kind of line it is:
+#: tests/python/test_secrets_are_stopped_at_the_commit.py holds that against the real scanner.
+_ALLOW_ANYWHERE = ("The scanner passes any line that carries that text, a sentence in a "
+                   "documentation page as much as a comment in code, so naming it in prose counts. "
+                   "To describe it without writing it, call it the scanner's inline allow comment.")
+
+
+def _decide_guarded(name: str, what: str, permission_mode: str | None,
+                    example: str = _REMOVAL_EXAMPLE, also: str = "") -> None:
+    """Ask the person, or refuse where nobody would be asked. `what` ends in "it" ("... it").
+    `example` closes the ask; `also` is one more sentence both answers carry."""
     mode = str(permission_mode or "")
     runtime = os.environ.get("MYCELIUM_RUNTIME", "")
+    more = f" {also}" if also else ""
     if runtime in CANNOT_ASK or (mode and mode not in ASKS_A_HUMAN):
         why = (f"This runtime ({runtime}) cannot ask a person" if runtime in CANNOT_ASK
                else f"In this permission mode ({mode}) nobody is asked")
         decision("deny", f"Mycelium {name}: {what} is a person's decision. {why}, so the agent "
                          "cannot do it. If you want it, do it yourself in your own terminal, or "
-                         "set MYCELIUM_GUARD_STATE_EDIT=1 in your own shell.")
+                         f"set MYCELIUM_GUARD_STATE_EDIT=1 in your own shell.{more}")
     decision("ask", f"Mycelium {name}: {what} is a person's decision, not the agent's. Approve if "
-                    "you asked for it (for example, to remove Mycelium from this project).")
+                    f"you asked for it {example}.{more}")
 
 
 def guard_state_check(name: str, tool_name: str, tool_input, project_dir: str,
@@ -493,9 +507,11 @@ def guard_state_check(name: str, tool_name: str, tool_input, project_dir: str,
     if tool_name != "Bash":
         _settings_check(name, tool_input, project_dir, permission_mode)
         if INLINE_ALLOW in written_content(tool_input):
-            _decide_guarded(name, f"this write adds a `{INLINE_ALLOW}` comment, which tells the "
-                                  "secret scanner to pass the line it sits on; waving a finding "
-                                  "through", permission_mode)
+            _decide_guarded(name, f"this write puts the text `{INLINE_ALLOW}` in a file, which "
+                                  "tells the secret scanner to pass the line it sits on; waving "
+                                  "a finding through", permission_mode,
+                            example="(for example, for a sample value that is not a secret)",
+                            also=_ALLOW_ANYWHERE)
 
 
 def _sibling(module: str):
