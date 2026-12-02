@@ -968,6 +968,63 @@ def test_an_inline_allow_comment_asks_the_person(project):
     assert "secret scanner" in said["permissionDecisionReason"]
 
 
+# WHAT WAS WRONG (0.337.7). Nothing: the stop below is right. What was missing is the reason.
+# On 2026-12-02 an agent was refused an edit to a documentation page whose sentence named the
+# comment, read the refusal as a false positive, reworded, and reported a misfiring guard. The
+# message said the write "adds a comment" and nothing about prose. The first test holds the
+# reason against the real scanner, so that nobody narrows the guard to code comments on the
+# belief that prose is harmless; the next two hold what the message now says.
+
+ALLOW_TEXT = "gitleaks" + ":allow"
+PROSE = f"The scanner has an inline way past a finding, the {ALLOW_TEXT} comment."
+
+
+@needs_gitleaks
+@pytest.mark.parametrize("carrier", ["{line} and the {allow} comment is how to pass it.",
+                                     "{line}  # {allow}"], ids=["a sentence", "a code comment"])
+def test_the_scanner_passes_a_line_that_carries_the_text_whatever_kind_of_line(tmp_path, carrier):
+    """THE REASON THE GUARD DOES NOT LOOK AT WHAT KIND OF FILE OR LINE IT IS. If this goes red
+    because the scanner stopped honouring the text in prose, the guard may be narrowed; not
+    before."""
+    def found(text: str) -> bool:
+        folder = tmp_path / str(abs(hash(text)))
+        folder.mkdir()
+        (folder / "page.md").write_text(text + "\n")
+        done = subprocess.run([REAL, "dir", str(folder), "--no-banner", "--redact",
+                               "--exit-code", "7"], capture_output=True, text=True, check=False)
+        assert done.returncode in (0, 7), done.stderr
+        return done.returncode == 7
+
+    assert found(f"Set it like this: {LINE}"), "control: the scanner finds the bare line"
+    assert not found(carrier.format(line=f"Set it like this: {LINE}", allow=ALLOW_TEXT))
+
+
+@pytest.mark.parametrize("rel", ["docs/security.md", "README.md"])
+def test_naming_the_allow_comment_in_a_documentation_page_asks_and_says_why(project, rel):
+    """Not a false alarm (the test above). The message has to say so, or the agent it stops
+    reports a broken guard."""
+    said = _guard_gate(project, "Write", {"file_path": str(project / rel), "content": PROSE + "\n"})
+    assert said.get("permissionDecision") == "ask"
+    why = said["permissionDecisionReason"]
+    assert "a sentence in a documentation page" in why and "naming it in prose counts" in why
+    assert "inline allow comment" in why, "it does not say how to describe it without writing it"
+    assert "remove Mycelium" not in why, "the example belongs to another stop"
+
+
+def test_where_nobody_is_asked_the_refusal_carries_the_same_reason(project):
+    refused = _guard_gate(project, "Write", {"file_path": str(project / "README.md"),
+                                             "content": PROSE + "\n"}, mode="bypassPermissions")
+    assert refused.get("permissionDecision") == "deny"
+    assert "naming it in prose counts" in refused["permissionDecisionReason"]
+
+
+def test_control_describing_the_comment_without_its_text_is_not_asked_about(project):
+    """The way out the message names has to work."""
+    page = "The scanner has an inline way past a finding, its inline allow comment.\n"
+    assert _guard_gate(project, "Write", {"file_path": str(project / "README.md"),
+                                          "content": page}) == {}
+
+
 def test_control_an_ordinary_edit_is_not_asked_about(project):
     edit = {"file_path": str(project / "app.py"), "old_string": "x = 1", "new_string": "x = 2"}
     assert _guard_gate(project, "Edit", edit) == {}
