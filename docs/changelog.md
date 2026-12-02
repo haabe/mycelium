@@ -4,6 +4,39 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-02.
 
+## v0.337.8 - The pages say an undated skip's 14 days can be restarted, and a candidate that reads landed on its first day is told why
+
+**2026-12-02.** Two pages, one message and its tests. No gate fires differently.
+
+- **The 14 days of an undated delivery skip.** A `delivery-skip-ack` with no date or scope lifts the build
+  and release gates for 14 days, counted from a date Mycelium writes to
+  `.claude/state/skip-ack-legacy-since` the first time it sees the ack (since 0.293.0). The ack is guard
+  state; the date file is not. An agent can remove or rewrite it with nobody asked, and the 14 days start
+  again. One of three blind readers of 0.337.5 found this and it was replayed on the release. The system
+  card and the hooks page described the ack as the user's decision and did not say this; both say it now.
+  An ack that carries `recorded_at` is counted from that date, inside the guarded file, and is not affected.
+- **Why the pages changed and the gate did not.** The maintainer's bar for this line of work, set on
+  2026-10-12, was that if a final round of blind reads still found something new, the promises would be cut
+  down to what holds and no more work would go into making the gates match them. The final round found
+  this. So the page is corrected and the file stays as it is.
+- **A candidate that reads LANDED on the day it was surfaced.** `check_upstream_candidates.py` compares an
+  open candidate's probe with the tree and says LANDED when the probe no longer describes it. On the
+  dogfood project an open candidate was filed six times (2026-10-09 to 2026-12-02) with its probe
+  describing the tree after the fix, copied from the shipped entry above it. The check caught each one, with
+  a message about closing shipped work. For an entry whose `surfaced` date is today it now adds that the
+  likelier cause is the probe's direction, and which way it must point: `expect: present` for text that is
+  the defect itself, `expect: absent` for words only the fix would add. `--today` sets the day, for tests.
+- **Tests.** One holds the note on a same-day entry. Two controls: an entry surfaced on an earlier day gets
+  no note, and a same-day entry that agrees with the tree gets none.
+- **Alternative considered and not taken, for the skip: make the date file guard state.** It is a small
+  change and it would close the route. It is not taken because the bar above says so, and because the
+  undated ack is a leftover form that ends by itself 14 days after a project first meets it; a project
+  that writes a dated ack never has the file.
+- **Alternative considered and not taken, for the probe: one probe meaning for every status.** Making
+  `verify` always describe the fixed tree would remove the trap. It would also turn every open entry in
+  every existing registry around, and an unconverted one would read LANDED. A note at the moment of the
+  slip costs nothing to existing registries.
+
 ## v0.337.7 - The stop on the scanner's allow comment says that prose counts
 
 **2026-12-02.** Wording of one message, and tests. When the guard fires is unchanged.

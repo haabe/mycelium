@@ -176,3 +176,58 @@ def test_an_open_like_candidate_without_a_scenario_still_fails_strict(scripts_pa
         args = ["--registry", str(reg), "--framework-root", str(tree), "--strict"]
         assert mod.main(args) == 1, status
         assert "NO DIFFERENT-BUILDER SCENARIO" in capsys.readouterr().out
+
+
+# --- 0.337.8: a candidate that reads LANDED on the day it was surfaced ---------------------
+# On the dogfood project the same slip was logged six times between 2026-10-09 and
+# 2026-12-02: an open candidate filed with its probe describing the tree after the fix, which
+# the check reads as shipped. Each was caught here, and each cost a failed run with a message
+# about a backlog. For an entry surfaced today the likelier cause is the probe's direction.
+
+def _same_day_registry(tmp_path, surfaced):
+    reg = tmp_path / "registry.yml"
+    reg.write_text(
+        "candidates:\n"
+        "  - id: filed-just-now\n"
+        f"    surfaced: '{surfaced}'\n"
+        "    summary: fixture\n"
+        "    different_builder: someone else on another product\n"
+        "    status: open\n"
+        "    verify:\n"
+        "      file: marker.txt\n"
+        "      pattern: 'WORDS_ONLY_THE_FIX_ADDS'\n"
+        "      expect: present\n"
+    )
+    return reg
+
+
+def test_landed_on_the_day_it_was_surfaced_says_which_way_the_probe_points(
+        scripts_path, tmp_path, capsys):
+    mod = _import(scripts_path)
+    tree = _tree(tmp_path, "the defect is still here\n")
+    reg = _same_day_registry(tmp_path, "2026-12-02")
+    mod.main(["--registry", str(reg), "--framework-root", str(tree), "--today", "2026-12-02"])
+    out = capsys.readouterr().out
+    assert "LANDED  filed-just-now" in out
+    assert "surfaced today" in out
+    assert "true while the candidate is open" in out
+
+
+def test_control_landed_on_a_later_day_gets_no_such_line(scripts_path, tmp_path, capsys):
+    mod = _import(scripts_path)
+    tree = _tree(tmp_path, "the defect is still here\n")
+    reg = _same_day_registry(tmp_path, "2026-11-30")
+    mod.main(["--registry", str(reg), "--framework-root", str(tree), "--today", "2026-12-02"])
+    out = capsys.readouterr().out
+    assert "LANDED  filed-just-now" in out
+    assert "surfaced today" not in out
+
+
+def test_control_an_open_candidate_surfaced_today_that_agrees_gets_no_such_line(
+        scripts_path, tmp_path, capsys):
+    mod = _import(scripts_path)
+    tree = _tree(tmp_path, "WORDS_ONLY_THE_FIX_ADDS\n")
+    reg = _same_day_registry(tmp_path, "2026-12-02")
+    mod.main(["--registry", str(reg), "--framework-root", str(tree), "--today", "2026-12-02"])
+    out = capsys.readouterr().out
+    assert "surfaced today" not in out

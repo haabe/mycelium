@@ -31,6 +31,7 @@ green summary would rebuild the problem inside the fix.
 from __future__ import annotations
 
 import argparse
+import datetime
 import glob as globlib
 import json
 import os
@@ -213,13 +214,40 @@ def _report_rule_counts(results: list) -> None:
         print(f"  {n:4d}  {rule}{extra}")
 
 
+# 0.337.8. Six times on the dogfood project (2026-10-09 to 2026-12-02) an open candidate was
+# filed with its probe describing the tree AFTER the fix, and the check read it as shipped.
+SAME_DAY_NOTE = (
+    "      surfaced today: a change rarely ships the day it is found, so check\n"
+    "      which way the probe points before closing this. The probe of an open\n"
+    "      candidate must be true while the candidate is open: `expect: present`\n"
+    "      for text that is the defect itself, `expect: absent` for words only\n"
+    "      the fix would add. A shipped entry's probe reads the other way, so\n"
+    "      do not copy one from a shipped entry.")
+
+
+def _print_landed(landed: list[dict], today: str) -> None:
+    if not landed:
+        return
+    print("\nLANDED — these are marked open but the change is IN THE TREE. This is the\n"
+          "whole point of the file: shipped work reading as open is what made the pile\n"
+          "look like a backlog. Close them, or say why the probe is wrong:")
+    for e in landed:
+        head = _first_line(e.get("summary"))
+        print(f"  {e['id']}  (surfaced {e.get('surfaced', '?')}) — {head}")
+        if str(e.get("surfaced")) == today:
+            print(SAME_DAY_NOTE)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--registry", default=str(DEFAULT_REGISTRY))
     ap.add_argument("--framework-root", default=None)
     ap.add_argument("--strict", action="store_true",
                     help="exit 1 on LANDED, REGRESSED, or a new candidate with no scenario")
+    ap.add_argument("--today", default=None,
+                    help="YYYY-MM-DD; the day a LANDED entry is compared with (default: today)")
     args = ap.parse_args(argv)
+    today = args.today or datetime.datetime.now().astimezone().date().isoformat()
 
 
     reg_path = Path(args.registry)
@@ -260,13 +288,7 @@ def main(argv: list[str] | None = None) -> int:
     regressed = [e for e, v, _ in results if v == REGRESSED]
     unver = [e for e, v, _ in results if v in (UNVERIFIABLE, UNREADABLE)]
 
-    if landed:
-        print("\nLANDED — these are marked open but the change is IN THE TREE. This is the\n"
-              "whole point of the file: shipped work reading as open is what made the pile\n"
-              "look like a backlog. Close them, or say why the probe is wrong:")
-        for e in landed:
-            head = _first_line(e.get("summary"))
-            print(f"  {e['id']}  (surfaced {e.get('surfaced', '?')}) — {head}")
+    _print_landed(landed, today)
     if regressed:
         print("\nREGRESSED — marked shipped, but the probe can no longer find it:")
         for e in regressed:
