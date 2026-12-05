@@ -52,24 +52,43 @@ def root_line(root: str) -> str:
             "commands in.")
 
 
-def split(text: str, root: str) -> list[str]:
+def python_line(own: str) -> str:
+    """Said only where the hooks fell back to Mycelium's own Python (v0.337.9): the skills tell
+    the agent to run scripts with `python3`, and on such a machine that one cannot read YAML."""
+    return (f"On this machine `python3` has no PyYAML, and Mycelium's own Python is {own}. "
+            "Wherever a Mycelium file tells you to run one of its scripts with `python3`, run it "
+            "with that path in place of `python3`: the scripts read YAML and fail without it. "
+            "(`validate_canvas.py` also needs jsonschema and referencing, which that environment "
+            "does not hold; it says so when it runs.)")
+
+
+def split(text: str, root: str, own_python: str = "") -> list[str]:
     """Greedy split between `## ` sections; each returned part includes its header."""
     text = text.replace(ROOT_LITERAL, root).strip()
     sections = [s.strip() for s in re.split(r"(?m)^(?=## )", text) if s.strip()]
-    budget = PART_LIMIT - len(header(9, 9)) - len(root_line(root)) - 4  # worst-case header room
+    # Room for the lines above the sections: `rest` is the worst-case header room every part has
+    # had since 0.310.16, kept so the split does not move. Part 1 alone also carries, on a
+    # machine that needs it, the interpreter line; it is counted whether or not this machine
+    # needs it, with room for a long path, so --check in CI holds for the machine that does.
+    rest = PART_LIMIT - len(header(9, 9)) - len(root_line(root)) - 4
+    first = rest - len(python_line(own_python or "x" * 160)) - 2
     groups: list[list[str]] = [[]]
     for sec in sections:
+        budget = first if len(groups) == 1 else rest
+        if groups[-1] and len("\n\n".join(groups[-1] + [sec])) > budget:
+            groups.append([])
+            budget = rest
         if len(sec) > budget:
             raise ValueError(f"a contract section is {len(sec)} characters, over the "
                              f"{budget} a part can hold: "
                              f"{sec.splitlines()[0][:80]!r}")
-        if groups[-1] and len("\n\n".join(groups[-1] + [sec])) > budget:
-            groups.append([])
         groups[-1].append(sec)
     n = len(groups)
     parts = []
     for k, g in enumerate(groups, 1):
         lead = [header(k, n)] + ([root_line(root)] if k == 1 else [])
+        if k == 1 and own_python:
+            lead.append(python_line(own_python))
         parts.append("\n\n".join(lead + g))
     return parts
 
@@ -80,11 +99,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--check", action="store_true",
                     help="fail if the contract does not fit the handlers")
     ap.add_argument("--contract", default=str(CONTRACT))
+    ap.add_argument("--own-python", default="",
+                    help="path of Mycelium's own Python, given by contract-part.sh when the hooks "
+                         "use it because the python3 on PATH has no PyYAML")
     args = ap.parse_args(argv)
 
     try:
         text = Path(args.contract).read_text(encoding="utf-8")
-        parts = split(text, str(PLUGIN_ROOT))
+        parts = split(text, str(PLUGIN_ROOT), args.own_python)
     except (OSError, ValueError) as e:
         if args.check:
             print(f"contract parts: FAIL: {e}")

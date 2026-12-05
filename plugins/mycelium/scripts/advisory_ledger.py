@@ -104,6 +104,7 @@ UNCLEARABLE: frozenset[str] = frozenset({"decided-leaves-no-four-risks"})
 #: Ordered so that the more specific pattern wins where two could match.
 SIGNATURES: list[tuple[str, str]] = [
     ("state-file-broken", r"STATE-FILE BROKEN"),
+    ("canvas-not-read", r"CANVAS NOT READ"),
     ("bvssh-never-assessed", r"BVSSH health has never been assessed"),
     ("bvssh-overdue", r"BVSSH health check is \d+ days overdue"),
     ("bvssh-orphan-assessments", r"BVSSH assessment\(s\) .{0,200}? NOT in bvssh-health"),

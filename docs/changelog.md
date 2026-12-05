@@ -2,7 +2,60 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-02.
+**Last updated**: 2026-12-05.
+
+## v0.337.9 - Every hook reaches Mycelium's own Python, and a canvas that could not be read is no longer reported as never assessed
+
+**2026-12-05.** One change in the file every hook starts with, one in session start, one line in the
+contract's first part, and their tests. No gate decides differently.
+
+- **What was wrong.** The four gates find a Python with PyYAML through `scripts/_python.sh`: the
+  `python3` on `PATH` if it imports yaml, else the environment `/mycelium:setup` offers to create in
+  `${CLAUDE_PLUGIN_DATA}/pyenv`. Every other hook called a bare `python3`. On the dogfood project a
+  Python upgrade left `python3` without PyYAML for a week (found 2026-12-04). Session start then said
+  "BVSSH health has never been assessed" and "metrics have never been measured" about two canvas
+  files that both read 2026-11-21, and wrote both lines into the advisory ledger, from which the next
+  item was proposed. The read had failed, and the fallback for a failed read was the word "never".
+  Creating Mycelium's own environment did not change it, because session start never looked there.
+  The skills had the same gap one step on: they tell the agent to run scripts with `python3`, and
+  24 of the 31 scripts the canvas health check names failed on `import yaml`.
+- **Every hook reaches Mycelium's own Python.** `_hook_prelude.sh`, which every hook sources first,
+  points the hook's `python3` at that environment when it exists and the `python3` on `PATH` cannot
+  import yaml: the same order as `_python.sh`. A machine without the environment runs no extra
+  process; one with it pays one interpreter start per hook call. A project that is not a Mycelium
+  project is left before this, as before.
+- **Could not read is not never.** Session start asks once whether its Python can import yaml. When
+  it cannot, it says `CANVAS NOT READ`: the checks that read the canvas and the diamonds did not run,
+  the absence of a reminder is not a clean result, and how to fix it. Neither "never" line is said by
+  a check that read nothing. Both are still said where the file was read and holds no date. The new
+  line has its own id in the advisory ledger (`canvas-not-read`).
+- **The agent is told which Python.** Where the hooks fell back to Mycelium's own environment, the
+  contract's first part names that interpreter and says to run Mycelium's scripts with it in place of
+  `python3`. Only part 1 gives up room for the line; the other parts split where they did.
+  `/mycelium:setup` says the same for the session in which the environment is created.
+- **Not in this release.** `validate_canvas.py` also needs jsonschema and referencing. Setup's
+  environment holds PyYAML only, and the pages and the contract line now say so; the script already
+  says so when it runs. A false "never" line already recorded in a project's advisory ledger is not
+  withdrawn: the ledger marks it cleared at the first session start that reads the canvas.
+- **Alternatives considered.** (1) Change only the two fallbacks in session start to "could not be
+  read": true, and it leaves setup's environment serving four hooks while the checks beside them
+  stay dark. (2) Replace each bare `python3` in session start and the turn-end hook with the
+  resolver: about seventy call sites, and the next hook written would start from the same gap; the
+  prelude already defines `python3` for every hook, so one place holds it. (3) Rewrite the script
+  calls in the 22 skill files that name `python3`: the shell the agent runs commands in has no
+  `CLAUDE_PLUGIN_DATA`, so each call would need a path only the hooks know; one line from the hook
+  that knows it reaches every skill. (4) Have setup also install PyYAML into the user's own
+  `python3`: that changes a Python Mycelium does not own, which 0.290.0 chose not to do.
+- **For builders other than the one it was found on.** A new machine where the system `python3`
+  has never had PyYAML and setup's offer was accepted; a team whose members sit on different Python
+  managers, where one member's upgrade drops the package and the others see nothing; a non-developer
+  on a stock Mac who never installs Python packages by hand. `CLAUDE_PLUGIN_DATA` is
+  Claude Code's variable: on a runtime that does not set it there is no environment to fall back to,
+  and the change there is the truthful line alone.
+- **Tests.** Thirteen in `tests/python/test_hooks_reach_myceliums_own_python.py`. Seven are red on
+  0.337.8. Controls: an ordinary machine says neither line about a dated canvas and both about an
+  undated one; the environment is not started when the `python3` on `PATH` reads YAML; parts 2 to 4
+  never carry the interpreter line and split as before.
 
 ## v0.337.8 - The pages say an undated skip's 14 days can be restarted, and a candidate that reads landed on its first day is told why
 

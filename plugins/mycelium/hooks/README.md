@@ -338,7 +338,14 @@ The gates that read the diamonds and the canvas (`discovery-gate.sh`, `scale-loc
 `exposure-gate.sh`) need PyYAML, through `scripts/_python.sh`, which uses the `python3` on `PATH` or
 the environment `/mycelium:setup` offers to create in `${CLAUDE_PLUGIN_DATA}/pyenv` (PyYAML from
 PyPI, installed only if the user says yes). Without PyYAML those gates refuse with the reason rather
-than allow. `git` and `gh` are optional: the hooks that use them carry on without them. Nothing in
+than allow. Since 0.337.9 every other hook uses that environment too, when it exists and the
+`python3` on `PATH` has no PyYAML (`scripts/_hook_prelude.sh`, the same order; it costs one
+interpreter start per hook call, and only where the environment exists). With no PyYAML anywhere,
+`session-start.sh` says once that the canvas was not read (`CANVAS NOT READ`), where until 0.337.9
+it reported an assessment and a measurement as never made, and `contract-part.sh` names the
+environment's Python to the agent where the hooks fell back to it, for the scripts the skills
+call. The environment holds PyYAML only: `validate_canvas.py` also needs jsonschema and
+referencing, and says so when they are missing. `git` and `gh` are optional: the hooks that use them carry on without them. Nothing in
 the hooks installs software or reaches the network except `ci-signal` (Stop, SessionStart), which
 asks GitHub for the latest CI result through the user's own `gh` login; `MYCELIUM_CI_SIGNAL=off`
 turns it off. What Mycelium reads, writes and connects to is stated in full in

@@ -91,6 +91,24 @@ if [ "${MYCELIUM_PRELUDE_ANY_PROJECT:-}" != "1" ] && ! _mycelium_is_project "${C
   exit 0
 fi
 
+# EVERY HOOK REACHES MYCELIUM'S OWN PYTHON, NOT ONLY THE GATES (v0.337.9). The four gates find a
+# Python with PyYAML through scripts/_python.sh: the `python3` on PATH if it imports yaml, else the
+# environment /mycelium:setup creates in ${CLAUDE_PLUGIN_DATA}/pyenv. Every other hook called a
+# bare `python3`. So on a machine whose `python3` has no PyYAML (a new machine, or the week after
+# a Python upgrade, which is how it was found on 2026-12-04) setup's environment made the gates
+# work and nothing else: session start could not read the canvas and said an assessment "has
+# never" been made, and the turn-end checks that read YAML did nothing, without a word.
+# Same order as _python.sh. It is decided here, once per hook call, and only when that
+# environment exists: a machine without it runs no extra process, and a project that is not a
+# Mycelium project left this file above. The cost where it exists is one interpreter start.
+# `_mycelium_py` hands inline code to _safe_c.py for this interpreter as for the other.
+_MYCELIUM_OWN_PY="${CLAUDE_PLUGIN_DATA:+${CLAUDE_PLUGIN_DATA}/pyenv/bin/python}"
+if [ -n "$_MYCELIUM_OWN_PY" ] && [ -x "$_MYCELIUM_OWN_PY" ] \
+   && ! python3 -c 'import yaml' </dev/null >/dev/null 2>&1; then
+  python3() { _mycelium_py "$_MYCELIUM_OWN_PY" "$@"; }
+  _MYCELIUM_PY_IS_OWN=1  # read by contract-part.sh, which then names the interpreter to the agent
+fi
+
 _MYCELIUM_STATE_IGNORE_TEMPLATE="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)/state-gitignore.txt"
 
 mycelium_state_ignore() {
