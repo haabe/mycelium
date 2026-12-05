@@ -170,6 +170,19 @@ fi
 # (corrections.md 2026-06-12). This check keeps the fail-open behavior and
 # removes the silence: if the state file exists but does not parse, say so
 # first, before any defaulted check output.
+# CANNOT READ IS NOT "NEVER" (v0.337.9). Nearly every check below reads YAML. With no PyYAML
+# for `python3` (the prelude has already tried Mycelium's own environment) each of them fails and
+# falls back to its default, and two defaults were statements: "BVSSH health has never been
+# assessed" and "metrics have never been measured", both written to the advisory ledger as
+# findings. Found 2026-12-04 on a canvas whose two files read 2026-11-21, the week after a
+# Python upgrade left `python3` without PyYAML. So: ask once, say once what was not read, and
+# let neither "never" line be said by a check that read nothing.
+_SS_HAS_YAML=1
+python3 -c 'import yaml' </dev/null >/dev/null 2>&1 || _SS_HAS_YAML=0
+if [ "$_SS_HAS_YAML" -eq 0 ]; then
+  REMINDERS="${REMINDERS}CANVAS NOT READ: no Python with PyYAML is available to Mycelium on this machine, so the session-start checks that read the canvas and the diamonds did not run. Nothing here says whether an assessment, a measurement or a review is due, and the absence of a reminder below is not a clean result. Run /mycelium:setup (it installs PyYAML for Mycelium only, in the plugin's own data directory), or install it for your python3 (pip3 install pyyaml). "
+fi
+
 if [ -f "$PROJECT_DIR/.claude/diamonds/active.yml" ]; then
   PARSE_ERR=$(python3 -c "
 import yaml, sys
@@ -209,7 +222,9 @@ try:
 except Exception: print('never')
 " "$BVSSH_CANVAS" 2>/dev/null || echo "never")
 
-  if [ "$LAST_BVSSH" = "never" ] || [ "$LAST_BVSSH" = "null" ] || [ "$LAST_BVSSH" = "None" ]; then
+  if [ "$_SS_HAS_YAML" -eq 0 ]; then
+    :  # not read: said once above, and "never" is not what a failed read means
+  elif [ "$LAST_BVSSH" = "never" ] || [ "$LAST_BVSSH" = "null" ] || [ "$LAST_BVSSH" = "None" ]; then
     REMINDERS="${REMINDERS}BVSSH health has never been assessed. Consider running /bvssh-check. "
   else
     BVSSH_AGE=$(python3 -c "
@@ -866,7 +881,9 @@ try:
 except Exception: print('never')
 " "$METRICS_CANVAS" 2>/dev/null || echo "never")
 
-  if [ "$LAST_MEASURED" != "never" ] && [ "$LAST_MEASURED" != "null" ] && [ "$LAST_MEASURED" != "None" ]; then
+  if [ "$_SS_HAS_YAML" -eq 0 ]; then
+    :  # not read: said once above, and "never" is not what a failed read means
+  elif [ "$LAST_MEASURED" != "never" ] && [ "$LAST_MEASURED" != "null" ] && [ "$LAST_MEASURED" != "None" ]; then
     METRICS_AGE=$(python3 -c "
 from datetime import datetime
 import sys

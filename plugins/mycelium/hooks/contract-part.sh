@@ -9,5 +9,9 @@
 # last part prints nothing. Fail-open: a missing python3 or contract never blocks a session.
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v python3 >/dev/null 2>&1 || exit 0
-python3 "$here/../scripts/contract_parts.py" --part "${1:-1}" 2>/dev/null || true
+# The prelude sets _MYCELIUM_PY_IS_OWN when this hook's `python3` is Mycelium's own environment
+# because the one on PATH has no PyYAML (v0.337.9). Part 1 then names that interpreter, so the
+# scripts the skills tell the agent to run are run with it.
+python3 "$here/../scripts/contract_parts.py" --part "${1:-1}" \
+  ${_MYCELIUM_PY_IS_OWN:+--own-python "$_MYCELIUM_OWN_PY"} 2>/dev/null || true
 exit 0
