@@ -100,8 +100,9 @@ Two live defects were found and fixed at v0.83.0. `hooks.cursor.json` carried a 
 - Canvas files -> the skill that maps to the file (once per session per file)
 - An assumption-test instrument (`.claude/evals/assumption-tests/*.md`) -> `scripts/check_concurrent_instrument.py`: names an unscored `in_progress`/`waiting` human task on the same diamond that the instrument does not mention
 - `human-tasks.yml` -> `scripts/check_channel_map_read.py`: names an `outreach` task this write starts while `go-to-market.yml` is unopened this session (read log)
+- `human-tasks.yml` and `opportunities.yml` (since 0.337.10) -> `scripts/derive_closing_path.py --landed task|assumption`: names each input a diamond's stored closing path (`closes_on.inputs`) watches that has now landed, a task closed or an assumption given a verdict, and is not under `closes_on.fired` yet, with the command that re-derives the path (`CLOSING PATH INPUT LANDED`). It reads `active.yml`, and the canvas file only when an open diamond stores an open input of that kind; it writes nothing. Until 0.337.10 the landing was first reported by a later session start, to a session that did not hold the finding. A close or a verdict written by a shell command is not seen here; session start still reports it.
 
-The last two are the deterministic cases from a blind-scored retrodiction over founder-caught corrections (founder ruling 2026-11-12, scripts only). They are not muted by the once-per-session ledger; each goes quiet when what it asks for is done.
+The two before the last are the deterministic cases from a blind-scored retrodiction over founder-caught corrections (founder ruling 2026-11-12, scripts only). None of the three is muted by the once-per-session ledger; each goes quiet when what it asks for is done.
 
 Does NOT block. Nudges the agent toward quality checks by injecting reminders into context.
 
