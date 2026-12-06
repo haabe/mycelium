@@ -778,6 +778,108 @@ def _route_refs(existing: dict | None, diamond: dict | None = None) -> list[str]
     return refs
 
 
+def _landed_as(pi: dict, aidx: dict, tidx: dict) -> str:
+    """How a stored watched input has landed ("verdict held", "status completed"); "" if it has not.
+
+    Only a watched input that was OPEN when stored can land: an input first watched in a landed
+    state (a task already completed, a verdict already on record) is state, not news."""
+    pid = str(pi.get("id"))
+    prev_state = str(pi.get("state") or "").lower()
+    if pi.get("kind") == "assumption":
+        v = (aidx.get(pid) or {}).get("verdict")
+        if prev_state == "no verdict" and v not in (None, "", "pending"):
+            return f"verdict {v}"
+    elif pi.get("kind") == "task":
+        status = (tidx.get(pid) or {}).get("status")
+        if prev_state not in TERMINAL_TASK and str(status or "").lower() in TERMINAL_TASK:
+            return f"status {status}"
+    return ""
+
+
+def landed_unnoticed(root: Path, kind: str) -> list[dict]:
+    """Stored watched inputs of `kind` ("task" or "assumption") that have landed and are not
+    under `fired` yet: one {diamond, id, landed_as} per input. Reads, writes nothing (v0.337.10).
+
+    WHY (dogfood, 2026-12-06). `--write` stamps `on_close` on each watched task and `reader` on
+    each watched assumption: "the session that closes it re-runs derive_closing_path.py ... and
+    acts on the proposal it prints". Nothing read either stamp when the task closed or the verdict
+    was written, so the landing was first noticed by the next session start. Two tasks the
+    founder closed on 2026-12-02 were raised on 2026-12-05 as CLOSING PATH FIRED, "read its
+    findings against the gate", to a session that had none of the findings in front of it.
+    post-write-nudge.sh calls this after a write to human-tasks.yml or opportunities.yml, so the
+    session that makes the landing is the one told. The canvas file is read only when some open
+    diamond stores an open input of that kind: a project with no stored closing path pays for
+    one read of active.yml."""
+    active = root / ".claude" / "diamonds" / "active.yml"
+    if not active.exists():
+        return []
+    doc = load_yaml(active)
+    watched = []
+    for key in ("active_diamonds", "diamonds"):
+        for d in (doc.get(key) or []) if isinstance(doc, dict) else []:
+            if not isinstance(d, dict) or not d.get("id") or _not_derived_line(str(d["id"]), d):
+                continue
+            co = d.get("closes_on") if isinstance(d.get("closes_on"), dict) else {}
+            fired = {f.get("id") for f in (co.get("fired") or []) if isinstance(f, dict)}
+            kept = bool(hand_written(co))
+            watched += [
+                (str(d["id"]), i, kept)
+                for i in (co.get("inputs") or [])
+                if isinstance(i, dict) and i.get("kind") == kind and i.get("id") not in fired
+            ]
+    if not watched:
+        return []
+    canvas = root / ".claude" / "canvas"
+    name = "human-tasks.yml" if kind == "task" else "opportunities.yml"
+    data = load_yaml(canvas / name) if (canvas / name).exists() else {}
+    aidx = _assumption_index(data) if kind == "assumption" else {}
+    tidx = _task_index(data) if kind == "task" else {}
+    out = []
+    for did, i, kept in watched:
+        landed = _landed_as(i, aidx, tidx)
+        if landed:
+            out.append(
+                {"diamond": did, "id": str(i["id"]), "landed_as": landed, "not_storable": kept}
+            )
+    return out
+
+
+def landed_line(root: Path, kind: str) -> str:
+    """The line the post-write hook hands the agent; "" when nothing has landed unnoticed."""
+    found = landed_unnoticed(root, kind)
+    if not found:
+        return ""
+    by_diamond: dict[str, list[str]] = {}
+    for f in found:
+        by_diamond.setdefault(f["diamond"], []).append(f"{f['id']} ({f['landed_as']})")
+    not_storable = {f["diamond"] for f in found if f["not_storable"]}
+    parts = []
+    for did, items in by_diamond.items():
+        if did in not_storable:
+            # The re-derivation this line would ask for is refused on such a block (v0.322.1), so
+            # the input would never move under `fired` and the same advice would repeat for good.
+            parts.append(
+                f"{', '.join(items)} is named on {did}'s closing path and has landed. This "
+                f"session holds what it found, and the next one will not: read the finding "
+                f"against the gate it was waiting on now, then run /mycelium:diamond-progress "
+                f"{did} or record in the decision log why it chooses no path. The stored "
+                f"closes_on holds hand-written content, so the script will not store over it "
+                f"and this line repeats until that content is moved to a kept key (`python3 "
+                f'"{Path(__file__).resolve()}" --project-dir . --diamond-id {did} --write` '
+                f"names the places)."
+            )
+            continue
+        parts.append(
+            f"{', '.join(items)} is named on {did}'s closing path and has landed. This session "
+            f"holds what it found, and the next one will not: run `python3 "
+            f'"{Path(__file__).resolve()}" --project-dir . --diamond-id {did} --write` now, read '
+            f"the finding against the gate it was waiting on, then run /mycelium:diamond-progress "
+            f"{did}, or write `ruling:` and `ruled_at:` under its entry in "
+            f"`closes_on.fired` saying why it chooses no path."
+        )
+    return "CLOSING PATH INPUT LANDED: " + " ".join(parts)
+
+
 def build_closes_on(  # noqa: C901, PLR0912, PLR0915 — one derivation, three input kinds, two landings
     root: Path, did: str, today: str
 ) -> tuple[dict | None, dict | None]:
@@ -872,12 +974,7 @@ def build_closes_on(  # noqa: C901, PLR0912, PLR0915 — one derivation, three i
     for pid, pi in prev_inputs.items():
         if pid in already:
             continue
-        # Only a watched input that was OPEN when stored can fire: an input first watched in a
-        # landed state (a task already completed, a verdict already on record) is state, not news.
-        prev_state = str(pi.get("state") or "").lower()
-        if pi.get("kind") == "assumption" and prev_state != "no verdict":
-            continue
-        if pi.get("kind") == "task" and prev_state in TERMINAL_TASK:
+        if not _landed_as(pi, aidx, tidx):
             continue
         if pi.get("kind") == "assumption":
             a = aidx.get(str(pid)) or {}
@@ -1186,9 +1283,21 @@ def main(argv=None) -> int:
         action="store_true",
         help="store the derivation as closes_on on the diamond; stamp reader/on_close on inputs",
     )
+    ap.add_argument(
+        "--landed",
+        choices=("task", "assumption"),
+        default="",
+        help="print one line naming stored watched inputs of this kind that have landed and are "
+        "not under `fired` yet, or nothing; reads only (the post-write hook calls this)",
+    )
     ap.add_argument("--today", default=_dt.datetime.now(tz=_dt.timezone.utc).date().isoformat())
     args = ap.parse_args(argv)
     root = args.project_dir.resolve()
+    if args.landed:
+        line = landed_line(root, args.landed)
+        if line:
+            print(line)
+        return 0
     if args.all or (args.write and args.diamond_id):
         ids = all_diamond_ids(root) if args.all else [args.diamond_id]
         run_controller(root, ids, args.write, args.today)

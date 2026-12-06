@@ -121,6 +121,25 @@ case "$FILE_PATH" in
     ;;
 esac
 
+# A WATCHED INPUT THAT LANDS IS SAID AT THE WRITE THAT LANDS IT (v0.337.10). derive_closing_path.py
+# stamps `on_close` on each task and `reader` on each assumption a diamond's closing path watches:
+# "the session that closes it re-runs derive_closing_path.py and acts on the proposal". No hook and
+# no skill read either stamp, so the landing was first noticed by a later session start. Dogfood
+# 2026-12-06: two tasks closed on 2026-12-02 came back on 2026-12-05 as CLOSING PATH FIRED, asking
+# a session that held none of the findings to read them against a gate. Same rule as the two
+# checks above: said on every such write until the path is re-derived (the input then sits under
+# `fired` and this goes quiet), never once per session. Reads only. Advisory.
+LANDED=""
+case "$FILE_PATH" in
+  *".claude/canvas/human-tasks.yml") LANDED_KIND=task ;;
+  *".claude/canvas/opportunities.yml") LANDED_KIND=assumption ;;
+  *) LANDED_KIND="" ;;
+esac
+if [ -n "$LANDED_KIND" ]; then
+  LANDED="$(python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/derive_closing_path.py" --project-dir "$PROJECT_DIR" --landed "$LANDED_KIND" </dev/null 2>/dev/null)"
+  [ -n "$LANDED" ] && RETRO="${RETRO:+$RETRO }$LANDED"
+fi
+
 _emit() {
   python3 -c "
 import json, sys

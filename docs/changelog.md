@@ -2,7 +2,62 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-05.
+**Last updated**: 2026-12-06.
+
+## v0.337.10 - Closing a task or scoring an assumption that a closing path watches is said at that write
+
+**2026-12-06.** One read-only mode in `derive_closing_path.py`, one call in the post-write hook, one
+bullet in a skill, and their tests. Advisory; no gate decides differently.
+
+- **What was wrong.** `derive_closing_path.py --write` stores what a diamond's next decision waits
+  on (`closes_on.inputs`) and stamps the inputs: `on_close` on each watched task, `reader` on each
+  watched assumption. Both say the same thing: the session that closes the task or scores the
+  assumption re-runs the script and acts on the proposal it prints. Nothing read either stamp at
+  that moment. `on_close` was named by the script that writes it, one sentence of
+  `/mycelium:diamond-assess` describing the write, and one test of the write; no hook and no other
+  skill. So a landing was first noticed when a later session start re-derived the path, and its
+  proposal ("read its findings against the gate it was waiting on") went to a session that had
+  none of the findings in front of it. On the dogfood project two tasks the founder closed on
+  2026-12-02, both settled at their close, came back on 2026-12-05 as `CLOSING PATH FIRED`, and the
+  agent reported them as waiting on a ruling from him.
+- **Said at the write.** `derive_closing_path.py --landed task|assumption` lists each input a stored
+  closing path watches that has landed (a task in a closed status, an assumption with a verdict)
+  and is not under `closes_on.fired` yet. `hooks/post-write-nudge.sh` calls it after a Write or Edit
+  to `human-tasks.yml` (tasks) or `opportunities.yml` (assumptions) and hands the agent one line,
+  `CLOSING PATH INPUT LANDED`: the input, the diamond, the command that re-derives the path, and the
+  two ways to answer (`/mycelium:diamond-progress`, or `ruling:` and `ruled_at:` under the fired
+  entry). It is said on every such write until the path is re-derived, when the input moves under
+  `fired` and the line stops; the once-per-session ledger does not mute it.
+- **The skill reads its stamp.** `/mycelium:log-evidence` step 6 now says: if the task carries
+  `on_close`, do what it says before the run ends.
+- **What it reads and costs.** It writes nothing. It reads `active.yml`, and the canvas file only
+  when an open diamond stores an open input of that kind, so a project with no stored closing path
+  pays for one read of the diamonds file on those two writes. A parked or closed diamond is not
+  read, as in the stored derivation. On the dogfood canvas (a 2.4 MB tasks file) the read took
+  about one second of the hook's three.
+- **A block the script will not store over.** Since 0.322.1 `--write` leaves a stored `closes_on`
+  alone when it holds hand-written content, so there the advice to re-derive could never be
+  followed and the line would repeat for good. For such a diamond the line says so: read the
+  finding against the gate now, answer through `/mycelium:diamond-progress` or the decision log,
+  and move the hand-written content to a kept key so the path can be stored again.
+- **The landing rule is in one place.** The stored derivation and the new read share one function
+  (`_landed_as`): only an input that was open when stored can land. `--write` decides as it did.
+- **Not in this release.** A task closed or a verdict written by a shell command is not seen by a
+  hook that runs after Write and Edit; session start still reports it, as before. A `fired` entry
+  already raised in a project is not changed. The stamps' wording is unchanged.
+- **Alternatives considered.** (1) Have session start stay silent about a landing whose task
+  record already names the diamond's file: it guesses from prose whether the reading was done, and
+  a wrong guess hides an input for good. (2) Write the `fired` entry from the hook: a hook that
+  runs after every canvas write would then write the diamonds file, which the person owns. (3) A
+  skill-only fix in `/mycelium:log-evidence`: one of the two dogfood tasks was closed by hand on
+  the founder's word, outside any skill. (4) Drop the stamps as unread: the instruction is right,
+  it lacked a reader.
+- **Tests.** `tests/python/test_closing_path_landed_at_the_write.py`, 18 tests: the read for tasks
+  and assumptions, each with its control (still open, already under `fired`, first watched in a
+  landed state, a parked or closed diamond, no stored path, the other kind's file), that it writes
+  nothing, the block that cannot be stored over, that the stored derivation fires as before, and
+  the hook end to end, including that the line survives the once-per-session ledger and stops
+  after a re-derivation. On 0.337.9, 16 fail (the mode does not exist) and 2 pass.
 
 ## v0.337.9 - Every hook reaches Mycelium's own Python, and a canvas that could not be read is no longer reported as never assessed
 
