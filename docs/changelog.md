@@ -2,7 +2,43 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-06.
+**Last updated**: 2026-12-08.
+
+## v0.337.11 - The pages say what the scope hold does
+
+**2026-12-08.** Three pages corrected. No hook, script or manifest changes; no gate decides
+differently.
+
+- **What was wrong.** The scope hold (0.324.0) carried a bar of its own, read once on 2026-12-08 by
+  a reader who did none of the work. One condition was that every statement the pages make about
+  the hold is checked against the published plugin and none is found untrue. One was:
+  `docs/context-surface.md` said the hold "allows .claude/** unconditionally". The folders a
+  delivery cycle may write to are kept in `.claude/diamonds/active.yml`, and a write there that
+  names or changes them is put to the person; one call to the published 0.337.10 hook answered
+  `ask`. The bar read not met on that sentence.
+- **What changed.**
+  - `docs/context-surface.md`: the hold's row says it holds no write under `.claude/` except the
+    one to the diamonds file that names or changes the folders, which is asked.
+  - `PRIVACY.md`: the sentence that the hold's message names the file, the delivery cycle and the
+    folders "and nothing else" was true of an outside write only. It now also names the two
+    refusals that name something else (an old `active-execution.json`; a diamonds file that cannot
+    be read) and the shell command whose target is named as written. The PyYAML sentence now
+    includes the hold, which refuses without it once a cycle has named folders.
+  - `docs/integrations/cursor.md`: the hold has its own row, "registered, not shown to hold".
+    The hold answers an outside write with an ask; Cursor's hooks page, read 2026-12-08, says an
+    ask from `preToolUse` is accepted and not enforced today, and names its shell tool `Shell`
+    where the manifest matches `shell`. Nobody has run the hold on Cursor. The `failClosed` line
+    says what the shipped manifest does: the key is on `gate.sh` only.
+- **Not shown.** Whether the hold stops anything on Cursor, either way: this is a reading of two
+  documents, not a run. The full 14-step replay was last run against 0.337.1 (14 of 14); against
+  0.337.10 one call was made, and the two files the hold lives in are byte-identical between the two.
+- **Alternatives considered.** Change the hold so the old sentence becomes true (stop asking on a
+  write under `.claude/` that names folders): lost, because that ask is the one that keeps where
+  the agent may write the person's to say. Refuse instead of ask on Cursor, and add `failClosed`
+  to the hold's entry in `hooks.cursor.json`: lost for now, because the builder ruled the hold
+  stays as it is and a change for a runtime nobody here has run would be a guess; the page says
+  what is known instead, and how to add the key yourself. Take the hold out: put to the builder
+  with the other two, who chose that it stays.
 
 ## v0.337.10 - Closing a task or scoring an assumption that a closing path watches is said at that write
 
