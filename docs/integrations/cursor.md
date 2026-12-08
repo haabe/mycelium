@@ -20,7 +20,8 @@ The only translation needed is event-name casing (Claude Code `PreToolUse` → C
 | Skills (63 skills, frontmatter-driven discovery) | ✅ Native | Cursor honors skill discovery from `.claude/skills/` when configured. |
 | Validators (`validate_canvas.py`, `validate-template.sh`) | ✅ Run unchanged | Harness-agnostic. |
 | MCP server integrations | ✅ Native | Both speak MCP. |
-| Pre-task gate (Read-before-Edit, preflight, scope, framework-guard) | ✅ Hook-enforced | `preToolUse` ≡ Claude `PreToolUse`. |
+| Pre-task gate (Read-before-Edit, preflight, framework-guard) | ✅ Hook-enforced | `preToolUse` ≡ Claude `PreToolUse`. |
+| Scope hold (`scope-gate.sh`) | ⚠️ Registered, not shown to hold | It answers a write outside the named folders with an ask. Cursor's hooks page, read 2026-12-08, says an ask from `preToolUse` is accepted and not enforced today, and it names the shell tool `Shell` where the manifest matches `shell`. Nobody has run the hold on Cursor, so it may stop nothing there. |
 | Post-write nudge / change-log / diamond-audit | ✅ Hook-enforced | `postToolUse` ≡ Claude `PostToolUse`. |
 | Reflexion loop (auto-retry on tool failure) | ✅ Hook-enforced | `postToolUseFailure` fires natively. |
 | Autonomous-run evidence guard | ✅ Hook-enforced | `autonomous-evidence-guard.sh`, registered on this surface since v0.44.1. |
@@ -76,7 +77,7 @@ Stdin payload fields (`tool_name`, `tool_input`, `file_path`, `cwd`, `command`, 
 
 ## Differences from Claude Code
 
-- `failClosed: true` on safety-critical hooks (gate, scope-gate, framework-guard) is recommended; it's Cursor's explicit fail-closed switch. Set in `hooks.cursor.json`.
+- `failClosed: true` is Cursor's explicit fail-closed switch: without it a hook that crashes or times out lets the action through. The shipped `hooks.cursor.json` sets it on `gate.sh` only. The scope hold and the framework guard do not carry it; add it to their entries there if you want them to fail closed on Cursor.
 - Cursor's `beforeShellExecution` / `beforeReadFile` / `afterFileEdit` are *more granular* than Claude Code's tool-level hooks. Mycelium doesn't currently use them; future tightening (e.g., per-file pre-edit Read-state checks) could land here without re-architecting.
 - Tab-completion hooks (`beforeTabFileRead`, `afterTabFileEdit`) are Cursor-only and out of scope for Mycelium today.
 
