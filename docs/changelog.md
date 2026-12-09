@@ -2,7 +2,50 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-08.
+**Last updated**: 2026-12-09.
+
+## v0.337.12 - A single conversation is rated one way in both places, and `backfill_note` is declared
+
+**2026-12-09.** Wording in one skill and one engine file, one schema property, one test file. No hook or
+script changes; no gate decides differently.
+
+- **What was wrong.**
+  - Two shipped files rated the same evidence differently. `engine/confidence-thresholds.yml` said a
+    single informal conversation with a friend is speculation, and its speculation template said
+    "a single anecdote". `skills/log-evidence/SKILL.md` step 4, the step that writes the value,
+    said "Single conversation -> anecdotal (0.3)" with no exception. A reader who opened one took it
+    for the rule; found when a request to import outside stories was checked against both.
+  - `/mycelium:log-evidence` has written a `backfill_note` on a task created after the exchange it
+    covers since 0.39.10, and `/mycelium:canvas-health` step 8c(d) reads it. The human-tasks schema
+    did not declare it.
+- **What changed.**
+  - `skills/log-evidence/SKILL.md` step 4 starts with who the conversation was with and how it was
+    held, and points at the thresholds file's edge cases: the builder's own account, a mocked persona
+    or an informal chat with a friend stays speculation, whatever the count. The first rung now reads
+    "One such conversation", meaning one held on purpose with someone other than the builder who has
+    the problem.
+  - `engine/confidence-thresholds.yml`: the speculation template no longer says "a single anecdote";
+    the friend edge case says what keeps it at speculation is who and how, not the count of one; a
+    new first anecdotal edge case says one conversation held on purpose with an outside person who
+    has the problem is anecdotal, and names the skill that writes it.
+  - `schemas/canvas/human-tasks.schema.json`: `backfill_note` declared as a string on both task
+    shapes, with its writer and its reader in the description.
+  - `tests/python/test_one_conversation_and_backfill_note.py`: five tests, all five failing on the
+    0.337.11 files.
+- **Who this touches.** Any builder who logs one outside conversation: a courseware pilot's first
+  learner interview, a service run by hand with one client, a hardware maker's first shop visit.
+  Their value does not change (it was and is anecdotal); what changes is that a chat with a friend,
+  or their own account, is now refused the same rung by the skill that writes it.
+- **Not shown.** That an agent running log-evidence reads the new first bullet and applies it: no
+  run of the skill was made. A project's recorded values are not re-rated; nothing reads back.
+- **Alternatives considered.** Rate every single conversation as speculation in log-evidence, to
+  match the thresholds template: lost, because it puts a registered interview with an outside
+  person on the same rung as the builder's own guess, and lowers what every existing project has
+  recorded. Drop the friend edge case from the thresholds file: lost, because it is the one line
+  that stops a favour from a friend counting as outside evidence. Leave both and add a note in one
+  of them: lost, because the reader of the other still meets the old rule. For the field: leave
+  `backfill_note` undeclared (the schema allows extra properties): lost, because an undeclared field
+  is invisible to every field-level check, which is the contract's own four-step rule.
 
 ## v0.337.11 - The pages say what the scope hold does
 

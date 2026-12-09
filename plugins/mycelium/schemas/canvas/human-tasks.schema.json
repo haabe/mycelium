@@ -120,6 +120,10 @@
             "type": "string",
             "description": "Why this was closed. Must name what happened, not how long it has been."
           },
+          "backfill_note": {
+            "type": "string",
+            "description": "Set when the task was created after the exchange it covers (/mycelium:log-evidence step 1, the no-matching-task branch): says that the channel was not registered beforehand and why. Read by /mycelium:canvas-health step 8c(d), which accepts it as the task covering a named outside contributor. Declared in 0.337.12; written since 0.39.10."
+          },
           "closure_basis": {
             "$ref": "_common.schema.json#/$defs/closure_basis"
           },
@@ -204,6 +208,10 @@
           "closure_reason": {
             "type": "string",
             "description": "Why this was closed. Must name what happened, not how long it has been."
+          },
+          "backfill_note": {
+            "type": "string",
+            "description": "Set when the task was created after the exchange it covers (/mycelium:log-evidence step 1, the no-matching-task branch): says that the channel was not registered beforehand and why. Read by /mycelium:canvas-health step 8c(d), which accepts it as the task covering a named outside contributor. Declared in 0.337.12; written since 0.39.10."
           },
           "closure_basis": {
             "$ref": "_common.schema.json#/$defs/closure_basis"

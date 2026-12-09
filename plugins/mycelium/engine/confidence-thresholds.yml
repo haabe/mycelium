@@ -355,18 +355,19 @@ scoring:
 confidence_explanations:
   0.1:
     label: "Speculation"
-    template: "Just an idea -- no evidence yet. Based on intuition or a single anecdote."
+    template: "Just an idea -- no evidence yet. Based on intuition, the builder's own account, or one informal remark."
     what_increases_it: "Any structured research: interviews, data analysis, competitive review."
     # v0.11.1: Edge case guidance (dogfood report M2)
     edge_cases:
       - "Founder describing their own problem = speculation (not anecdotal). The founder IS the assumption — they cannot validate themselves."
       - "Mocked persona interviews = always speculation, regardless of how many personas."
-      - "Single informal conversation with a friend = speculation (not anecdotal). One non-structured data point lacks triangulation."
+      - "Single informal conversation with a friend = speculation (not anecdotal). One non-structured data point lacks triangulation. What keeps it here is who it was with and how it was held, not the count of one: see the first anecdotal edge case."
   0.3:
     label: "Anecdotal"
     template: "Some signals support this, but not validated. Based on a few data points or informal feedback."
     what_increases_it: "Structured interviews (3+), quantitative data, or formal competitive analysis."
     edge_cases:
+      - "One conversation held on purpose with a person who has the problem, and who is neither the builder nor a friend doing a favour = anecdotal (v0.337.12; /mycelium:log-evidence step 4 writes this value). Until 0.337.12 this file and that skill rated a single conversation differently."
       - "2+ structured interviews with distinct non-founder users = anecdotal."
       - "Competitive analysis alone (no user voice) = anecdotal only if triangulated with at least one other source type."
       - "Demo reactions from friendly contacts = anecdotal at best (bias risk: friendly audience). Note the bias in provenance."
