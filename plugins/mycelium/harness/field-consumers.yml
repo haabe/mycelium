@@ -184,3 +184,33 @@ reviewed:
       (/mycelium:diamond-assess step 2c), and names an L1 that has none; it cannot tell whether an
       event happened. Not the same as `review_trigger` (when to look again at one landscape item) or
       `spawn_trigger` (what opened a diamond): this is what makes the L1 itself decide again.
+
+  - field: importance
+    canvas: opportunities
+    consumer: skills/assumption-test/SKILL.md#step-2-prioritize-2x2-matrix
+    verdict: wired
+    note: >-
+      Founder-ruled 2026-12-09 (dogfood DL-1652): "only to declare the importance field, with
+      assumption-test named as its reader in field-consumers". On an entry of an opportunity's
+      `assumptions`: how much the idea depends on the belief (high, medium, low), as the person
+      confirmed it. Written by /mycelium:import. /mycelium:assumption-test step 2 chooses what to
+      test first by importance against evidence, and until 0.338.0 no field held importance, so
+      the ranking was redone from memory each time. Not the same as `impact` on an opportunity
+      (how many people the need affects).
+
+  - field: external_ref
+    canvas: opportunities
+    consumer: scripts/intake_status.py#_records
+    verdict: wired
+    note: >-
+      Founder-ruled 2026-12-09 (dogfood DL-1651, the pre-discovery intake). The id a source tool
+      owns for work brought in by /mycelium:import. The consumer answers by that id what became of
+      the item, and /mycelium:import step 2 runs it to refuse a second import of the same id.
+
+  - field: external_ref
+    canvas: active
+    consumer: scripts/intake_status.py#_records
+    verdict: wired
+    note: >-
+      As on an opportunity (above), for an import that stated the project's purpose: the reference
+      sits on the L0 diamond.

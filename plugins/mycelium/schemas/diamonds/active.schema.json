@@ -151,6 +151,18 @@
           ],
           "description": "DEPRECATED alias of `parent` (v0.245.0); read as a fallback, never written. /diamond-render read this name while /launch-tier wrote `parent`, so no reader and writer agreed."
         },
+        "external_ref": {
+          "type": "object",
+          "description": "Where this record came from when it was brought in by /mycelium:import (v0.338.0): the id the source tool owns, the tool, and the day. Read by scripts/intake_status.py, which answers by `id` what became of the item, and by /mycelium:import, which refuses a second import of the same id. `source_file` is written only for a path inside the project, relative to its root: a path in someone's home folder is kept in .claude/state/intake-sources.json and never here, because this file is committed.",
+          "required": ["id"],
+          "properties": {
+            "id": {"type": "string", "description": "`<tool>:<its id>`, for example `productsense:t-0007`. One id names one record in a project."},
+            "source_tool": {"type": "object", "properties": {"name": {"type": "string"}, "version": {"type": "string"}}, "additionalProperties": true},
+            "imported_on": {"description": "The day of the import, YYYY-MM-DD."},
+            "source_file": {"type": "string", "description": "Relative to the project root. Never an absolute or home-folder path."}
+          },
+          "additionalProperties": true
+        },
         "object_ref": {
           "type": [
             "string",

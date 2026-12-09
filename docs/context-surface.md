@@ -89,7 +89,7 @@ Since 0.318.0 these exist only in a Mycelium project (one with `.claude/canvas/`
 
 ## Skills the agent can invoke
 
-63 skills auto-discovered from `.claude/skills/*/SKILL.md`. The agent reads the skill's SKILL.md when it invokes the skill — not all of them at once. Type `/` to see the current list, or read `surfaces.yml` for the index.
+65 skills auto-discovered from `.claude/skills/*/SKILL.md`. The agent reads the skill's SKILL.md when it invokes the skill — not all of them at once. Type `/` to see the current list, or read `surfaces.yml` for the index.
 
 ## Hooks that constrain the agent
 

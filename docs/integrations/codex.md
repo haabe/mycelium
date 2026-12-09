@@ -3,7 +3,7 @@
 **Audience**: developers using [Codex CLI](https://github.com/openai/codex) as their primary AI coding runtime who want Mycelium's product-thinking discipline and runtime enforcement.
 **Time to read**: 4 min.
 **Last updated**: 2026-09-29.
-**Status**: Mycelium installs as a Codex plugin, its 63 skills load, and once you trust its hooks the session-start contract and the discovery routing work (measured on Codex CLI 0.158.0, 2026-09-29). Until you trust them, no hook runs and nothing says so; the entry skills now check and tell you. Gaps below.
+**Status**: Mycelium installs as a Codex plugin, its 65 skills load, and once you trust its hooks the session-start contract and the discovery routing work (measured on Codex CLI 0.158.0, 2026-09-29). Until you trust them, no hook runs and nothing says so; the entry skills now check and tell you. Gaps below.
 
 ## Why this fits cleanly
 
@@ -17,7 +17,7 @@ The one surface difference: Codex has no native `PostToolUseFailure`. Failures s
 |---|---|---|
 | Canvas YAML, memory, decision-log, corrections, patterns | ✅ Fully portable | Pure files. |
 | `AGENTS.md` instructions | ✅ Read natively | Codex's primary; Mycelium ships it. |
-| Skills (63 skills, frontmatter-driven discovery) | ⚠️ Depends on Codex skill discovery | Codex has plugin manifests (`.codex-plugin/plugin.json`); skill-discovery glue may be needed for full parity. Substrate loads either way. |
+| Skills (65 skills, frontmatter-driven discovery) | ⚠️ Depends on Codex skill discovery | Codex has plugin manifests (`.codex-plugin/plugin.json`); skill-discovery glue may be needed for full parity. Substrate loads either way. |
 | Validators (`validate_canvas.py`, `validate-template.sh`) | ✅ Run unchanged | Harness-agnostic. |
 | MCP server integrations | ✅ Native | Both speak MCP. |
 | Pre-task gate (Read-before-Edit, preflight, scope, framework-guard) | ✅ Hook-enforced | `PreToolUse` identical event + payload. |
@@ -131,7 +131,7 @@ No mapping needed — Codex uses PascalCase event names identical to Claude Code
 ## Honest gaps
 
 - **No native `PostToolUseFailure`** — covered by the shim above. If/when Codex adds the event, drop the shim and point the hook at `reflexion-gate.sh` directly.
-- **Skill invocation** — all 63 skills load from the plugin as `mycelium:name` (measured 2026-09-29), mentioned on Codex as `$mycelium:name`. Since 0.286.3 the next item prints that form on Codex and the operating contract gives the agent the mapping; the skills' own text still says `/mycelium:name`. References to `${CLAUDE_PLUGIN_ROOT}/...` inside a skill are not expanded for skills (openai/codex#35702); the agent has to find the file under the plugin's skill root.
+- **Skill invocation** — all 65 skills load from the plugin as `mycelium:name` (measured 2026-09-29), mentioned on Codex as `$mycelium:name`. Since 0.286.3 the next item prints that form on Codex and the operating contract gives the agent the mapping; the skills' own text still says `/mycelium:name`. References to `${CLAUDE_PLUGIN_ROOT}/...` inside a skill are not expanded for skills (openai/codex#35702); the agent has to find the file under the plugin's skill root.
 - **No `ask` from a hook** — Codex parses `permissionDecision: "ask"`, marks the hook failed and lets the call through. The guard that protects Mycelium's off-switch files therefore refuses on Codex (the hook commands carry `MYCELIUM_RUNTIME=codex`) where on Claude Code it asks you. Write those files yourself, or set `MYCELIUM_GUARD_STATE_EDIT=1` in your own shell.
 - **No Read tool** — Codex reads files through the shell, so the gates that key on a prior `Read` (read-before-edit, read-before-research) see shell reads only through the `Bash` matcher. Not yet measured whether they block or pass there.
 - **Measured 2026-09-29 (0.286.1)** — trusted PreToolUse shell hooks run on Codex. Codex writes files through its shell, and a `python3 -c 'Path("x").write_text(...)'` write passed the discovery gate until 0.286.1, which reads the literal path. Other interpreter forms with a computed path still pass as writes of unknown path.

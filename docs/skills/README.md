@@ -4,7 +4,7 @@
 **Time to read**: 5 min for the table; depth lives in each `SKILL.md`.
 **Last updated**: 2026-06-12.
 
-This index lists all 63 skills. Each skill's full behaviour lives in its `SKILL.md` — `plugins/mycelium/skills/<name>/SKILL.md` in plugin form (recommended), or `.claude/skills/<name>/SKILL.md` in legacy form (supported during transition). Loaded JIT by Claude Code. This page is the one skills index, grouped by the scale each skill mostly serves.
+This index lists all 65 skills. Each skill's full behaviour lives in its `SKILL.md` — `plugins/mycelium/skills/<name>/SKILL.md` in plugin form (recommended), or `.claude/skills/<name>/SKILL.md` in legacy form (supported during transition). Loaded JIT by Claude Code. This page is the one skills index, grouped by the scale each skill mostly serves.
 
 ## Onboarding & navigation
 
@@ -106,6 +106,8 @@ Read-only rendering of canvas + state surfaces. All five skills share `engine/re
 | Skill | When to use | Gates it satisfies |
 |---|---|---|
 | `/start` | First command after installing the plugin: composes `/setup` + `/interview` into one flow — the recommended entry point | — |
+| `/import` | Bring work done before Mycelium into the project from an intake file (`mycelium.intake/v1`): drafts, stories, assumptions, probes. Every item is confirmed by the person; a project that has a purpose gets an opportunity, not a second purpose | Evidence (levels assigned at import) |
+| `/intake-status` | What became of an imported item, by its external reference. Read-only; one JSON object another tool can read | — |
 | `/setup` | Initialize project-state directories + starter files only (idempotent); use standalone when you want state without the interview | — |
 | `/migrate-from-legacy` | Move a legacy (npx-degit) install to plugin form; idempotent, verifies project state survived | — |
 | `/adopt` | Two-phase on-ramp for an existing codebase: populates what the code can establish, then patches the holes it cannot with the same discipline as greenfield. Since 0.322.0 it asks whether something is already in front of real people when the repository shows the project deploys, and drafts the record of who it reaches | — |

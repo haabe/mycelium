@@ -50,6 +50,8 @@
       "handoff": "allow",
       "harms-check": "allow",
       "ice-score": "allow",
+      "import": "allow",
+      "intake-status": "allow",
       "interview": "allow",
       "jtbd-map": "allow",
       "launch-tier": "allow",

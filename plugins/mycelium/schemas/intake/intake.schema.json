@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/haabe/mycelium/schemas/intake/intake.schema.json",
+  "title": "Mycelium intake file (mycelium.intake/v1)",
+  "description": "A file another tool writes so that work done BEFORE Mycelium (a hunch, the stories behind it, the beliefs it rests on, the probes run or planned) can be brought into a Mycelium project by /mycelium:import. Owned by Mycelium; any tool may write it. NOT a canvas file: nothing validates it as one, and nothing in it is written to the canvas until the person has confirmed it item by item. The file carries NO evidence level, confidence, source class or verdict: Mycelium assigns those by its own rules at import (skills/import/SKILL.md). Unknown keys are refused at every level so that a file written for a later version is not half-read. scripts/intake_status.py --check applies the same rules without the jsonschema package; tests/python/test_intake.py holds the two to the same verdicts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "external_ref", "source_tool", "created"],
+  "properties": {
+    "schema": {
+      "const": "mycelium.intake/v1",
+      "description": "The format and its major version. Any other value is refused."
+    },
+    "external_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}:[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "description": "A stable id the source tool owns, as `<tool>:<its id>` (for example `productsense:t-0007`). The same id is never given to a different piece of work. Mycelium stores it on the record the brief lands on and answers /mycelium:intake-status by it."
+        }
+      }
+    },
+    "source_tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 64},
+        "version": {"type": "string", "maxLength": 64}
+      }
+    },
+    "source_file": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "Where the source tool keeps its own copy. Optional. Mycelium stores it on the canvas only when it points inside the project, as a path relative to the project root; any other path is kept in .claude/state/intake-sources.json, which is not committed."
+    },
+    "created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "The day the file was written, YYYY-MM-DD."
+    },
+    "drafts": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Drafts of the first three answers of Mycelium's brief. Each is shown to the person marked as a draft from the source tool, and confirmed or rewritten.",
+      "properties": {
+        "change_and_for_whom": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "last_time_it_happened": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "most_likely_wrong": {"type": "string", "minLength": 1, "maxLength": 4000}
+      }
+    },
+    "scope_suggestion": {
+      "enum": ["solo_hobby", "solo_product", "team_startup", "team_enterprise"],
+      "description": "Offered as the default answer to the brief's scope question. Written only on the person's answer, and only when the import states a project's purpose."
+    },
+    "stories": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["when", "who_role", "what_happened", "how_learned", "is_the_builder"],
+        "properties": {
+          "when": {"type": "string", "minLength": 1, "maxLength": 64, "description": "A date or a plain phrase (`2026-11-28`, `last spring`)."},
+          "who_role": {"type": "string", "minLength": 1, "maxLength": 200, "description": "A ROLE, never a name or a handle (`solo consultant`, `a nurse on night shifts`)."},
+          "what_happened": {"type": "string", "minLength": 1, "maxLength": 4000},
+          "how_learned": {
+            "enum": ["informal_chat", "structured_interview", "observation", "payment"],
+            "description": "How the source came to know it. Mycelium reads the evidence level from who it was and how many (an informal chat stays at the lowest level); observation and payment are recorded as observed behaviour."
+          },
+          "is_the_builder": {"type": "boolean", "description": "True when the story is the builder's own. The builder's own account is the lowest evidence level whatever its detail."}
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "belief"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$", "description": "The source's own id, unique within the file; probes name it in `targets`."},
+          "belief": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "signal": {"type": "string", "maxLength": 2000, "description": "What would be seen if the belief holds."},
+          "type": {"enum": ["desirability", "usability", "feasibility", "viability", "ethical"]},
+          "importance": {"enum": ["high", "medium", "low"], "description": "How much the idea depends on it, as the source ranked it. Shown to the person, who confirms or changes it; the confirmed value is what Mycelium stores."}
+        }
+      }
+    },
+    "finished_probes": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "method", "observed", "completed"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+          "targets": {"type": "array", "items": {"type": "string"}, "maxItems": 20, "description": "Ids from `assumptions`."},
+          "method": {"type": "string", "minLength": 1, "maxLength": 500},
+          "participants": {"type": "array", "items": {"type": "string", "maxLength": 200}, "maxItems": 100, "description": "ROLES, never names."},
+          "observed": {"type": "string", "minLength": 1, "maxLength": 4000, "description": "What was seen. A conclusion drawn from it is not taken in."},
+          "started": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+          "completed": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+        }
+      }
+    },
+    "planned_probes": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "prediction", "kill_criterion", "by"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+          "targets": {"type": "array", "items": {"type": "string"}, "maxItems": 20},
+          "prediction": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "kill_criterion": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "by": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "The date by which it is scored."}
+        }
+      }
+    }
+  }
+}
