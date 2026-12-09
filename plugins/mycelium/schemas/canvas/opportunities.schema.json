@@ -299,6 +299,32 @@
             },
             "additionalProperties": true
           },
+          "external_ref": {
+            "type": "object",
+            "description": "Where this record came from when it was brought in by /mycelium:import (v0.338.0): the id the source tool owns, the tool, and the day. Read by scripts/intake_status.py, which answers by `id` what became of the item, and by /mycelium:import, which refuses a second import of the same id. `source_file` is written only for a path inside the project, relative to its root: a path in someone's home folder is kept in .claude/state/intake-sources.json and never here, because this file is committed.",
+            "required": ["id"],
+            "properties": {
+              "id": {"type": "string", "description": "`<tool>:<its id>`, for example `productsense:t-0007`. One id names one record in a project."},
+              "source_tool": {"type": "object", "properties": {"name": {"type": "string"}, "version": {"type": "string"}}, "additionalProperties": true},
+              "imported_on": {"description": "The day of the import, YYYY-MM-DD."},
+              "source_file": {"type": "string", "description": "Relative to the project root. Never an absolute or home-folder path."}
+            },
+            "additionalProperties": true
+          },
+          "assumptions": {
+            "type": "array",
+            "description": "The beliefs this opportunity rests on, as candidates to test. Only `importance` is declared here (v0.338.0); the other keys an assumption carries in practice (`id`, `statement`, `risk_dimension`, `evidence`, `verdict`) are written by /mycelium:assumption-test and /mycelium:import and are not declared.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "importance": {
+                  "enum": ["high", "medium", "low"],
+                  "description": "How much the idea depends on this belief being true, as the person confirmed it. Read by /mycelium:assumption-test step 2, which tests first what is high in importance and low in evidence (harness/field-consumers.yml). Written by /mycelium:import from the importance the person confirms."
+                }
+              },
+              "additionalProperties": true
+            }
+          },
           "acting_on": {
             "type": "array",
             "description": "Per story behind this opportunity: was the person ACTING on the need at the time, or only living with it? Written by /mycelium:user-interview's post-interview snapshot, one entry per story (founder ruling 2026-11-12, candidate l2-evidence-never-asks-whether-anyone-is-acting-on-the-need). A voiced pain and a need someone is working on were recorded alike, so an L2 could choose its target between them without the difference showing. Snyder, The Power of Pull (Basic Venture, 2026), names what separates them: a project under way now, unavoidable, options tried or weighed, and where they fell short. Read by validate_canvas.acted_on_coverage, which counts acted-on against voiced-only answers per opportunity on the COVERAGE tier; /mycelium:ost-builder carries the same counts into the L2's target comparison.",

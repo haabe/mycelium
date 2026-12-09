@@ -4,6 +4,75 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-09.
 
+## v0.338.0 - Work done before Mycelium can be imported from a file, and a project has one purpose
+
+**2026-12-09.** A file format, two skills, one script, three schema properties, wording in two
+skills, one test file, one page. No hook changes; no gate decides differently.
+
+- **What was missing.**
+  - Mycelium starts from a spoken interview. Someone who had already worked a hunch out in another
+    tool, with stories, beliefs and probes, had to retell it, and nothing in the project said where
+    it came from or let the earlier tool ask what became of it.
+  - `/mycelium:interview` on a project that already had a purpose offered "New idea on this
+    product" and appended the result as a new diamond. That gave one project two purposes.
+  - `/mycelium:assumption-test` step 2 ranks by importance against evidence, and no field held
+    importance.
+- **What changed.**
+  - `schemas/intake/intake.schema.json`: the format `mycelium.intake/v1`. Drafts of the brief's
+    first three answers, a scope suggestion, stories (`how_learned`: informal chat, structured
+    interview, observation, payment; `is_the_builder`), assumptions with a type and an importance,
+    finished probes and planned probes, and an `external_ref.id` the source tool owns. It has no key
+    for an evidence level, a confidence, a source class or a verdict, and refuses unknown keys.
+  - `skills/import/SKILL.md`: `/mycelium:import`. Checks the file, refuses a second import of the
+    same id, reads every field for personal data, shows each draft as a draft, puts every story,
+    assumption and probe to the person, and writes once at the end. Evidence levels follow who it
+    was and how many, as `engine/confidence-thresholds.yml` and `/mycelium:log-evidence` say;
+    observation and payment carry the `[behavior_validated]` tag. Each story is its own
+    `evidence_sources` entry with its own source class. A path outside the project is kept in
+    `.claude/state/intake-sources.json` and not on the canvas.
+  - One project, one purpose. On a project that has a purpose the import lands as a top-level
+    opportunity; with several outcomes declared it asks which one, because the canvas validator
+    refuses an opportunity with no `rolls_up_to` there. `skills/interview/SKILL.md` follows the
+    same rule for "New idea on this product".
+  - `scripts/intake_status.py` and `skills/intake-status/SKILL.md`: `--check FILE` validates a file
+    without the `jsonschema` package; `--id REF` and `--list` print one JSON object
+    (`mycelium.intake-status/v1`) with the state (`not_found`, `purpose_not_yet_stated`,
+    `purpose_stated`, `placed`, `chosen`, `in_work`, `released`, `closed`, or the record's own
+    ending), and every diamond below the record. The record's own ending wins; otherwise the most
+    advanced descendant. The state is read through `scale_locks.State`. A project that cannot be
+    read is an error with exit 2, never `not_found`.
+  - `schemas/canvas/opportunities.schema.json`: `external_ref` on an opportunity; `assumptions`
+    with `importance` (high, medium, low) declared. `schemas/diamonds/active.schema.json`:
+    `external_ref` on a diamond. `harness/field-consumers.yml` names the readers.
+  - `skills/assumption-test/SKILL.md` step 2 reads `importance` where it is on record.
+  - `docs/intake-format.md`: the page for tools that write the format.
+  - `integrations/opencode/opencode.json`: the two new skill names are added to the list of
+    Mycelium's own skills that run without asking.
+  - `tests/python/test_intake.py`: 42 tests. The script and the schema are held to the same
+    verdicts on the same files.
+- **Alternatives considered.**
+  - *The interview reads another tool's own format.* Not taken: it ties Mycelium to one tool's
+    private layout, and it puts another tool's text in front of the interview as if the person had
+    said it.
+  - *Take the evidence level from the file.* Not taken: the level is Mycelium's to assign, and a
+    file that states its own level would be believed by the next reader.
+  - *An import into a project that has a purpose becomes a second purpose diamond.* Not taken: every
+    lock and render reads one purpose per project.
+  - *Update an imported item from a newer file.* Not taken in this version: it needs a rule for what
+    the person changed by hand since, and there is none. A second import of one id stops.
+  - *Declare every key an assumption carries.* Not taken: only `importance` is new here; the others
+    are a separate decision.
+  - *Write a second reader of the diamonds file for the status.* Not taken: the locks already decide
+    which opportunity is targeted and what is open, and two readers would drift apart.
+- **Who this touches.** Anyone who arrives with earlier work: a courseware author with notes from
+  five learner calls, a service owner who ran a week by hand and wrote down what happened, a maker
+  with a sign-up sheet from a market stall. And any builder who runs the interview a second time on
+  the same product: the new idea now lands as an opportunity.
+- **Not shown.** An import of a real brief from another tool: every file in the tests was written by
+  hand, and no run of either skill by an agent was made. On opencode the provisioning copies the
+  skills and not `scripts` or `schemas`; the import says how it checks a file there, and the status
+  skill stops and says the script is not there.
+
 ## v0.337.12 - A single conversation is rated one way in both places, and `backfill_note` is declared
 
 **2026-12-09.** Wording in one skill and one engine file, one schema property, one test file. No hook or
