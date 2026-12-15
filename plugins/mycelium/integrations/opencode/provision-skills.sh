@@ -9,8 +9,7 @@
 # (Verified against opencode 1.17.7, 2026-06-15: setting the env var does NOT fix
 # this — resolution would depend on the model cat-ing via a shell, i.e. model-luck.)
 #
-# WHAT: copy the Mycelium skills + their referenced engine/harness/jit-tooling/
-# domains files INTO the project's .claude/, and rewrite ${CLAUDE_PLUGIN_ROOT}/
+# WHAT: copy the Mycelium skills + the framework folders they name (step 2) INTO the project's .claude/, and rewrite ${CLAUDE_PLUGIN_ROOT}/
 # references to project-relative paths the opencode read tool resolves deterministically.
 #
 # SCOPE: opencode-only / opt-in. Invoked by /mycelium:setup Step 5 when opencode is
@@ -161,12 +160,19 @@ for src in "$PLUGIN_ROOT"/skills/*; do
 done
 
 # 2. Referenced framework dirs → .claude/mycelium/<dir>/. Copy fresh.
+#    EVERY FOLDER THE SKILLS NAME (v0.338.1). Until then only engine, harness, jit-tooling and
+#    domains were copied, while step 3 rewrote every plugin path: 50 scripts, and the schemas,
+#    templates and orchestration pages, were named at paths that did not exist, and the check in
+#    step 4 passed because it looked for unrewritten variables only. `hooks` is not copied: the
+#    skills mention it and run nothing from it, and opencode fires none of them.
+VENDOR_DIRS="engine harness jit-tooling domains scripts schemas templates orchestration"
 mkdir -p "$VENDOR"
-for d in engine harness jit-tooling domains; do
+for d in $VENDOR_DIRS; do
   if [ -d "$PLUGIN_ROOT/$d" ]; then
     rm -rf "${VENDOR:?}/$d"
     mkdir -p "$VENDOR/$d"
     cp -R "$PLUGIN_ROOT/$d/." "$VENDOR/$d/"
+    find "$VENDOR/$d" -type d -name __pycache__ -prune -exec rm -rf {} +
   fi
 done
 
@@ -206,12 +212,25 @@ SKILL_N=$(find "$DEST/skills" -name 'SKILL.md' | wc -l | tr -d ' ')
 # was the failure path, and /mycelium:setup Step 5 invokes this, so setup
 # reported failure on a flawless run. Shipped broken; found 2026-07-25 by the
 # first test that ever ran this script against a clean project root.
-RESIDUAL=$( { grep -rlE "$RESIDUAL_RE" "$DEST/skills" "$VENDOR" 2>/dev/null || true; } | wc -l | tr -d ' ')
-echo "  vendored: $SKILL_N skills + engine/harness/jit-tooling/domains → .claude/mycelium/"
+# Only the file types step 3 rewrites (v0.338.1): a script that names the variable resolves it, or
+# describes it, itself, and nothing here was meant to change it.
+TEXT_ONLY=(--include='*.md' --include='*.yml' --include='*.yaml')
+RESIDUAL=$( { grep -rlE "${TEXT_ONLY[@]}" "$RESIDUAL_RE" "$DEST/skills" "$VENDOR" 2>/dev/null || true; } | wc -l | tr -d ' ')
+echo "  vendored: $SKILL_N skills + ${VENDOR_DIRS// //} → .claude/mycelium/"
 echo "  rewrote \${CLAUDE_PLUGIN_ROOT} → .claude/mycelium (and /skills/ → .claude/skills/)"
 if [ "$RESIDUAL" != "0" ]; then
   echo "  WARNING: $RESIDUAL file(s) still contain an unrewritten \${CLAUDE_PLUGIN_ROOT}/… path — inspect:" >&2
-  grep -rlE "$RESIDUAL_RE" "$DEST/skills" "$VENDOR" 2>/dev/null | sed 's/^/    /' >&2
+  grep -rlE "${TEXT_ONLY[@]}" "$RESIDUAL_RE" "$DEST/skills" "$VENDOR" 2>/dev/null | sed 's/^/    /' >&2
+fi
+# A rewritten path must also EXIST (v0.338.1). Only names with a file ending are judged, so a
+# placeholder or a folder mentioned in prose is not read as a missing file.
+MISSING=$( { grep -rhoE '\.claude/mycelium/(engine|harness|jit-tooling|domains|scripts|schemas|templates|orchestration)/[A-Za-z0-9_./-]+\.(md|yml|yaml|py|sh|json)' \
+  ${COPIED[@]+"${COPIED[@]}"} "$VENDOR" 2>/dev/null || true; } | sort -u | while IFS= read -r p; do
+    [ -e "$PROJECT_ROOT/$p" ] || printf '    %s\n' "$p"
+  done )
+if [ -n "$MISSING" ]; then
+  echo "  WARNING: these files are named in what was copied and are not there:" >&2
+  printf '%s\n' "$MISSING" >&2
 fi
 if [ "${#SKIPPED[@]}" -gt 0 ]; then
   echo "  LEFT ALONE: ${#SKIPPED[@]} skill folder(s) in .claude/skills/ already existed and were not made by this script, so they were not replaced and nothing in them was edited:" >&2

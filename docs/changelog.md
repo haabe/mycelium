@@ -2,7 +2,49 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-09.
+**Last updated**: 2026-12-15.
+
+## v0.338.1 - Parking a diamond keeps the cover of work that is live, and opencode gets the scripts its skills run
+
+**2026-12-15.** One script, the opencode provisioning script, wording in two skills, one engine page
+and two opencode pages, two test files. One gate decides differently, in one case: a release is no
+longer refused because the diamond that carries its live exposure record is parked.
+
+- **What was wrong.**
+  - `scale_locks.py` read exposure records from open diamonds only, and parked counted as closed.
+    Parking the diamond that carries the record of something people already use made the release gate
+    say that no record covers it, told the agent that nothing may meet real people, and dropped the
+    record from `--exposures`, its end date included. Found on the dogfood project when its market
+    diamond was parked with the public plugin still public.
+  - On opencode, `provision-skills.sh` copied `engine`, `harness`, `jit-tooling` and `domains`, and
+    rewrote every plugin path in what it copied. The skills also run some 50 plugin scripts and read
+    a few schemas, templates and orchestration pages, and those were named at paths where nothing had
+    been put. Its closing check looked for paths it had not rewritten, so it reported a clean run.
+- **What changed.**
+  - A parked diamond's exposure record counts while the work is live: it has `started`, or it is
+    `reconstructed: true` (already live before it was recorded), and it has no `ended`. The release
+    gate, the prompt and write lines, `--exposure-state`, `--exposures` and the harms-check advice
+    read it the same way. Every other requirement on the record stands. A parked record of something
+    that never started covers nothing. Killed and archived diamonds cover nothing, as before.
+  - The park step in `/mycelium:diamond-progress` asks whether the work itself is being taken down,
+    and records `ended` when it is. `engine/diamond-rules.md` lists `parked` among the states, which
+    it did not.
+  - `provision-skills.sh` also copies `scripts`, `schemas`, `templates` and `orchestration`, about 2.5
+    MB more in the project, and names any file that a copied skill points at and is not there. Its
+    check for unrewritten paths reads only the file types it rewrites. It still does not copy
+    `hooks`: the skills run nothing from it.
+- **Who this touches.** A builder whose booking product is in use and who parks the market question
+  for a quarter: the next deploy of a fix is judged on the record as before the park. Anyone on
+  opencode: re-run the provisioning to get the scripts.
+- **Not shown.** A run of the copied skills by an agent on opencode. Two copied scripts were run by
+  hand from the copy, with no plugin root set, and found their files.
+- **Alternatives considered.** Change only the park step, so that the person moves the record to an
+  open diamond first: lost, because there may be no open diamond the work belongs to. Treat parked as
+  open everywhere: lost, because a parked diamond would then carry build work and take moves. Let any
+  parked record count: lost, because parking a pilot that never began would leave its release open.
+  For opencode, list the skills that do not run there: lost, because copying the files is as cheap as
+  the list and the list would go stale. Copy the whole plugin: lost, because the tests of what is
+  copied would no longer say what the skills need.
 
 ## v0.338.0 - Work done before Mycelium can be imported from a file, and a project has one purpose
 

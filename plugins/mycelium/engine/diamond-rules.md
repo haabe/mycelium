@@ -359,6 +359,7 @@ definition_of_done:
 - **active**: Currently being worked on or recently progressed
 - **blocked**: Waiting on dependency, evidence, or decision (document the blocker)
 - **completed**: The Definition of Done was **met, with evidence** (`completed_at` + `dod_verdict`, written by `/diamond-progress` Step 9b into `completed_diamonds`). Canvas data preserved.
+- **parked**: Paused until its `resume_conditions` hold (`/diamond-progress` park). It stays in `active_diamonds`. A park pauses the question and takes nothing down: an exposure record of something already live (`started`, or `reconstructed: true`, and no `ended`) goes on covering it at the release gate and is still reported on (v0.338.1).
 - **archived**: Work that **STOPPED without meeting its bar** — deliberately paused, superseded, or no longer tracked. Canvas data preserved. Removed from active tracking.
 
   *Until v0.230.0 this single state read "Completed or deliberately paused", putting two opposite outcomes in one bucket. With them merged, nothing downstream could tell work that MET its bar from work that merely stopped, so compliance with completion was unverifiable by construction — the count of finished cycles and the count of abandoned ones were the same number. `check_scale_occupancy.py` had been reading a `completed_diamonds` key that no schema defined and no skill wrote, so it counted zero completions at every scale no matter what shipped.*

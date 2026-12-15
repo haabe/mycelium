@@ -22,7 +22,7 @@ This page tells you what works, what doesn't, how to set it up, and which model 
 | Canvas YAML, memory, decision-log, corrections, patterns | ✅ Fully portable | Pure files. opencode and Claude Code both read them. |
 | `CLAUDE.md` instructions | ✅ Read as fallback | `AGENTS.md` is opencode's primary, `CLAUDE.md` is the fallback. Mycelium ships both. |
 | Skill discovery (65 skills) | ✅ Native | opencode 1.17.7 reads `.claude/skills/**/SKILL.md` directly — no `opencode-agent-skills` plugin required (it was needed on older builds). |
-| Skill *execution* (internal references) | ✅ Automated via `/mycelium:setup` | 46 of 65 skills reference `${CLAUDE_PLUGIN_ROOT}/engine/…` + `/harness/…`; opencode never sets that variable and does no substitution. `/mycelium:setup` (`provision-skills.sh`) vendors the referenced files into `.claude/mycelium/` and rewrites the paths to project-relative ones opencode resolves. Rewrite verified to produce resolvable paths; full skill execution not yet model-verified end-to-end. Re-run setup after a framework upgrade (the copies are a snapshot). |
+| Skill *execution* (internal references) | ✅ Automated via `/mycelium:setup` | 46 of 65 skills reference `${CLAUDE_PLUGIN_ROOT}/engine/…` + `/harness/…`; opencode never sets that variable and does no substitution. `/mycelium:setup` (`provision-skills.sh`) vendors the referenced files, the scripts the skills run included (until 0.338.1 those were left out), into `.claude/mycelium/` and rewrites the paths to project-relative ones opencode resolves. Rewrite verified to produce resolvable paths; full skill execution not yet model-verified end-to-end. Re-run setup after a framework upgrade (the copies are a snapshot). |
 | Validators (`validate_canvas.py`, `validate-template.sh`) | ✅ Run unchanged | Python + Bash; harness-agnostic. |
 | MCP server integrations | ✅ Native | Both runtimes speak MCP. |
 | Slash command invocation | ⚠️ Flat names | opencode commands are flat (`/skill-name`), no `mycelium:` namespace prefix. Cosmetic difference. |
@@ -54,7 +54,7 @@ git clone https://github.com/haabe/mycelium ~/src/mycelium
 
 # 3. Provision the skills INTO YOUR PROJECT. Note the argument: it is your project
 # root, NOT the clone. The script self-locates (no CLAUDE_PLUGIN_ROOT needed) and
-# vendors the skills + their engine/harness references, rewriting ${CLAUDE_PLUGIN_ROOT}
+# vendors the skills + the folders and scripts they name, rewriting ${CLAUDE_PLUGIN_ROOT}
 # to project-relative paths. Re-run after upgrades. It refuses to vendor into the
 # Mycelium checkout itself.
 bash ~/src/mycelium/plugins/mycelium/integrations/opencode/provision-skills.sh ~/my-project
