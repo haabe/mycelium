@@ -17,7 +17,9 @@ config asks before any skill that is not Mycelium's. Setup writes nothing unaske
 from __future__ import annotations
 
 import json
+import re
 import subprocess
+import sys
 from pathlib import Path
 
 import _scratch_git
@@ -126,3 +128,42 @@ def test_setup_writes_no_scaffold_unasked():
     auto = skill[skill.index("**Auto-mode default** (no interactive user)"):][:900]
     assert "Write nothing." in auto and "by name" in auto
     assert "in which case provision the scaffold" not in skill
+
+
+_NAMED = re.compile(r"\.claude/mycelium/(?!hooks/)[A-Za-z0-9_./-]+\.(?:md|yml|yaml|py|sh|json)")
+
+
+def test_every_file_a_copied_skill_names_is_there(project):
+    """RED BEFORE 0.338.1: the scripts, schemas, templates and orchestration pages were named at
+    rewritten paths and never copied, and the script reported a clean run."""
+    done = _provision(project)
+    skills = (project / ".claude" / "skills").glob("*/SKILL.md")
+    named = {m for f in skills for m in _NAMED.findall(f.read_text())}
+    assert len([n for n in named if "/scripts/" in n]) > 20, "the reading found the scripts"
+    assert sorted(n for n in named if not (project / n).exists()) == []
+    assert "are not there" not in done.stderr, done.stderr
+
+
+def test_a_copied_script_runs_and_finds_its_schemas(project):
+    """RED BEFORE 0.338.1. From the copy, with no plugin root set."""
+    _provision(project)
+    canvas = project / ".claude" / "canvas"
+    canvas.mkdir()
+    (canvas / "purpose.yml").write_text("why: 3\n")
+    run = subprocess.run([sys.executable, ".claude/mycelium/scripts/validate_canvas.py"],
+                         cwd=project, capture_output=True, text=True, check=False, timeout=60,
+                         env={k: v for k, v in _scratch_git.clean_env().items()
+                              if k not in ("CLAUDE_PLUGIN_ROOT", "CLAUDE_PROJECT_DIR")})
+    assert "purpose.yml" in run.stdout + run.stderr and run.returncode == 1, run.stdout + run.stderr
+
+
+def test_a_named_file_that_is_missing_is_reported(project, tmp_path):
+    """The closing check asks whether a rewritten path exists, not only whether it was rewritten."""
+    plugin = tmp_path / "src" / "plugins" / "mycelium"
+    (plugin / "skills" / "one").mkdir(parents=True)
+    (plugin / "skills" / "one" / "SKILL.md").write_text(f"Run {VAR}/scripts/gone.py\n")
+    env = {**_scratch_git.clean_env(), "CLAUDE_PLUGIN_ROOT": str(plugin)}
+    done = subprocess.run(["bash", str(PROVISION), str(project)], capture_output=True, text=True,
+                          env=env, timeout=60, check=False)
+    assert done.returncode == 0, done.stderr
+    assert ".claude/mycelium/scripts/gone.py" in done.stderr

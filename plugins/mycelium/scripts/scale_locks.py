@@ -675,6 +675,24 @@ class State:
             return False
         return self.is_open(d) or str(d.get("state", "")).lower() == "parked"
 
+    def carries_exposure(self, d: dict, e: dict) -> bool:
+        """WHETHER THIS DIAMOND'S EXPOSURE RECORD STILL SPEAKS FOR THE WORK (v0.338.1): the diamond
+        is open, or it is parked and the record is of something already live (`started`, or
+        `reconstructed: true`) that has not `ended`. A park pauses a question; it takes nothing
+        down. Dogfood 2026-12-15: parking the L5 that carried the public plugin's record read as
+        "no exposure record covers it" from that write on. A parked record of something that never
+        started covers nothing: the first exposure waits until the diamond resumes."""
+        if self.is_open(d):
+            return True
+        live = _filled(e.get("started")) or e.get("reconstructed") is True
+        return self.holds_slot(d) and live and not e.get("ended")
+
+    def exposes(self, d: dict) -> bool:
+        """A delivering diamond that is open, or parked with something still live (v0.338.1)."""
+        return _scale(d) in DELIVERY_SCALES and (self.is_open(d) or any(
+            isinstance(e, dict) and self.carries_exposure(d, e)
+            for e in _as_list(d.get("exposures"))))
+
     def _alive(self, d: dict) -> bool:
         return (str(d.get("id")) not in self.archived_ids
                 and phase_of(d) not in DEAD
@@ -1538,9 +1556,10 @@ def harms_check_advice(pairs: list[tuple[dict, dict]]) -> str:
 
 
 def _open_exposures(st: State) -> list[tuple[dict, dict]]:
-    """Every exposure record on an open diamond that has not ended, as (diamond, record)."""
-    return [(d, e) for d in st.active if st.is_open(d)
-            for e in _as_list(d.get("exposures")) if isinstance(e, dict) and not e.get("ended")]
+    """Every exposure record that still speaks for the work and has not ended, as (diamond,
+    record): on an open diamond, or on a parked one whose work is live."""
+    return [(d, e) for d in st.active for e in _as_list(d.get("exposures"))
+            if isinstance(e, dict) and not e.get("ended") and st.carries_exposure(d, e)]
 
 
 def release_harms_advice(project_dir: str) -> str:
@@ -1595,10 +1614,10 @@ def current_exposures(st: State) -> tuple[bool, list[tuple[dict, dict]], list[st
     today = _today()
     any_records, current, reasons = False, [], []
     for d in st.active:
-        if _scale(d) not in DELIVERY_SCALES or not st.is_open(d):
+        if not st.exposes(d):
             continue
         for e in _as_list(d.get("exposures")):
-            if not isinstance(e, dict):
+            if not isinstance(e, dict) or not st.carries_exposure(d, e):
                 continue
             any_records = True
             miss = _record_problems(st, d, e, today)
@@ -1842,7 +1861,7 @@ def _exposure_now(st: State) -> tuple[bool, str]:
     the release gate reads it (v0.307.5, control audit P9): a current exposure record. Until then
     this kept the pre-0.295 diamond rule, so the prompt and change lines stayed silent in states
     the gate refuses, and they are the only guard when someone else deploys."""
-    if not [d for d in st.active if _scale(d) in DELIVERY_SCALES and st.is_open(d)]:
+    if not any(st.exposes(d) for d in st.active):
         return False, ""
     any_records, current, reasons = current_exposures(st)
     if current:
@@ -1900,7 +1919,7 @@ def exposure_line(project_dir: str, payload: dict, today: str | None = None) -> 
     otherwise said at most twice a sitting (session + day): at its first prompt, and at its first
     prompt about an act of going live."""
     st = State(project_dir)
-    delivering = [d for d in st.active if _scale(d) in DELIVERY_SCALES and st.is_open(d)]
+    delivering = [d for d in st.active if st.exposes(d)]
     ok, why = _exposure_now(st)
     _swap_exposure_last(project_dir, ok)  # the baseline a write's change is judged against
     if not delivering or ok:
@@ -2539,10 +2558,11 @@ def exposure_report(project_dir: str) -> list[str]:
     gates = EXPOSURE_GATES + (("explainability",) if st.ai else ())
     out = []
     for d in st.active:
-        if not st.is_open(d):
-            continue  # archived, parked or killed in place: nothing reaches people from it
+        records = [e for e in _as_list(d.get("exposures"))
+                   if isinstance(e, dict) and st.carries_exposure(d, e)]
+        if not st.is_open(d) and not records:
+            continue  # archived or killed in place, or parked with nothing live (v0.338.1)
         why = _reaches_people(d)
-        records = [e for e in _as_list(d.get("exposures")) if isinstance(e, dict)]
         did = d.get("id")
         if why and not records:
             out.append(f"{did} ({_scale(d)}): {why}, and no exposure record says who it reaches, "
