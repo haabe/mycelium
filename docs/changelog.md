@@ -4,6 +4,37 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-15.
 
+## v0.338.2 - ICE compares totals only inside a confidence group, and arriving with a solution is no longer called the failure
+
+**2026-12-15.** Wording in one skill and one harness page, one test file. No hook or script changes;
+no gate decides differently.
+
+- **What was wrong.** Two texts said something in an author's name that the author has since narrowed.
+  - `/mycelium:ice-score` told the agent to rank every leaf that shares a metric by total, and to lead
+    with the highest. Gilad, whose ICE it uses, wrote on 2026-11-17 that the score's *"only use is for
+    choosing between ideas that have a similar level of confidence"*.
+  - Anti-pattern 1, "Solution-First Discovery", cites Torres, fired on solution language alone, and
+    sent the agent back to discovery. On 2026-12-08 Torres and Wille argued that being handed a
+    solution is a narrower starting scope, and that the failure is the missing feedback loop.
+- **What changed.**
+  - Step 3 of the skill puts leaves in Gilad's three confidence groups, ranks by total inside a group,
+    and compares groups on Impact, Ease and Confidence. The output still leads with one recommendation;
+    it adds the pick from each other group and a Group column. The skill sets no number for the
+    borders between groups: the pages it quotes print none, so it points at the words he puts on
+    numbers (1.96 medium-low, 3.0 and up medium-high) and asks the agent to say where it drew them.
+  - The anti-pattern names the failure as a solution nobody may question or test. The step is to keep
+    the solution as the scope, write down what it assumes, test the riskiest part, and report back.
+- **Who this touches.** A builder with one tested idea and four guesses: the totals are no longer put
+  in one list. A freelancer hired to build a page the client has specified: the order itself is not
+  treated as a mistake. The entry locks and the discovery gate are as before.
+- **Not shown.** A run of the changed skill by an agent, or any run where the old wording did harm.
+  Both came from reading the authors, not from a failure. The Torres source was read as show notes.
+- **Alternatives considered.** Keep one list and only add a warning: lost, because the skill already
+  warned and its instruction still said to rank across. Drop the total: lost, because Gilad still uses
+  it inside a group, and the calibration record reads it. Set numeric borders for the groups: lost,
+  because the pages read print none. Remove anti-pattern 1: lost, because testing a predetermined answer for
+  show is still a failure.
+
 ## v0.338.1 - Parking a diamond keeps the cover of work that is live, and opencode gets the scripts its skills run
 
 **2026-12-15.** One script, the opencode provisioning script, wording in two skills, one engine page
