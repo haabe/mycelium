@@ -7,10 +7,10 @@ Known failure modes organized by category. Check regularly, especially when thin
 ## Discovery Anti-Patterns
 
 ### 1. Solution-First Discovery
-- **Description**: Jumping to solutions before understanding the problem. Running "discovery" to validate a predetermined answer.
-- **Detection rule**: Solution language ("we should build...", "the feature needs...") appears before problem framing is complete.
-- **What to do instead**: Go back to discovery work (another experiment, by appending a decision; nothing recorded is removed). Conduct user research. Build OST from findings, not from brainstorming.
-- **Source**: Torres (Continuous Discovery Habits)
+- **Description**: Building a solution that nobody may question or test. Running "discovery" to validate a predetermined answer. Arriving with a solution is not the failure: a client's order, a stakeholder's request or the builder's own idea is an ordinary place to start, with a narrower scope.
+- **Detection rule**: Work on a solution goes ahead while what it assumes is not written down, or its riskiest assumption has no test, or there is no way to say that the test went against it. Solution language on its own ("we should build...", "the feature needs...") is a cue to ask what it assumes, not a finding.
+- **What to do instead**: Keep the solution as the scope. Ask which problem it is meant to solve and for whom, write down what it assumes, and test the riskiest part (`/mycelium:assumption-test`). Take the result back to whoever asked for it; that missing feedback loop is the real failure. If the test goes against it, return to discovery work (another experiment, by appending a decision; nothing recorded is removed). The entry locks and the discovery gate apply as before.
+- **Source**: Torres (Continuous Discovery Habits); Torres & Wille, "Solution-First Discovery" (All Things Product, 8 December 2026): *"Even if you're given a really narrow scope — literally build this feature — there is still plenty of discovery to do."* Until 0.338.2 this entry treated solution language before a framed problem as the failure.
 
 ### 2. Tourist Interviews
 - **Description**: Conducting interviews as a checkbox exercise without genuine curiosity. Asking scripted questions without follow-up.
