@@ -37,7 +37,7 @@ THRESHOLDS = ROOT / "plugins" / "mycelium" / "engine" / "confidence-thresholds.y
 #: v0.240.0 fixed the engine table and left this one, which is the fix-one-surface class
 #: inside the fix for the fix-one-surface class. Any future per-scale gate list belongs
 #: in this tuple; a table nothing compares is a table that drifts.
-INTERVIEW = ROOT / "plugins" / "mycelium" / "skills" / "interview" / "SKILL.md"
+INTERVIEW = ROOT / "plugins" / "mycelium" / "skills" / "interview" / "after-the-interview.md"
 
 #: Prose name in the table -> key in required_theory_gates.
 ALIASES = {
