@@ -70,7 +70,7 @@ Default `kind` by altitude: lower/activity scales take **leading** measures (pre
 
 ## Build-mode gate — refuse build-to-earn during build-to-learn
 
-The per-scale table isn't only a `kind` default — it encodes the **build mode** (Patton/Cagan). This skill enforces it at diamond birth (agent-adjudicated), with a `/canvas-health` lint backstop that fires unconditionally (step 8c there). This is the mechanism behind philosophy.md's *"the framework refuses to let the agent build-to-earn during a build-to-learn phase — that refusal is the gate."*
+The per-scale table isn't only a `kind` default — it encodes the **build mode** (Patton/Cagan). This skill enforces it at diamond birth (agent-adjudicated), with a `/canvas-health` lint backstop that fires unconditionally (step 8b-2 there). This is the mechanism behind philosophy.md's *"So the agent is not allowed to build to earn while a level is still learning."*
 
 - **Build-to-LEARN** (a diamond whose terminal purpose is to *learn* — scales L0 Purpose → L3 Solution): its DoD `outcome` must be a **learning / validation** result ("the bet is validated", "the need is confirmed worth solving", "the solution actually solves it for users").
 - **Build-to-EARN** (terminal purpose is to *ship value* — L4 Delivery, L5 Market): its DoD `outcome` is a **shipped-value / adoption** result ("shipped **AND** the intended impact landed").
@@ -83,7 +83,7 @@ The per-scale table isn't only a `kind` default — it encodes the **build mode*
 
 Then say: *"That's build-to-earn on a build-to-learn diamond — you haven't earned delivery yet (Patton/Cagan). What will this ship let you LEARN? Make the learning the done-bar, keep the ship disposable / opt-in. Production rollout is the L4 outcome, earned after discovery validates."* This is **distinct from the step-1 build-list rejection**: step 1 catches *"the flow ships"* as a non-outcome; this catches a well-formed but **premature earn-bar**. Conversely, a build-to-EARN (L4) diamond whose `outcome` is pure learning with **no value/impact** → prompt to reframe to earn ("shipped **AND** moved [signal]").
 
-**Boundary note (mode shifts within a diamond; the DoD bar is per-diamond).** The DoD keys to the diamond's *terminal purpose* (its scale), but the mode shifts *within a diamond's loop* (discovery until `commit_to_build`, delivery after): even an L4 Delivery diamond has early experiments (a spike, "how should we build this?") that are build-to-learn — don't force its early spike into an earn-bar. And a build-to-EARN L4 child under a build-to-LEARN parent ships (earn) yet rolls up to the parent's *learning* (`rolls_up_to`). philosophy.md frames the line by the old **phases** (Discover/Develop divergent = learn; Define/Deliver convergent = earn; that narrative is rewritten in stage 6); this skill keys the *DoD outcome* to the diamond's terminal **altitude** — the same distinction, applied to the artifact each governs.
+**Boundary note (mode shifts within a diamond; the DoD bar is per-diamond).** The DoD keys to the diamond's *terminal purpose* (its scale), but the mode shifts *within a diamond's loop* (discovery until `commit_to_build`, delivery after): even an L4 Delivery diamond has early experiments (a spike, "how should we build this?") that are build-to-learn — don't force its early spike into an earn-bar. And a build-to-EARN L4 child under a build-to-LEARN parent ships (earn) yet rolls up to the parent's *learning* (`rolls_up_to`). philosophy.md draws the same line; this skill applies it to the *DoD outcome*, keyed to the diamond's scale.
 
 **Scenarios** — *happy:* L4 "shipped X and retention rose" ✓; L1 "the where-to-play bet is validated" ✓; L2 "fake-door: 40% of opted-in users clicked through = demand validated" ✓ (ships, but to learn). *sad (redirect):* L2 "ship the onboarding flow" (ship = the bar, no learning) → reframe to the need it must confirm first. *bad (blocked):* L0/L1 "deploy production auth to all users" → earn-during-learn, the "earn the right to start" gate firing.
 
@@ -95,9 +95,9 @@ Write `definition_of_done` onto the target diamond in `.claude/diamonds/active.y
 
 ```yaml
 definition_of_done:
-  outcome:   "<what changes, for WHOM — a behaviour, not a feature>"   # required; problem-first
+  outcome:   "<what changes, for WHOM>"                               # required; problem-first. L0-L3: what is known and the decision it unlocks; L4-L5: a behaviour, not a feature
   signal:    "<the ONE observable thing you'd see them DO>"            # required; OMTM
-  kind:      leading | lagging                                        # defaulted by scale above
+  kind:      leading | lagging | mixed                                   # defaulted by scale above
   threshold: "<a target IF one genuinely fits>"                       # OPTIONAL (numbers not mandatory)
   measure:                                                            # OPTIONAL — makes `signal` checkable post-ship; closes the outcome→discovery loop (/metrics-pull reads this)
     source:      "<metric adapter key (github, plausible, …) OR 'manual' for interview/observation outcomes>"
@@ -173,7 +173,7 @@ one more thing to satisfy first.
 
 ## Provisional wording
 
-The exact prompt phrasing above is **provisional** — only the why → who → how-should-behaviour-change → what scaffold (Impact Mapping) survived research verification; the specific wording did not. Validate it with `/mycelium:prompt-optimizer` A/B rather than treating the phrasing as settled. Design + evidence grades: `docs/definition-of-done.md`.
+The exact prompt phrasing above is **provisional** — only the why → who → how-should-behaviour-change → what scaffold (Impact Mapping) survived research verification; the specific wording did not. Validate it with `/mycelium:prompt-optimizer` A/B rather than treating the phrasing as settled. Design + evidence grades: [docs/definition-of-done.md](https://github.com/haabe/mycelium/blob/main/docs/definition-of-done.md).
 
 ## Theory Citations
 - Seiden (*Outcomes over Output*): done = a behaviour-change that creates value, not a feature shipped.

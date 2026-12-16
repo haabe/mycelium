@@ -1,6 +1,6 @@
 # Mycelium: Theory-Guided Agentic Product Development
 
-*Version 0.338.5 -- **The pages say what is sent and where, instead of that nothing leaves your machine** (PATCH; 2026-12-16). Wording only. The interview, `PRIVACY.md` and four other pages claimed more than is true: one GitHub call is automatic, some skills contact services when run, and what the agent reads goes to the model's vendor. The directory refused 0.338.4 for it. The steps after the interview also follow the current rules: decisions instead of phases, and an L2 on an outcome. No hook or script changes; nothing new is sent. Prior: 0.338.4 split the interview skill into five files.*
+*Version 0.338.6 -- **The skills agree with the rules, the schemas and each other** (PATCH; 2026-12-16). All 65 skills read against the engine files, schemas and scripts, and the disagreements fixed: the retrospective's record validates, generated metric adapters are saved in the project, a killed diamond stays in place, and the builder's own account counts as `speculation`. One new option, `check_purpose_stance.py --new-hash`. No hook changes; nothing new is sent. Prior: 0.338.5 (the pages say what is sent and where); 0.338.4 split the interview skill into five files.*
 
 *Full version history: [`docs/changelog.md`](docs/changelog.md).*
 

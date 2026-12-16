@@ -761,6 +761,17 @@ def current_hash_if_unmoved(purpose: dict):
     return purpose_hash(purpose)
 
 
+def _print_new_hash(canvas_dir: Path) -> int:
+    """The hash a fresh derivation records. Refuses a purpose with no why/how/what, whose hash is a
+    constant that says nothing."""
+    purpose = _load(canvas_dir / "purpose.yml") or {}
+    if _governing_absent(purpose):
+        print("purpose-stance: purpose.yml has no why/how/what to hash", file=sys.stderr)
+        return 1
+    print(purpose_hash(purpose))
+    return 0
+
+
 def _print_current_hash(canvas_dir: Path) -> int:
     purpose = _load(canvas_dir / "purpose.yml") or {}
     h = current_hash_if_unmoved(purpose)
@@ -798,6 +809,13 @@ def main() -> int:
         "is for the validator, where a hard failure would break older projects.",
     )
     ap.add_argument(
+        "--new-hash",
+        action="store_true",
+        help="print the hash of the why/how/what as it stands, for a FRESH derivation of "
+        "purpose_properties. Use it only when the properties were just derived from this text: "
+        "stamping it on old properties would say they still fit.",
+    )
+    ap.add_argument(
         "--current-hash",
         action="store_true",
         help="print the current algorithm's hash of purpose.yml, ONLY if the recorded "
@@ -808,6 +826,8 @@ def main() -> int:
     args = ap.parse_args()
 
     canvas_dir = Path(args.canvas_dir)
+    if args.new_hash:
+        return _print_new_hash(canvas_dir)
     if args.current_hash:
         return _print_current_hash(canvas_dir)
     diamonds_file = Path(args.diamonds_file) if args.diamonds_file else None

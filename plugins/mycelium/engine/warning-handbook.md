@@ -35,7 +35,7 @@ When CI emits a line the ingestor classifies as `unclassified`, that is the sign
 **Signature**: `new skill\(s\) show strong user-content-handling signal`
 **Detection**: `validate-template.sh` Check 15 Part B
 **Best practice**: For each surfaced skill, decide:
-1. Does the skill *interpolate user content into model prompts* — directly OR indirectly via persisting to canvas/state files that future agent context will read? If yes → add to `at_risk_skills` array in `validate-template.sh` AND ensure SKILL.md mentions the wrapping convention (`security-trust.md#prompt-injection-defense`).
+1. Does the skill *interpolate user content into model prompts* — directly OR indirectly via persisting to canvas/state files that future agent context will read? If yes → add to `at_risk_skills` array in `validate-template.sh` AND ensure SKILL.md mentions the wrapping convention (`security-trust.md#prompt-injection-defense-for-user-supplied-content`).
 2. If no (e.g., skill mentions "ask user" but doesn't persist user content): document the rationale inline as a comment near the skill's mention, and accept the heuristic false positive for now (the curated list is honest about what's actually at risk).
 **Graduation**: not a graduation candidate — heuristic + curated list is the right shape (confirmed by the original 21-false-positives audit).
 
@@ -43,7 +43,7 @@ When CI emits a line the ingestor classifies as `unclassified`, that is the sign
 
 **Signature**: `Curated at-risk skill missing|does not acknowledge the wrapping convention`
 **Detection**: `validate-template.sh` Check 15 Part A
-**Best practice**: Add a one-line reference to `security-trust.md#prompt-injection-defense` in the skill's user-content-handling section. The skill must demonstrate it knows the content is untrusted, not just handle it implicitly.
+**Best practice**: Add a one-line reference to `security-trust.md#prompt-injection-defense-for-user-supplied-content` in the skill's user-content-handling section. The skill must demonstrate it knows the content is untrusted, not just handle it implicitly.
 **Graduation**: not yet — first incidents in 2026-05-04. Watch for recurrence on newly-added at-risk skills.
 
 ### canvas-in-update-mapping-missing

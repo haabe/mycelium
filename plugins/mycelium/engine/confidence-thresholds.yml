@@ -360,6 +360,7 @@ confidence_explanations:
     # v0.11.1: Edge case guidance (dogfood report M2)
     edge_cases:
       - "Founder describing their own problem = speculation (not anecdotal). The founder IS the assumption — they cannot validate themselves."
+      - "That account still counts: the builder is one stakeholder among several, so write it down, at this weight (source_class internal_stakeholder). Going on to a solution takes at least one other person's account (founder ruling 2026-12-16)."
       - "Mocked persona interviews = always speculation, regardless of how many personas."
       - "Single informal conversation with a friend = speculation (not anecdotal). One non-structured data point lacks triangulation. What keeps it here is who it was with and how it was held, not the count of one: see the first anecdotal edge case."
   0.3:

@@ -2,7 +2,7 @@
 
 An adapter teaches the agent how to pull, normalize, and interpret data from one external metrics source. Adapters are **instructions, not code** — consistent with how the rest of Mycelium works. The agent reads the adapter and executes the steps.
 
-Copy this file to `${CLAUDE_PLUGIN_ROOT}/jit-tooling/metrics-adapters/<source>.md` and fill in every section. Delete this preamble and the "EDIT ME" hints when you're done.
+Copy this file to the project's `.claude/jit-tooling/metrics-adapters/<source>.md` and fill in every section. Delete this preamble and the "EDIT ME" hints when you're done.
 
 ## Identity
 
