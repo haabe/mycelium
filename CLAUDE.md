@@ -1,6 +1,6 @@
 # Mycelium: Theory-Guided Agentic Product Development
 
-*Version 0.338.6 -- **The skills agree with the rules, the schemas and each other** (PATCH; 2026-12-16). All 65 skills read against the engine files, schemas and scripts, and the disagreements fixed: the retrospective's record validates, generated metric adapters are saved in the project, a killed diamond stays in place, and the builder's own account counts as `speculation`. One new option, `check_purpose_stance.py --new-hash`. No hook changes; nothing new is sent. Prior: 0.338.5 (the pages say what is sent and where); 0.338.4 split the interview skill into five files.*
+*Version 0.338.7 -- **The listing says what is sent and where Mycelium names itself** (PATCH; 2026-12-17). The description names the GitHub call, the services skills contact and the model's vendor, and `receipt-render` asks before it adds its two lines about Mycelium (`--no-origin` leaves them out). No hook or script changes; nothing new is sent. Prior: 0.338.6 (the skills agree with the rules, the schemas and each other); 0.338.5 (the pages say what is sent and where); 0.338.4 split the interview skill into five files.*
 
 *Full version history: [`docs/changelog.md`](docs/changelog.md).*
 

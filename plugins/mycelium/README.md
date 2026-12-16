@@ -25,6 +25,16 @@ It does not edit your project's own files (CLAUDE.md, README.md, LICENSE). Its s
 `AGENTS.md` at your project root. Everything it runs, reads, writes and connects to is stated in
 [`PRIVACY.md`](https://github.com/haabe/mycelium/blob/main/PRIVACY.md).
 
+## Where it names itself in your work
+
+Two outputs carry lines about Mycelium, with links to its repository. Both are optional.
+
+- `/mycelium:receipt-render` writes a page you may hand to someone. It ends with a line saying it was
+  produced with Mycelium and a line inviting the reader to post on Mycelium's GitHub discussions. The
+  skill tells you so and leaves both out if you say so (`--no-origin`).
+- `/mycelium:setup` offers an `AGENTS.md` whose text says the project uses Mycelium. In a run with
+  nobody to ask, it writes one if the project has none.
+
 ## Logs in your project
 
 In a project that uses Mycelium (one with `.claude/canvas/` or `.claude/diamonds/`, which

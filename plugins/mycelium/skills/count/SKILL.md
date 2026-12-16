@@ -1,6 +1,6 @@
 ---
 name: count
-description: Print your own north-star row from your own record, and nothing else. Reads .claude/harness/decision-log.md, the canvas and the hook logs in this project; prints one line (decisions before the first source file, of which citing outside evidence, kills before code, sessions). Contacts no service. Opt-in; paste the line where you like or not at all.
+description: Print your own north-star row from your own record, and nothing else. Reads .claude/harness/decision-log.md, the canvas and the hook logs in this project; prints one line (decisions before the first source file, of which citing outside evidence, kills before code, sessions). Opt-in; paste the line where you like or not at all.
 metadata:
   framework_dependency: "mycelium"
   framework_dependency_note: "This skill is designed to run within the Mycelium framework (https://github.com/haabe/mycelium). Standalone use will skip the canvas state, theory gates, and harness behavior the skill assumes. Install: /plugin install mycelium@haabe-mycelium."
@@ -12,7 +12,7 @@ Mycelium's north star is a hypothesis (dogfood DL-1177, 2026-09-07): a builder w
 one build-or-kill decision on evidence from outside their own head, before their project's first
 source file, is the builder who comes back and later says the brief changed what they built. There
 is no telemetry by design (PRIVACY.md). This command is the opt-in half: it reads your repository
-and prints one line. It writes nothing and contacts no service.
+and prints one line. It writes nothing, and the script makes no network call.
 
 ## Run
 

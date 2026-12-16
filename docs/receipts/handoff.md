@@ -12,6 +12,6 @@ If you want to, come say hi:
 
 That's the whole ask. You don't need to say anything about the tool. Who sent you and what you were working on is the useful part.
 
-Curious what made the receipt? It's made by `/mycelium:receipt-render` from a finished piece of work: the problem as it was framed, what got tested, what got killed, what got kept. Making it contacts no service, and it goes to nobody unless you choose to share it.
+Curious what made the receipt? It's made by `/mycelium:receipt-render` from a finished piece of work: the problem as it was framed, what got tested, what got killed, what got kept. The skill does not post it anywhere. It reached you because someone chose to share it.
 
 Mycelium itself lives at [github.com/haabe/mycelium](https://github.com/haabe/mycelium).
