@@ -12,7 +12,7 @@ metadata:
 
 Read-only render of a **completed diamond** as a shareable, factual one-page **work receipt** — the problem as it was framed, the assumptions tested, what was killed and what was kept. It follows the render fleet's shared conventions and consent gate (`${CLAUDE_PLUGIN_ROOT}/engine/render-conventions.md`; Check 43 applies via the `-render` name), but unlike the diagram specialists (`diamond-render` / `ost-render` / `cycle-render`) it produces a shareable prose artifact and is **not** a `/mycelium:render` dispatcher target.
 
-The receipt is a **carrier the user may choose to hand to a colleague**. It is generated fully **locally** — nothing is transmitted. Its footer carries a volitional data flow (an origin line + a pre-filled GitHub Discussion deep-link) so that, *if the user chooses*, the work can surface back to the maintainer. The skill never posts anything; a human reviews a draft and submits it.
+The receipt is a **carrier the user may choose to hand to a colleague**. It is written to a file in the project, and making it contacts no service. Its footer carries a volitional data flow (an origin line + a pre-filled GitHub Discussion deep-link) so that, *if the user chooses*, the work can surface back to the maintainer. The skill never posts anything; a human reviews a draft and submits it.
 
 ## Why this exists (the honest framing)
 
@@ -177,5 +177,5 @@ Check 43 (`tests/validate-template.sh`) enforces the `identifier_exposure` front
 
 - Torres (assumption-testing shape; surface behaviour not opinion)
 - Moore, *Crossing the Chasm* (the spontaneous onward-handoff is the load-bearing adoption signal the data flow instruments)
-- Cavoukian / Privacy by Design (no-telemetry, local-only generation, volitional share)
+- Cavoukian / Privacy by Design (no telemetry, no service contacted to make it, volitional share)
 - WCAG 2.1 AA (n/a — prose artifact, no diagram palette)

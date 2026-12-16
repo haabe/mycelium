@@ -9,9 +9,9 @@ When user picks "Go deeper," ask:
 "How deep?
 - Light  (~10 min)  — landscape sketch only
 - Medium (~25 min)  — landscape + north star + classification
-- Full   (~45 min)  — also constraints, current state, ethical bounds
+- Full   (~45 min)  — also the job in depth, constraints, current state, ethical bounds
 
-Or pick specific phases: north star, landscape, constraints, classification, current state, ethical bounds.
+Or pick specific topics: the job and what people use or pay for today, north star, landscape, constraints, classification, current state, ethical bounds.
 
 Based on your brief, I'd suggest [recommendation per heuristic table below]."
 
