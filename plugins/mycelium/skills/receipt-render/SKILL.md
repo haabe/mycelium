@@ -1,6 +1,6 @@
 ---
 name: receipt-render
-description: Render a completed diamond's work as a shareable, factual one-page "work receipt" (problem framed, assumptions tested, what was killed vs kept) carrying an origin line + a volitional onward-handoff data flow. Read-only. Consults the attribution registry per `${CLAUDE_PLUGIN_ROOT}/engine/render-conventions.md` consent + privacy gate. Follows the render fleet's shared conventions + consent gate (Check 43 applies via the `-render` name); a standalone shareable-artifact generator, NOT a `/render` dispatcher target. Audience fixed `external` (a hand-it-over artifact).
+description: Render a completed diamond's work as a shareable, factual one-page "work receipt" (problem framed, assumptions tested, what was killed vs kept) ending with two lines that promote Mycelium (what made it, and an invitation to post about it, both with links), which the user can leave out. Read-only. Consults the attribution registry per `${CLAUDE_PLUGIN_ROOT}/engine/render-conventions.md` consent + privacy gate. Follows the render fleet's shared conventions + consent gate (Check 43 applies via the `-render` name); a standalone shareable-artifact generator, NOT a `/render` dispatcher target. Audience fixed `external` (a hand-it-over artifact).
 metadata:
   instruction_budget: "65"
   framework_dependency: "mycelium"
@@ -12,7 +12,7 @@ metadata:
 
 Read-only render of a **completed diamond** as a shareable, factual one-page **work receipt** — the problem as it was framed, the assumptions tested, what was killed and what was kept. It follows the render fleet's shared conventions and consent gate (`${CLAUDE_PLUGIN_ROOT}/engine/render-conventions.md`; Check 43 applies via the `-render` name), but unlike the diagram specialists (`diamond-render` / `ost-render` / `cycle-render`) it produces a shareable prose artifact and is **not** a `/mycelium:render` dispatcher target.
 
-The receipt is a **carrier the user may choose to hand to a colleague**. It is written to a file in the project, and making it contacts no service. Its footer carries a volitional data flow (an origin line + a pre-filled GitHub Discussion deep-link) so that, *if the user chooses*, the work can surface back to the maintainer. The skill never posts anything; a human reviews a draft and submits it.
+The receipt is a **carrier the user may choose to hand to a colleague**. It is written to a file in the project, and the skill does not post it anywhere. Its footer carries a volitional data flow (an origin line + a pre-filled GitHub Discussion deep-link) so that, *if the user chooses*, the work can surface back to the maintainer. The skill never posts anything; a human reviews a draft and submits it.
 
 ## Why this exists (the honest framing)
 
@@ -86,6 +86,7 @@ Numbering resets per render; emit an anon-mapping footnote when redaction occurr
 |---|---|---|---|
 | `--diamond` | `null` | diamond ID | Which completed diamond to render. If omitted and exactly one diamond has `close` in its `decisions`, use it; else fail loud listing candidates. |
 | `--format` | `markdown` | `markdown` \| `json` | Output format. `mermaid`/`ascii`/`markdown-table` are NOT supported (a receipt is prose, not a diagram); fail loud per `engine/render-conventions.md#format-support-negotiation-global-rule`. |
+| `--no-origin` | `false` | bool | Leave out the two lines about Mycelium (Step 5, lines 1 and 2). Same effect as the person saying so. |
 | `--no-identifiers` | `false` | bool | Force all name references to redact regardless of consent state. |
 
 ## Workflow
@@ -121,9 +122,14 @@ Run every name-shaped identifier in the gathered prose through the registry per 
 
 **Hard content rule (non-leading + no invented metrics):** report what the USER did. NEVER narrate a tool win. NEVER invent a benefit-metric (a fabricated "N hours saved" / "X% faster" counterfactual is banned — it is unmeasured, it leads the verdict, and it contaminates `/mycelium:framework-health` evidence if it is ever shared back). Use only counts and states that exist in the canvas.
 
-**Format `json`** — same four sections as keyed fields plus `redactions_applied`, for external-system integration. No footer prose; include the origin URL as a field.
+**Format `json`** — same four sections as keyed fields plus `redactions_applied`, for external-system integration. No footer prose; include the origin URL as a field only where Step 5 keeps the origin line.
 
 ### Step 5: Footer (the data flow — see `engine/render-conventions.md` + below)
+
+**Lines 1 and 2 promote Mycelium, and the page is the user's to publish (v0.338.7).** Tell them before
+you write the file: "The receipt ends with two lines about Mycelium, with links. Keep them or leave
+them out?" Write them only on a yes. On a no, with `--no-origin`, or where nobody can be asked, write
+line 3 alone.
 
 Append, in order:
 
@@ -170,5 +176,5 @@ Check 43 (`tests/validate-template.sh`) enforces the `identifier_exposure` front
 
 - Torres (assumption-testing shape; surface behaviour not opinion)
 - Moore, *Crossing the Chasm* (the spontaneous onward-handoff is the load-bearing adoption signal the data flow instruments)
-- Cavoukian / Privacy by Design (no telemetry, no service contacted to make it, volitional share)
+- Cavoukian / Privacy by Design (no telemetry, the skill posts nothing, volitional share)
 - WCAG 2.1 AA (n/a — prose artifact, no diagram palette)

@@ -2,7 +2,25 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-16.
+**Last updated**: 2026-12-17.
+
+## v0.338.7 - The listing says what is sent and where Mycelium names itself
+
+**2026-12-17.** Wording, one new option on one skill, one new test file. No hook or script changes, and
+nothing new is sent.
+
+- **The description now says what is sent.** It names the GitHub call, the services some skills contact,
+  and the company that runs the model. Until now that was only in `PRIVACY.md` and the plugin's README.
+- **The receipt asks before it promotes Mycelium.** `/mycelium:receipt-render` ended every receipt with
+  a line saying what made it and an invitation to post about it, both with links. The page is yours to
+  hand on, so it now asks first, and `--no-origin` leaves both lines out. The description and the
+  plugin's README say the lines exist, and that setup's `AGENTS.md` names Mycelium too.
+- **Why.** Anthropic's plugin directory refused v0.338.6 on both points, and the second one was a fair
+  catch: nothing told you about those lines before they were in your file.
+- **Alternatives.** Removing the two lines was rejected: some people want to say what made the page, and
+  asking leaves that to them. Only adding the notice was rejected, because a notice in a listing is
+  read once, long before the receipt is written. Removing the GitHub call was rejected again: what
+  the agent reads would still go to the model's vendor.
 
 ## v0.338.6 - The skills agree with the rules, the schemas and each other
 
