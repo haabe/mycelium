@@ -184,7 +184,7 @@ the books, three adversarial rounds and founder correction.*
 - **A diamond is born with no decision recorded (v0.247.0).** The scale-lock gate refuses a new diamond written with decisions; they are recorded through `/mycelium:diamond-progress` and their gates.
 - **The scale-lock override waives the chain, never a decision's gates.** Only `delivery-skip-ack` (the user declares the work untracked) lifts both, and since v0.293.0 only for the paths it `covers`, for releases only when it says `releases: true`, until it `expires` (30 days by default), with every use logged (founder ruling DL-1364).
 - **The override never waives WHAT an L4 delivers (v0.288.0).** An L4 with no L3 behind it must still name the solution it delivers in `object_ref`, even an untested one. The override may waive the L3 and its evidence, which is the user's call to ship an untested bet; it cannot waive the bet. The dogfood L4 shipped five months of releases on an override with no L3 and nothing named; founder, 2026-09-29: *"We can't create a delivery of something we don't know what is."*
-- **An L2 maps one outcome and targets one opportunity; an L3 is that target and its solutions (v0.300.0, DL-1367).** The L2's `object_ref` names a `desired_outcomes` id and its `target` the opportunity chosen by comparing siblings (a re-choice appends to `targets`). The L3 names the target; its set is the live solutions under it, and at `commit_to_build` it names `front_runner`. The L4 delivers a named solution from the set, and its lock reads that solution's evidence and failed assumptions alone: a sibling's verdict neither opens nor blocks it. An L2 on one opportunity, or an L3 on one solution, was read through a translation until v0.307.0 (the opportunity as the target, its `rolls_up_to` as the outcome, the solution as the front runner); since then it is not read, and the next item offers `scripts/migrate_phase.py`, which records the new shape, before any door that would ask again for a choice the old record holds.
+- **An L2 maps one outcome and targets one opportunity; an L3 is that target and its solutions (v0.300.0, DL-1367).** The L2's `object_ref` names a `desired_outcomes` id and its `target` the opportunity chosen by comparing siblings (a re-choice goes in `target`, and the old one is appended to `targets`). The L3 names the target; its set is the live solutions under it, and at `commit_to_build` it names `front_runner`. The L4 delivers a named solution from the set, and its lock reads that solution's evidence and failed assumptions alone: a sibling's verdict neither opens nor blocks it. An L2 on one opportunity, or an L3 on one solution, was read through a translation until v0.307.0 (the opportunity as the target, its `rolls_up_to` as the outcome, the solution as the front runner); since then it is not read, and the next item offers `scripts/migrate_phase.py`, which records the new shape, before any door that would ask again for a choice the old record holds.
 - **A diamond records the decisions it makes (v0.303.0, DL-1368).** `decisions: [{decision, on, gates, ruling}]`: set_target, start_experiment, commit_to_build, release, close (an L0: state_purpose, review). Where a diamond is, is read from them (define -> develop needs both start_experiment and commit_to_build). **Since v0.306.0 the recorded `phase` is not read at all**: a diamond with no decisions is in discover, and a release needs an exposure record (no fallback to Deliver). Adding a decision is judged as the move it makes, and the decision entry is that move's record. `scripts/migrate_phase.py` rewrites a project's phase history as reconstructed decisions, shown first and written on request.
 - **A diamond is born with its scale's gate set** (`engine/theory-gates.md`, Quick Reference). The run-10 L3 was initialised with the L0 set, so it had no Security or Privacy entry to pass.
 
@@ -240,7 +240,7 @@ Two limits apply: a hard ceiling per scale and a working WIP limit per scale.
 | L2 Opportunity | one per outcome | **Enforced when an L2 opens** (v0.302.0, DL-1367 R3): an L2 maps the whole opportunity space under one outcome |
 | L3 Solution | one per target | **Enforced when an L3 opens** (v0.302.0, DL-1367 R3): its ideas are compared inside it, about three (Torres p118; advice, not enforced) |
 | L4 Delivery | 10 | Hard ceiling — never exceed even briefly |
-| L5 Market | 3 | Multiple launch tiers can run in parallel |
+| L5 Market | 1 | One open L5 at a time (above); a later launch is a decision on it |
 
 **Working WIP limit per scale** (recommended for healthy flow — exceed only with explicit rationale):
 
@@ -344,14 +344,14 @@ Every diamond carries an explicit, **outcome-based** `definition_of_done`, pinne
 definition_of_done:
   outcome:   "<what changes, for WHOM — a behaviour, not a feature>"   # required; problem-first
   signal:    "<the ONE observable thing you'd see them DO>"            # required; OMTM
-  kind:      leading | lagging                                        # defaulted by scale (lead-low / lag-high)
+  kind:      leading | lagging | mixed                                        # defaulted by scale (lead-low / lag-high)
   threshold: "<a target IF one genuinely fits>"                       # OPTIONAL — numbers not mandatory
   rolls_up_to: "<parent diamond id + parent outcome>"                 # child diamonds; contribution-not-summation
   kill_criterion: { state: "...", date: "YYYY-MM-DD", premortem: "..." }   # state+date, pre-committed via pre-mortem
   provenance: { source_class, validated, captured_at }
 ```
 
-**`close`** passes only when the diamond's DoD `signal` is met **OR** its `kill_criterion` (the *invalidation criterion*: state+date; the key is named for its worst reading, and each kill on the dogfood canvas states what to RETHINK, not what to abandon) fired with evidence (done-by-invalidation, routed through `dogfood-mode` + decision-log). A child is done only when its outcome **rolls up** to move the parent — contribution, not summation. Full design + evidence grades: `docs/definition-of-done.md`; per-scale defaults + the question sequence: `${CLAUDE_PLUGIN_ROOT}/skills/define-done/SKILL.md`.
+**`close`** passes only when the diamond's DoD `signal` is met **OR** its `kill_criterion` (the *invalidation criterion*: state+date; the key is named for its worst reading, and each kill on the dogfood canvas states what to RETHINK, not what to abandon) fired with evidence (done-by-invalidation, routed through `dogfood-mode` + decision-log). A child is done only when its outcome **rolls up** to move the parent — contribution, not summation. Full design + evidence grades: https://github.com/haabe/mycelium/blob/main/docs/definition-of-done.md ; per-scale defaults + the question sequence: `${CLAUDE_PLUGIN_ROOT}/skills/define-done/SKILL.md`.
 
 ## Diamond Lifecycle Management
 
@@ -377,7 +377,7 @@ A diamond may be stale when:
 2. For each stale diamond: decide to continue, complete, archive, or kill
 3. **Complete**: DoD met — move to `completed_diamonds` with `completed_at` and a `dod_verdict` carrying `signal_observed` and `verified_by`. The schema rejects a completion without them, so this cannot be asserted in passing.
 4. **Archive**: Stopped WITHOUT meeting the DoD — move to `archived_diamonds` in active.yml. Canvas data stays. Choosing archive over complete is a real answer; reaching for it because the verdict is awkward to write is the thing the split exists to expose.
-5. **Kill**: Remove from active.yml. Log reason in decision-log.md. Canvas data stays with "killed" note.
+5. **Kill**: Set `state: killed` on the diamond in active.yml, with `killed_at`, `killed_reason` and `learnings`; it stays in the file with its decisions. Log reason in decision-log.md. Canvas data stays with "killed" note.
 6. **Never delete canvas artifacts** -- they're learning, even from killed work
 
 See `../orchestration/operations.md` for full maintenance schedules.
@@ -389,8 +389,8 @@ Each decision involves both agent and human actions. The agent executes skills a
 | Decision | Human Actions | Agent Actions |
 |------------|--------------|---------------|
 | (before the first) | **Provide-evidence**: share context, domain knowledge, existing research | Run /interview, /user-interview, /bias-check |
-| `set_target` | **Validate**: confirm findings match reality. **Correct**: fix misinterpretations | Run /diamond-progress, /ost-builder |
-| `start_experiment`, `commit_to_build` | **Approve**: accept problem framing. **Prioritize**: select which opportunities to pursue | Run /ice-score, /gist-plan |
+| `set_target` | **Validate**: confirm findings match reality. **Correct**: fix misinterpretations. **Prioritize**: choose the opportunity to pursue | Run /diamond-progress, /ost-builder |
+| `start_experiment`, `commit_to_build` | **Approve**: accept the test, and the solution it supports | Run /assumption-test, /ice-score; /gist-plan once the test has passed |
 | `release` | **Delegate**: hand off implementation decisions. **Review**: check solution design | Run /preflight, /delivery-bootstrap |
 | `close` | **Accept**: confirm deliverable meets standards. **Escalate**: flag issues for re-work | Run /diamond-progress, /definition-of-done |
 | Iteration (any) | **Override**: call for another experiment or a new target, with evidence. **Provide-evidence**: explain what changed | Run /diamond-progress to append the decision (DL-1373) |

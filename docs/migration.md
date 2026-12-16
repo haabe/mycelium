@@ -80,7 +80,7 @@ git add -A
 git commit -m "chore: migrate from legacy Mycelium to plugin form"
 ```
 
-The `--migrate-to-plugin` flag is interactive when run from a terminal — it shows you exactly what it will delete and asks for confirmation. If your `upgrade.sh` is older than v0.20.10 (predates the flag), refresh the legacy install once first with `bash .claude/scripts/upgrade.sh` (without args), then re-invoke with the flag.
+The `--migrate-to-plugin` flag is interactive when run from a terminal — it shows you exactly what it will delete and asks for confirmation. If your `upgrade.sh` is older than v0.20.10 it does not know the flag, and it can no longer be refreshed. Use Path C instead.
 
 ### Path C: manual
 
@@ -134,18 +134,7 @@ As of v0.20.x, upstream's `.claude/` no longer ships framework reference content
 
 ### Failure: "Failed to pull upstream. Check version/tag exists"
 
-Your local `upgrade.sh` predates v0.20.10 (it doesn't recognize the `--migrate-to-plugin` flag, OR the flag misparses as a version). Two fixes, in order:
-
-1. Run **without arguments** first to refresh `upgrade.sh` from upstream main:
-   ```bash
-   bash .claude/scripts/upgrade.sh
-   ```
-2. Then re-invoke with the flag:
-   ```bash
-   bash .claude/scripts/upgrade.sh --migrate-to-plugin
-   ```
-
-If the no-args refresh fails too, see the next failure.
+Your local `upgrade.sh` predates v0.20.10 and reads the `--migrate-to-plugin` flag as a version. Nothing has been deleted. Refreshing the script used to fix this and no longer does, because upstream stopped shipping the legacy files. Follow Path C above.
 
 ### Failure: "Upstream Mycelium no longer ships framework files in .claude/"
 

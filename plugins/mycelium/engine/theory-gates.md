@@ -206,7 +206,7 @@ run, or that the disconfirming evidence has been resolved. A disconfirming sourc
 and weighed has been *sought*; it is not *unacknowledged*. Running the experiment is required
 where the experiment belongs: the Cynefin gate at `start_experiment` for a complex domain, and the
 Four Risks gate. Demanding it here gates every diamond's first decision on work that its own
-later decisions exist to do. Record `not-passed` for what the fail column names: no review, a
+later decisions exist to do. Record `fail` for what the fail column names: no review, a
 bias present and unacknowledged, only confirming evidence collected, the agent's own biases
 unexamined, or a named bias with no mitigation at all.
 
@@ -409,7 +409,7 @@ This gate checks whether the product being built falls under AI regulation. Myce
 
 **Applies to**: `release` (L3-L5) and `close` (L3-L5), **only when `active-stack.yml :: ai_components.detected` is true**.
 
-This gate is **operational** — it asks "have you actually run `/xai-check`?" and consumed its findings. It composes with the upstream **intent guardrails** G-S7 (always disclose AI nature) and G-S8 (always assess EU AI Act risk classification), and with **Gate 12 Regulatory** (which establishes the AI Act tier classification). XAI Gate consumes that classification rather than re-deriving it; the canonical tier source is `/regulatory-review`'s output landed in `privacy-assessment.yml`.
+This gate is **operational** — it asks "have you actually run `/xai-check`?" and consumed its findings. It composes with the upstream **intent guardrails** G-S7 (always disclose AI nature) and G-S8 (always assess EU AI Act risk classification), and with **Gate 12 Regulatory** (which establishes the AI Act tier classification). XAI Gate consumes that classification rather than re-deriving it; the canonical tier source is `/regulatory-review`, which writes it to `services.yml :: <service>.xai.tier`.
 
 | Scale | Pass Criteria | Fail Criteria |
 |-------|--------------|---------------|
@@ -419,13 +419,13 @@ This gate is **operational** — it asks "have you actually run `/xai-check`?" a
 
 **What this gate does NOT require**: Application-grounded user testing of explanations. `/xai-check` produces `validated_functionally` and `needs_user_testing` lists; user-grounded validation is recommended but not blocking at this gate. The honest tagging is what passes the gate, not the proof of user comprehension.
 
-**Tier scaling** (item caps): minimal ≤5, limited ≤15, high ≤25. The gate's strictness scales with the AI Act risk tier — minimal-risk AI features don't carry the full ceremony.
+**Tier scaling** (caps on the findings reported, not on the verdicts recorded): minimal ≤5, limited ≤15, high ≤25. The gate's strictness scales with the AI Act risk tier — minimal-risk AI features don't carry the full ceremony.
 
 **What the gate reads (v0.331.0)**: with AI components detected, a pass counts only with a `services[].xai` block holding the tier at an L3 and a verdict for each stage at an L4 or L5 (`recourse` from the `limited` tier up). Freshness is not read.
 
 **Evidence required**: `services.yml :: <service>.xai.last_assessed_at` recent (within evidence-decay threshold); per-stage verdicts populated; fidelity sample under `.claude/evals/xai-fidelity/<service>/YYYY-MM-DD.json` if applicable.
 
-**Suggested skill**: `/xai-check` (consults `active-stack.yml :: ai_components`, reads tier from `privacy-assessment.yml` if `/regulatory-review` ran first, writes `services.yml :: <service>.xai.*`).
+**Suggested skill**: `/xai-check` (consults `active-stack.yml :: ai_components`, reads the tier `/regulatory-review` wrote to `services.yml` if it ran first, writes `services.yml :: <service>.xai.*`).
 
 **Cross-references**:
 - Detector emits the trigger: `${CLAUDE_PLUGIN_ROOT}/jit-tooling/detector.md` Step 1c, writing `.claude/jit-tooling/active-stack.yml` (project state)

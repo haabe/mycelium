@@ -36,17 +36,18 @@ Eval coverage: `evals/assumption-tests/2026-05-04-xai-inline-attribution.md`.
 | System card existence and sections | `services.yml` | per-service `xai.system_card:` (path, sections_present) |
 | Explanation-layer threats | `threat-model.yml` | new threat category `explanation_attacks` (misleading explanation, prompt-injection rationale, explanation side-channel, explanation fatigue) |
 | AI disclosure copy and labeling | `go-to-market.yml` | per-channel `ai_disclosure:` (Art. 50 compliance, AI-generated content labels) |
-| Regulatory classification (AI Act tier, GDPR Art. 22 applicability) | `privacy-assessment.yml` (already exists) and `services.yml` (xai.tier hint) | Existing `/regulatory-review` outputs feed `xai.tier`; threading is one-way. |
+| Regulatory classification (AI Act tier, GDPR Art. 22 applicability) | `services.yml` (per-service `xai.tier`) | Written by `/regulatory-review`; `/xai-check` reads it and does not re-classify. The reasoning is in the decision log. |
 
 ## Skill responsibilities
 
 | Skill | Reads | Writes |
 |---|---|---|
 | `delivery-bootstrap` (detector Step 1c) | filesystem | `active-stack.yml :: ai_components` |
-| `/xai-check` | `active-stack.yml`, `services.yml`, `privacy-assessment.yml` | `services.yml :: <service>.xai.*` |
-| `/threat-model` (XAI extension when AI detected) | `active-stack.yml :: ai_components` | `threat-model.yml :: explanation_attacks` |
-| `/launch-tier` / `/regulatory-review` | `active-stack.yml :: ai_components` | `go-to-market.yml :: <channel>.ai_disclosure` |
-| `/definition-of-done` (AI-aware extension) | `active-stack.yml :: ai_components`, `services.yml :: xai` | DoD checklist (no canvas write) |
+| `/xai-check` | `active-stack.yml`, `services.yml` | `services.yml :: <service>.xai.*` |
+| `/threat-model` (XAI extension when the product has AI) | asks; does not read `active-stack.yml` | `threat-model.yml :: explanation_attacks` |
+| `/regulatory-review` | asks; does not read `active-stack.yml` | `services.yml :: <service>.xai.tier` |
+| `/launch-tier` | asks; does not read `active-stack.yml` | `go-to-market.yml :: <channel>.ai_disclosure` |
+| `/definition-of-done` (AI-aware extension) | `services.yml :: xai` | DoD checklist (no canvas write) |
 
 ## What lives outside canvas
 

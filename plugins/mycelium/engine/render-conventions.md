@@ -76,7 +76,7 @@ metadata:
   identifier_exposure: "YES"   # or NONE | MIXED
 ```
 
-The skill MUST also include a `## Identifier exposure` body section per the §15 canonical structure (Declared / Scope / Rationale / Anon-label convention / Worked examples / Fixture pointer). MIXED declarations MUST include a per-canvas table.
+The skill MUST also include a `## Identifier exposure` body section per the §15 canonical structure (Declared / Scope / Rationale / Anon-label convention / Worked examples). MIXED declarations MUST include a per-canvas table.
 
 Check 43 (in `tests/validate-template.sh`) mechanically enforces frontmatter presence + value + body-section first-line consistency on every shipped render skill.
 
@@ -178,9 +178,9 @@ For `theme: base` themeVariables, the following palette is verified-working acro
 
 ```yaml
 # Mindmap palette (cScale1-7 with paired text contrast per fill)
-cScale1: '#42A5F5'  ; cScaleLabel1: '#FFFFFF'   # blue + white
+cScale1: '#42A5F5'  ; cScaleLabel1: '#000000'   # blue + black
 cScale2: '#66BB6A'  ; cScaleLabel2: '#000000'   # green + black
-cScale3: '#EF5350'  ; cScaleLabel3: '#FFFFFF'   # red + white
+cScale3: '#EF5350'  ; cScaleLabel3: '#000000'   # red + black
 cScale4: '#AB47BC'  ; cScaleLabel4: '#FFFFFF'   # purple + white
 cScale5: '#26A69A'  ; cScaleLabel5: '#000000'   # teal + black
 cScale6: '#FFA726'  ; cScaleLabel6: '#000000'   # orange + black
@@ -188,7 +188,7 @@ cScale7: '#8D6E63'  ; cScaleLabel7: '#FFFFFF'   # brown + white
 git0: '#FDD835'     ; gitBranchLabel0: '#000000' # root yellow + black
 ```
 
-All combinations exceed 4.5:1 AA contrast; most exceed 7:1 AAA.
+All combinations exceed 4.5:1 AA contrast (lowest: brown 4.6:1, purple 4.8:1). Until 0.338.6 blue and red carried white text, at 2.7:1 and 3.5:1, and this line said they passed.
 
 ### Limit: agent cannot visually validate (partially mechanized)
 

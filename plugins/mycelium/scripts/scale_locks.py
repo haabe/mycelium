@@ -2805,10 +2805,11 @@ def _run_state(fn, project_dir: str) -> int:
 
 
 def _run_exposures(project_dir: str) -> int:
-    """Stage 1 of the phase migration: report only, so it always exits 0."""
+    """Report only, so it always exits 0: the release gate is what refuses."""
     lines = exposure_report(project_dir)
     print("exposure records: nothing to report" if not lines
-          else "exposure records (report only until stage 2):\n  - " + "\n  - ".join(lines))
+          else "exposure records (a report; the release gate reads the same records):\n  - "
+          + "\n  - ".join(lines))
     # v0.321.0: printed apart from the gaps, so "nothing to report" still means no gap.
     advice = harms_check_advice(_open_exposures(State(project_dir)))
     if advice:

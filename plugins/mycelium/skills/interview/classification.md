@@ -54,7 +54,7 @@ If the user says it's primarily about learning Mycelium:
 - Set `dogfood: true` in `.claude/diamonds/active.yml` (in addition to `project_type`)
 - Explain what this enables: mocked personas via `/mycelium:mocked-persona-interview`, honest stop conditions, dogfood reports as the real deliverable
 - Reference `${CLAUDE_PLUGIN_ROOT}/engine/dogfood-mode.md` for the pattern (when/how to run, report structure, anonymization rules). Reports themselves go to `.claude/evals/dogfood-reports/` in the user's project.
-- Note that theory gates will accept "documented Mycelium learning" as evidence in place of user research
+- Note that the gates take "documented Mycelium learning" as evidence, and that an L0 or L2 still needs at least one real person outside the project before it ships
 
 See `${CLAUDE_PLUGIN_ROOT}/engine/canvas-guidance.yml#dogfood_modifier` for the full effect list.
 
@@ -79,7 +79,7 @@ After classifying project_type (and dogfood status), inform the user of threshol
 - Note: evidence quality and external evidence requirements are NOT reduced -- you still need at least one real human conversation before shipping purpose or opportunity diamonds."
 
 **Canvas setup**: Based on the product_type, create the appropriate delivery metrics canvas:
-- software: `.claude/canvas/dora-metrics.yml` (already exists as template)
+- software: `.claude/canvas/dora-metrics.yml` (create it; nothing ships a template for it)
 - content_course, content_publication or content_media: `.claude/canvas/content-metrics.yml`
 - ai_tool: `.claude/canvas/ai-tool-metrics.yml`
 - service_offering: `.claude/canvas/service-metrics.yml`
@@ -91,7 +91,7 @@ Tell the user: "I've set up [canvas name] for tracking your delivery metrics. Wh
 Follow `${CLAUDE_PLUGIN_ROOT}/jit-tooling/metrics-detector.md`:
 1. Scan for signals (git remote, SDK installs, env vars).
 2. Ask the user about things the repo can't reveal: deployed product URL, payment processor, app stores, support channels.
-3. Confirm each candidate source. For novel sources with no adapter, follow `${CLAUDE_PLUGIN_ROOT}/jit-tooling/metrics-adapters/GENERATING.md`.
+3. Confirm each candidate source. For novel sources with no adapter, follow `${CLAUDE_PLUGIN_ROOT}/jit-tooling/metrics-adapters/GENERATING.md`; it saves the adapter in the project.
 4. Write `.claude/jit-tooling/active-metrics.yml`.
 
 Tell the user: "I've configured N metric source(s) in `.claude/jit-tooling/active-metrics.yml`. Run `/mycelium:metrics-pull` whenever you want a fresh snapshot — I'll also remind you before `/mycelium:diamond-assess` at L0/L1/L2/L5 if the latest is >7 days old."

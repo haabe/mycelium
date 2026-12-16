@@ -1,6 +1,6 @@
 # Leaf Bakeoff Protocol
 
-Structured A/B testing of competing OST solution leaves. When multiple leaves target the same opportunity, this protocol determines which advances and which is archived.
+Structured A/B testing of competing OST solution leaves. When multiple leaves target the same opportunity, this protocol determines which advances, which is parked and which is archived.
 
 ## When to Trigger a Bakeoff
 
@@ -113,7 +113,7 @@ The lead agent collects all scorecards and applies winner selection rules. **The
 
 #### Rule 2: Several Pass, Same Segment
 **Condition**: More than one leaf's assumption test passed AND they serve the same segment
-**Action**: Run the cheaper assumption test to break the tie. If both assumptions pass, advance the one with lower feasibility risk (faster to ship). If both assumptions fail, archive both — return to opportunity.
+**Action**: Run the cheaper assumption test to break the tie. If both assumptions pass, advance the one with lower feasibility risk (faster to ship) and park the other: it keeps its verdict and stays on the tree. If both assumptions fail, archive both — return to opportunity.
 
 #### Rule 3: Several Pass, Different Segments
 **Condition**: More than one leaf's assumption test passed AND the leaves serve different user segments

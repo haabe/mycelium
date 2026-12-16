@@ -4,6 +4,45 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-16.
 
+## v0.338.6 - The skills agree with the rules, the schemas and each other
+
+**2026-12-16.** All 65 skills were read against the engine files, the schemas and the scripts. Wording in
+about 60 files, one new script option, one new test file. No hook changes and nothing new is sent. What a gate
+accepts is the same; what several skills told you to write now matches it.
+
+- **Instructions a gate or schema refused.** The retrospective's cycle record lacked required fields and
+  used names nothing reads. `/mycelium:privacy-check` offered an empty data list, which the Privacy gate
+  refuses. The closing checklist passed on one judged service principle where the gate asks for all 15.
+  A bias gate was to be recorded as `not-passed`, a word the schema does not have. Cynefin results went
+  to the diamonds file, where nothing reads them.
+- **Work that would have been lost.** Generated metric adapters were saved in the plugin's own folder,
+  which is shared between projects and wiped on update. They now go in the project, at
+  `.claude/jit-tooling/metrics-adapters/`. **If you generated one, copy it there before you update.** The
+  tree builder said to remove opportunities and prune solutions; it now keeps them, marked with why.
+- **A killed diamond stays in place** with `state: killed`, where the locks read it, instead of moving to
+  a list they do not read. A diamond already in `killed_diamonds` can stay there.
+- **Left over from phases, retired in 0.306.0.** Preflight, the receipt and the start skill still asked
+  which phase a diamond was in. They now read its recorded decisions.
+- **The builder's own experience counts, at the lowest weight.** The interview graded it one step higher
+  than `engine/confidence-thresholds.yml` does. You are one stakeholder: your account is written down as
+  `speculation`, and going on to a solution takes at least one other person's.
+- **The AI risk tier has one home**, `services.yml` `xai.tier`. Two skills pointed at a field in the
+  privacy file that does not exist.
+- **The diagram palette.** White text on the blue and red branches had too little contrast (2.7:1 and
+  3.5:1, against a minimum of 4.5:1), while the page said all pairs passed. Both now carry black text.
+- **`check_purpose_stance.py --new-hash`** prints the hash a fresh set of purpose properties records.
+  The skill told you to copy it from a command that did not print it.
+- **Migrating from an install older than v0.20.10.** The instruction to refresh the old script stopped
+  working when the old file layout was dropped. The page now points to the manual steps.
+- **Smaller ones.** Pointers to pages that do not ship with the plugin are now web links, lists of test
+  files that were never written are gone, and step numbers and section links point where they say.
+- **Alternatives.** Making the gates accept what the skills said was rejected for each of these: the gate
+  had the considered rule and the skill had the older wording. Fixing only the few that block a person
+  was rejected too, because a reader cannot tell which of two disagreeing pages to trust.
+- **Left open on purpose.** Two disagreements need a decision and are unchanged: whether work that ends
+  at its pre-agreed "this is wrong" point is closed or killed, and whether the GIST idea bank may hold
+  untested ideas.
+
 ## v0.338.5 - The pages say what is sent and where, instead of that nothing leaves your machine
 
 **2026-12-16.** Wording in eight files, two new tests. No hook or script changes; nothing new is sent or

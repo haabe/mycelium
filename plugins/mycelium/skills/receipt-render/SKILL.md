@@ -62,7 +62,7 @@ Numbering resets per render; emit an anon-mapping footnote when redaction occurr
 | `unknown` | Treat as `generic_only` (conservative). |
 | (not in registry) | Fail loud unless `--no-identifiers=true`. |
 
-**Project names** are not in the registry; a receipt MUST NOT name a third party's private project. If the source work references a private project name, redact to a generic descriptor and surface a warning. (See the Frida carve-out precedent in `engine/render-conventions.md#carve-out-notes`.)
+**Project names** are not in the registry; a receipt MUST NOT name a third party's private project. If the source work references a private project name, redact to a generic descriptor and surface a warning. (See the Frida carve-out precedent in `engine/render-conventions.md#carve-out-notes-registry-note-field`.)
 
 ### Worked examples
 
@@ -71,13 +71,6 @@ Numbering resets per render; emit an anon-mapping footnote when redaction occurr
 **generic_only → anon-label**: `archived-solutions.yml#reason` names `Daniel`, registry `{name: "Daniel", consent: generic_only}` → renders `peer-practitioner-1` + anon-mapping footnote.
 
 **not in registry → fail loud**: a receipt source names `Random Name` with no registry entry → fail-loud with three fix options (add to registry, re-run with `--no-identifiers`, edit the source canvas).
-
-### Fixture pointer
-
-- `tests/bash/fixtures/receipt-render/redaction-public-ok-literal.yml`
-- `tests/bash/fixtures/receipt-render/redaction-generic-only-anon.yml`
-- `tests/bash/fixtures/receipt-render/redaction-no-registry-entry-fail-loud.yml`
-- `tests/bash/fixtures/receipt-render/private-project-name-redacted.yml`
 
 ## Preflight: Read sources
 
@@ -91,19 +84,19 @@ Numbering resets per render; emit an anon-mapping footnote when redaction occurr
 
 | Arg | Default | Values | Effect |
 |---|---|---|---|
-| `--diamond` | `null` | diamond ID | Which completed diamond to render. If omitted and exactly one diamond is in `deliver`/`complete`, use it; else fail loud listing candidates. |
+| `--diamond` | `null` | diamond ID | Which completed diamond to render. If omitted and exactly one diamond has `close` in its `decisions`, use it; else fail loud listing candidates. |
 | `--format` | `markdown` | `markdown` \| `json` | Output format. `mermaid`/`ascii`/`markdown-table` are NOT supported (a receipt is prose, not a diagram); fail loud per `engine/render-conventions.md#format-support-negotiation-global-rule`. |
 | `--no-identifiers` | `false` | bool | Force all name references to redact regardless of consent state. |
 
 ## Workflow
 
 ### Step 1: Resolve the diamond
-Resolve `--diamond`; apply the single-completed-diamond default; fail loud if zero or ambiguous (list candidates with their phase). If the resolved diamond is not in `deliver`/`complete`, refuse (Rule 2).
+Resolve `--diamond`; apply the single-completed-diamond default; fail loud if zero or ambiguous (list candidates with their last recorded decision). Look in `active_diamonds` and `completed_diamonds`. If the resolved diamond has no `close`, refuse (Rule 2).
 
 ### Step 2: Gather the four factual sections (read-only)
 - **Problem (as framed):** from the diamond `definition_of_done` (`outcome`/`signal`) and `name`. State the problem the work addressed, in the user's own framing.
 - **Assumptions tested:** from `theory_gates_status`, the decision-log entries for this diamond, and any `four_risks` snapshots in `archived-solutions.yml`. List what was checked, not what was concluded about quality.
-- **Killed (and why):** read BOTH kill registries — `archived-solutions.yml` entries tied to this diamond (the canonical leaf registry; recorded `reason`) AND `cycle-history.yml` entries with a discard/kill outcome (`terminal_state: killed|archived`, or `outcome: discarded`, or a non-empty `discard_reason`/`discard_phase`). Projects record kills in either place, and a receipt that reads only `archived-solutions.yml` under-reports the work avoided when discards live in `cycle-history.yml` (dogfood finding 2026-06-20, v0.50.0 → v0.50.1). This section is the load-bearing honesty of the receipt — work NOT built is the point — so missing a kill is the costliest omission.
+- **Killed (and why):** read BOTH kill registries — `archived-solutions.yml` entries tied to this diamond (the canonical leaf registry; recorded `reason`) AND `cycle-history.yml` entries with a discard/kill outcome (`terminal_state: killed|archived`, or a non-empty `discard_reason`/`discard_phase`). Projects record kills in either place, and a receipt that reads only `archived-solutions.yml` under-reports the work avoided when discards live in `cycle-history.yml` (dogfood finding 2026-06-20, v0.50.0 → v0.50.1). This section is the load-bearing honesty of the receipt — work NOT built is the point — so missing a kill is the costliest omission.
 - **Kept / shipped:** surviving `opportunities.yml` solutions + launched entries in `cycle-history.yml`.
 
 ### Step 3: Consent check
@@ -149,7 +142,7 @@ Append, in order:
 ## Rules
 
 1. **Read-only.** Never modify any canvas or state.
-2. **Completed work only.** Refuse on a non-`deliver`/`complete` diamond; a receipt of unfinished work over-claims.
+2. **Completed work only.** Refuse on a diamond with no `close` recorded; a receipt of unfinished work over-claims.
 3. **Non-leading + no invented metrics** (Step 4 hard content rule). This is the epistemic core: the receipt exists to surface behaviour without manufacturing the signal it hopes to detect.
 4. **Consent gate is non-skippable**, audience fixed `external`. Only override is `--no-identifiers=true`.
 5. **Never invent** work, decisions, or outcomes not in the canvas/decision-log.
@@ -169,9 +162,9 @@ Before emitting:
 - Does NOT correlate or detect arrivals (no telemetry, no referrer polling). Detection is a human posting to GitHub Discussions of their own accord.
 - Does NOT invent benefit-metrics or quality verdicts.
 
-## Test fixtures (G-V12 / Check 43)
+## What is tested
 
-Check 43 (`tests/validate-template.sh`) enforces the `identifier_exposure` frontmatter + `## Identifier exposure` body section on this `-render` skill. Functional redaction fixtures per the Fixture pointer list above.
+Check 43 (`tests/validate-template.sh`) enforces the `identifier_exposure` frontmatter + `## Identifier exposure` body section on this `-render` skill. How it redacts is not covered by a test.
 
 ## Theory citations
 

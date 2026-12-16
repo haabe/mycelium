@@ -84,10 +84,6 @@ subclass: <if part of a known cluster, e.g. "documented-rule-diverges-from-enfor
 
 Frontmatter exists so future `/corrections-audit` runs can detect candidate graduations from cases without parsing prose.
 
-## Highlights rotation
-
-The README's "How Mycelium got smarter" section shows 5 case headers. The full list lives in `docs/receipts/`. A given case stays on the README until: (a) a more recent case displaces it, OR (b) `/framework-health` flags the receipts on the README as static for >90 days. When rotated out, the case stays in `docs/receipts/cases/` — only its README mention rotates.
-
 ## Voice drift checklist
 
 Before merging a docs change, scan the diff for:
