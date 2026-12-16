@@ -39,8 +39,9 @@ one line holds, is listed in
 
 ## Network activity
 
-Mycelium sends nothing to its author or to any service the author runs. The same list, in more
-detail, is in [`PRIVACY.md`](https://github.com/haabe/mycelium/blob/main/PRIVACY.md).
+Mycelium contacts other services in the cases listed here. None of them is run by its author, who
+receives nothing. What your agent reads, your answers to Mycelium's questions included, also goes to
+the company that runs the model, under that company's policy. The same list, in more detail, is in [`PRIVACY.md`](https://github.com/haabe/mycelium/blob/main/PRIVACY.md).
 
 **One automatic call, to GitHub.** If your project has a `.github/workflows/` directory and the
 GitHub CLI (`gh`) is installed and logged in, a hook (`ci-signal.sh`) asks GitHub for the result of

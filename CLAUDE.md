@@ -1,6 +1,6 @@
 # Mycelium: Theory-Guided Agentic Product Development
 
-*Version 0.338.4 -- **The interview skill is five files instead of one** (PATCH; 2026-12-16). The directory refused 0.338.3 on the same finding, so the arrow guess was wrong. The brief stays in `SKILL.md`; going deeper, classification, the after-interview steps and the confidence table are files beside it, and no line begins with a greater-than sign. No hook changes; no gate decides differently. Prior: 0.338.3 reworded every arrow in that skill, which did not clear the finding.*
+*Version 0.338.5 -- **The pages say what is sent and where, instead of that nothing leaves your machine** (PATCH; 2026-12-16). Wording only. The interview, `PRIVACY.md` and four other pages claimed more than is true: one GitHub call is automatic, some skills contact services when run, and what the agent reads goes to the model's vendor. The directory refused 0.338.4 for it. The steps after the interview also follow the current rules: decisions instead of phases, and an L2 on an outcome. No hook or script changes; nothing new is sent. Prior: 0.338.4 split the interview skill into five files.*
 
 *Full version history: [`docs/changelog.md`](docs/changelog.md).*
 

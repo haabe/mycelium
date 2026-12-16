@@ -4,6 +4,34 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-16.
 
+## v0.338.5 - The pages say what is sent and where, instead of that nothing leaves your machine
+
+**2026-12-16.** Wording in eight files, two new tests. No hook or script changes; nothing new is sent or
+collected, and no gate decides differently.
+
+- **What was wrong.** The interview opened with "Nothing leaves your machine". `PRIVACY.md` said
+  Mycelium "runs entirely inside your own agent, on your own machine" and that it shares no data with
+  anyone. The same page lists the calls it makes: a GitHub request for the latest CI result, and the
+  services some skills contact when you run them. And what you tell the agent goes to the company that
+  runs the model. Anthropic's plugin directory refused v0.338.4 for this, and it was right.
+- **What changed.** Each claim is narrowed to the part it is true for, and says what is sent and where:
+  the interview's opening line, `PRIVACY.md`, the plugin README's network section, the receipt and
+  count skills, and the receipt handoff page. A test fails if one of the old sentences comes back.
+- **What the directory said about v0.338.4.** "Write to .yarnrc" no longer blocks; it is a warning.
+  The security scan passed. This was the one blocking finding left.
+- **The interview's last steps follow the current rules.** What to do after the interview still moved
+  diamonds through Discover, Develop and Deliver, retired in 0.306.0, and put the L2 on an opportunity
+  where `engine/diamond-rules.md` puts it on an outcome with the opportunity as its target. It said the
+  interview leaves only a purpose, untrue after going deeper. The depth question offered "phases", and
+  left out the one topic the table recommends when the risk is whether people will pay. Found by an
+  agent playing the interview from the files alone. A test now builds the chain the steps describe and
+  asks the entry locks to open it.
+- **Who this touches.** Anyone who read the old line as a promise that their idea is seen by nobody:
+  the model's vendor has always received it, under its own policy.
+- **Alternatives considered.** Removing the GitHub call so the claim holds: lost, because it would
+  still be untrue of the model's vendor, and the call reports failed builds. Deleting the interview's
+  line: lost, because a person about to describe an idea should be told where the words go.
+
 ## v0.338.4 - The interview skill is five files instead of one, and has no line that begins with a greater-than sign
 
 **2026-12-16.** One skill split, one script's file list, four tests. No hook changes; no gate decides

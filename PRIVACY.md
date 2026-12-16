@@ -1,12 +1,12 @@
 # Privacy Policy
 
-**Last updated: 2026-10-16**
+**Last updated: 2026-12-16**
 
-Mycelium is a local plugin for AI coding agents (Claude Code, and also Codex, Cursor and opencode). It runs entirely inside your own agent, on your own machine. It has no servers, no accounts, and no data-processing backend.
+Mycelium is a plugin for AI coding agents (Claude Code, and also Codex, Cursor and opencode). Its hooks and scripts run on the machine your agent runs on. It has no servers, no accounts, and no data-processing backend of its own. Data does go out in three cases: one automatic request to GitHub, the services some skills contact when you run them, and the company that runs your agent's model, which receives what the agent reads. Network activity and Third parties, below, name what is sent and where.
 
 ## What Mycelium collects
 
-Mycelium sends no personal data, usage data or telemetry to anyone. There is no analytics, no phone-home, no tracking of any kind. The author receives nothing about whether or how you use it. One request does leave your machine without you starting it: Mycelium asks GitHub, through your own `gh` login, for the latest CI result on your branch (Network activity, below, says when, and how to turn it off). What Mycelium keeps stays on your own disk, in your own project: its hooks write activity logs and a few small state files there, listed below.
+Mycelium collects no usage data and has no telemetry, analytics or tracking. The author receives nothing about whether or how you use it. One request is made without you starting it: Mycelium asks GitHub, through your own `gh` login, for the latest CI result on your branch (Network activity, below, says when, and how to turn it off). What Mycelium keeps is written to your own project, on your own disk: its hooks write activity logs and a few small state files there, listed below.
 
 ## What runs on your machine
 
@@ -82,7 +82,7 @@ A few things are written or read outside `.claude/`:
 - At session start a check looks in your project for the files that show it deploys: whether a host's config file exists (`vercel.json`, `fly.toml`, a `Procfile` and the like, or a `Dockerfile` beside a compose file), and the text of the workflows in `.github/workflows/`, searched for a deploy command. It does this to ask you whether something is already live. It keeps the name of the file it found, in the question it shows you, and nothing of any file's contents. The release gate already reads some of the same files when the agent runs `git push`.
 - When you have snoozed one of Mycelium's reminders "until asked", session start lists your project's files and when each last changed (`git ls-files`), to see whether the product has changed since, so that the reminder can come back. It says how many files changed and keeps none of their names.
 
-None of it leaves your machine unless you commit or share it yourself.
+Mycelium sends none of these files to a service. They leave the machine when you commit and push them, or share them, and what your agent reads of them goes to the company that runs the model (Third parties, below).
 
 ## Network activity
 
@@ -102,7 +102,7 @@ Everything else that touches the network runs only when you start it:
 
 ## Third parties
 
-Mycelium shares no data with anyone. When a skill above contacts a service (GitHub, PyPI, a metrics service you configured, Hacker News search, or the sites your canvas cites), you are interacting directly with that service, under its own privacy policy, not under Mycelium's.
+Mycelium's author receives no data and passes none on. When a hook or a skill above contacts a service (GitHub, PyPI, a metrics service you configured, Hacker News search, or the sites your canvas cites), you are interacting directly with that service, under its own privacy policy, not under Mycelium's.
 
 **Your agent's vendor.** Everything the agent reads or is shown in a session goes to the company that runs the model, under that company's policy; Mycelium adds nothing to that channel by itself, with one switch-on exception. Set `MYCELIUM_LESSON_TRIGGERS=on` and a rule line from your project's `.claude/memory/lesson-triggers.yml` is put in front of the agent at a call that matches it, so it reaches the vendor without the agent choosing to read that file. Write rule lines without names, handles or addresses (what to do instead, not who was involved): `python3 plugins/mycelium/scripts/lesson_triggers.py --check .claude/memory/lesson-triggers.yml` lists any line that carries a handle or an address.
 
