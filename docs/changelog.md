@@ -4,6 +4,28 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-15.
 
+## v0.338.3 - The interview skill no longer has text that reads as a write to an unnamed file
+
+**2026-12-16.** Wording in one skill, one test file. No hook or script changes; no gate decides
+differently, and the interview asks and writes the same things as before.
+
+- **What was wrong.** Anthropic's plugin directory refused v0.338.0 with one blocking finding, on
+  `skills/interview/SKILL.md`: *"Found: write to .yarnrc"*. `.yarnrc` is a settings file of the Yarn
+  package manager. The skill never names it and never wrote to it. The directory reads text, and says
+  a line counts "even in a comment or quoted text".
+- **What changed.** The directory names the file and not the line, so each candidate was reworded:
+  every arrow (`->`), which a shell reads as a redirect into whatever follows; the risk types in the
+  brief template, which were separated by `|`; and the inline `who: {...}` example, now a
+  YAML block. A test fails if an arrow comes back into that skill.
+- **Not shown.** That this was the cause. Other files use the same arrows and were not named, and
+  `claude plugin validate` does not run the check. The directory's next check is the test.
+- **Who this touches.** Anyone waiting to install Mycelium from the directory. An install from this
+  repository's own marketplace was never affected.
+- **Alternatives considered.** A hook that stops writes to package manager files: lost, because the
+  directory reads the text and does not run the plugin, so the finding would stay. Rewording every
+  arrow in every file: lost, since only this file blocks. Asking the directory which line it means:
+  kept for if this version is refused too.
+
 ## v0.338.2 - ICE compares totals only inside a confidence group, and arriving with a solution is no longer called the failure
 
 **2026-12-15.** Wording in one skill and one harness page, one test file. No hook or script changes;
