@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import re
 import sys
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -44,9 +45,9 @@ def _text() -> str:
 
 
 def _who_example() -> dict:
-    m = re.search(r"`(who: \{[^`]*\})`", _text())
+    m = re.search(r"^  ```yaml\n(  who:\n.*?)^  ```$", _text(), re.MULTILINE | re.DOTALL)
     assert m, "the interview skill no longer gives an example of the `who` mapping"
-    return yaml.safe_load(m.group(1))
+    return yaml.safe_load(textwrap.dedent(m.group(1)))
 
 
 def _purpose_errors(tmp_path: Path, who, monkeypatch) -> list[str]:
