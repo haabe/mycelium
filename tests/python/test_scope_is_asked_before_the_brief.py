@@ -44,7 +44,7 @@ def test_interview_writes_the_answer_the_same_turn():
 
 
 def test_go_deeper_does_not_ask_scope_twice():
-    text = _read("interview")
+    text = (SKILLS / "interview" / "classification.md").read_text(encoding="utf-8")
     section = text[text.index("**Project scope**:") :]
     assert "already set" in section[:1200], "Go deeper must confirm a scope asked before question 1, not re-ask it"
 

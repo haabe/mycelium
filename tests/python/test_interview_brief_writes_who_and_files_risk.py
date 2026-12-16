@@ -31,6 +31,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN = ROOT / "plugins" / "mycelium"
 SKILL = PLUGIN / "skills" / "interview" / "SKILL.md"
+GO_DEEPER = PLUGIN / "skills" / "interview" / "go-deeper.md"  # the heuristic table, since v0.338.4
 SCHEMA_DIR = PLUGIN / "schemas" / "canvas"
 
 if str(PLUGIN / "scripts") not in sys.path:
@@ -83,7 +84,7 @@ def test_the_bookkeeping_keys_named_are_the_ones_the_lock_ignores():
 
 
 def _heuristic_rows() -> list[str]:
-    text = _text()
+    text = GO_DEEPER.read_text(encoding="utf-8")
     start = text.index("**Heuristic table**")
     return [ln for ln in text[start:].splitlines()[:20] if ln.startswith("| Q3 names")]
 

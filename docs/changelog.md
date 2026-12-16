@@ -2,7 +2,33 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-15.
+**Last updated**: 2026-12-16.
+
+## v0.338.4 - The interview skill is five files instead of one, and has no line that begins with a greater-than sign
+
+**2026-12-16.** One skill split, one script's file list, four tests. No hook changes; no gate decides
+differently, and the interview asks and writes the same things as before.
+
+- **What was wrong.** Anthropic's plugin directory refused v0.338.3 on the same finding as v0.338.0:
+  `skills/interview/SKILL.md`, *"Found: write to .yarnrc"*. Rewording the arrows in v0.338.3 was a
+  guess and it was wrong. The directory names the file and never the line, and the file was 55 KB.
+- **What changed.**
+  - The brief, which every new project runs, stays whole in `SKILL.md`. Four parts an agent needs
+    only later are files beside it, each named where it is needed: `go-deeper.md`,
+    `classification.md`, `after-the-interview.md` and `confidence.md`. The text moved as it was;
+    only pointers between the parts changed.
+  - Lines that began with a greater-than sign, used to quote what to say to the person, are plain
+    quoted text. Another project refused under the same code passed when its lines of that shape went.
+  - `check_gate_set_drift.py` reads the gate table at its new place. A test fails if either shape
+    comes back, or if a part is not named in `SKILL.md`.
+- **Not shown.** That this clears the finding. If it does not, the next check names a smaller file.
+- **Who this touches.** Everyone who runs `/mycelium:interview` or `/mycelium:start`: about 34 KB is
+  read for the brief instead of 55 KB. On opencode, run the provisioning script again to get the new files.
+- **Alternatives considered.** A throwaway branch checked in the directory's portal: lost, because a
+  submission follows one branch, and projects disagree on whether a new submission's Validate step
+  runs this check. Moving the parts to `engine/`, where the same finding has only been a warning:
+  lost, because they belong to this skill and the move would hide the finding, not clear it.
+  Deleting the long history notes: lost, because they carry the reasons for rules.
 
 ## v0.338.3 - The interview skill no longer has text that reads as a write to an unnamed file
 

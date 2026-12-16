@@ -1,6 +1,6 @@
 # Mycelium: Theory-Guided Agentic Product Development
 
-*Version 0.338.3 -- **The interview skill no longer has text that reads as a write to an unnamed file** (PATCH; 2026-12-16). Wording only, in one skill. Anthropic's plugin directory reads a plugin's text and refused 0.338.0 on `/mycelium:interview`: "Found: write to .yarnrc". The skill never names that file and never wrote to it. The directory names no line, so every arrow in the skill, one list separated by `|` and one inline example in braces are now plain words or a YAML block that say the same. A test keeps arrows out of that skill. Not shown: that the directory accepts it; only its next check can say. Prior: 0.338.2 ICE compares totals only inside a confidence group, and arriving with a solution is no longer called the failure.*
+*Version 0.338.4 -- **The interview skill is five files instead of one** (PATCH; 2026-12-16). The directory refused 0.338.3 on the same finding, so the arrow guess was wrong. The brief stays in `SKILL.md`; going deeper, classification, the after-interview steps and the confidence table are files beside it, and no line begins with a greater-than sign. No hook changes; no gate decides differently. Prior: 0.338.3 reworded every arrow in that skill, which did not clear the finding.*
 
 *Full version history: [`docs/changelog.md`](docs/changelog.md).*
 

@@ -7,7 +7,8 @@ from `confidence-thresholds.yml`, which is what the gating machinery actually re
 
   1. `engine/theory-gates.md` Quick Reference — L1 at 7 where the machinery wants 9; "All
      gates" at L3 and "All except JTBD" at L4, both true at twelve gates and wrong at fifteen.
-  2. `skills/interview/SKILL.md` — the same table again, same drift, fixed a release later.
+  2. `skills/interview/SKILL.md` — the same table again, same drift, fixed a release later
+     (in `skills/interview/after-the-interview.md` since v0.338.4).
   3. `hooks/README.md` and `engine/README.md` — a count of thirteen against fifteen defined.
   4. A CONSUMER's test harness hardcoded one twelve-gate list for every scale. Measured
      consequence: an L0 diamond was initialised with `jtbd`, which the Applicability Matrix
@@ -70,7 +71,7 @@ ILLUSTRATIVE = re.compile(
 #: said it should exist, and every drift so far began as a copy nobody was comparing.
 DECLARED = {
     "engine/theory-gates.md",      # the Quick Reference table + per-gate Applicable-gates lines
-    "skills/interview/SKILL.md",   # the second initialisation table an agent follows
+    "skills/interview/after-the-interview.md",  # the second initialisation table an agent follows
     "engine/README.md",            # index prose naming the full set
     "hooks/README.md",             # gate-evaluation hook description naming the full set
 }
