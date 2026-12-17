@@ -571,7 +571,8 @@ Check `product_type` from `.claude/diamonds/active.yml` to determine which auto-
 **Outcome Definition of Done met (REVIEW)**:
 - Read `.claude/diamonds/active.yml` for this diamond's `definition_of_done` (the outcome bar, distinct from the quality checklist below — set at birth via `/mycelium:define-done`).
 - If the field is **absent**: **GATE FAILED** — "This diamond has no outcome Definition of Done. Run `/mycelium:define-done` to pin what behaviour-change marks it done before completing." (Do not silent-fill — the question is what produces a real bar.)
-- If present: the gate passes only when **either** the `signal` is met with evidence (cite the canvas/decision-log source), **OR** the `kill_criterion` (state+date) has fired with evidence — done-by-invalidation, which must route through `/mycelium:diamond-progress kill` + `dogfood-mode`, not be declared here. If neither holds: **GATE FAILED** — report which (signal unmet / kill-date not reached) and record no `close`: the diamond stays released.
+- If present: the gate passes only when the `signal` is met with evidence (cite the canvas/decision-log source). If it is not met: **GATE FAILED**, record no `close`, and the diamond stays released.
+- **If the `kill_criterion` (state+date) has fired with evidence, this is not a `close` (v0.339.0).** The work was shown wrong. Put the choice to the person: **adjust** it (`pivot`, below) or **kill** it (`kill`, below), and say which you recommend and why.
 - **Child diamonds**: also verify the outcome `rolls_up_to` the parent — the parent outcome moved or the parent assumption validated. A child that shipped but did not move the parent is not done (contribution-not-summation).
 - **Recording the result of this gate (v0.225.0):** whatever you learn here about the bar (the signal was checked and not met, the kill criterion was scored, the founder ruled) is appended to `definition_of_done.log[]` as `{date, text}`. Do not add a dated key to the Definition of Done and do not lengthen `kill_criterion.state` with the history of its own scoring: the bar has to stay statable from memory, and `check_dod_shape.py` reports when it has not.
 - This is the diamond-level outcome gate; the items below are per-feature quality. Both must pass.
@@ -644,7 +645,7 @@ Not every diamond makes forward progress. Sometimes the right move is to reframe
 
 - `/mycelium:diamond-progress pivot` — reframe the diamond's scope, audience, or JTBD with new evidence
 - `/mycelium:diamond-progress park` — mark the diamond as inactive-pending-conditions
-- `/mycelium:diamond-progress kill` — abandon with a documented reason
+- `/mycelium:diamond-progress kill` — stop for good, shown wrong or abandoned, with a documented reason
 
 All three are **sanctioned exits** from a stuck diamond. They are not failure modes — they are the system working correctly when evidence tells you the current direction is wrong.
 
@@ -653,6 +654,11 @@ Addresses dogfood report finding T5: "Stop-the-diamond pattern has no escape val
 ### Pivot (reframe with new evidence)
 
 Use when evidence invalidates the current framing but the underlying need is still valid. Example: macos-fileviewer pivoted from "replace QuickLook for all devs" to "serve terminal-resistant devs specifically" after mocked-persona findings.
+
+**When the diamond's `kill_criterion` fired, or its test failed, and the person wants to adjust (v0.339.0).** The work lives on in a changed shape, and the change is a new belief, so it is tested like one:
+- Say what changes, and which failed belief the new shape no longer needs. If it still needs that belief, it is the same idea, and it was shown wrong.
+- On an L3, write the adjusted idea as a **new solution** under the same opportunity: its description says which one it came from, with its own `riskiest_assumption` and no verdict. The old one keeps its verdict. Point `front_runner` at the new one and append a `start_experiment` naming its test.
+- Write a **new bar with a new date** (`/mycelium:define-done`), and put the old bar and how it ended in `definition_of_done.log[]`. An adjusted diamond on its old bar has already failed it.
 
 **Workflow**:
 1. State the invalidating evidence (what did we learn that broke the old framing?)
@@ -693,9 +699,9 @@ Use when the diamond cannot progress right now but may be revisitable later. Exa
 4. Parked diamonds remain in `.claude/diamonds/active.yml` but do not count against WIP limits. A parked L2 still holds its outcome and a parked L3 its target (one of each): resume it, re-target it or close it before opening another on the same one
 5. `/mycelium:feedback-review` and `/mycelium:diamond-assess` surface parked diamonds with their resume conditions at session start
 
-### Kill (abandon with documented reason)
+### Kill (stop for good, with documented reason)
 
-Use when the diamond cannot be rescued via pivot or park. Example: the opportunity turned out to be imaginary (no real users, no demand), or the solution space has been exhausted, or the project direction has fundamentally changed.
+Use when the work was shown wrong and no adjustment is worth testing, or when it is abandoned: the diamond cannot be rescued via pivot or park. Example: the opportunity turned out to be imaginary (no real users, no demand), or the solution space has been exhausted, or the project direction has fundamentally changed.
 
 **Human-only, hard gate in autonomous mode** (per `${CLAUDE_PLUGIN_ROOT}/engine/autonomous-mode.md` human-only registry): an autonomous run never confirms a kill on the human's behalf — rung (c): ledger the kill recommendation with its evidence and leave the diamond in place. Park and pivot remain autonomously available (reversible; ledger + decision-log required).
 
@@ -709,7 +715,7 @@ Use when the diamond cannot be rescued via pivot or park. Example: the opportuni
    - Theory: Kahneman (sunk cost fallacy — kill is correct when evidence says continuing is worse than stopping)
    - What we learned (the learning is the deliverable for a killed diamond)
 4. Update `.claude/diamonds/active.yml`:
-   - Leave the diamond where it is and set `state: killed`, with `killed_at`, `killed_reason` and `learnings`. Its decisions stay on it. (Do not move it to `killed_diamonds`: the entry locks and the exposure checks do not read that list. Entries already there stay.)
+   - Leave the diamond where it is and set `state: killed`, with `killed_at`, `killed_reason` and `learnings`. Open `killed_reason` with `shown wrong:` or `abandoned:`, so a reader does not take a belief that was tested for work that was dropped (v0.339.0). Its decisions stay on it. (Do not move it to `killed_diamonds`: the entry locks and the exposure checks do not read that list. Entries already there stay.)
    - If it has an exposure that started and has not ended, record `exposures[].ended: {how, on, l4, note}` in the same write
 5. Do NOT delete canvas artifacts associated with the killed diamond — they are learning for future work
 6. Capture the learning in `.claude/memory/patterns.md` and `.claude/memory/corrections.md` as appropriate

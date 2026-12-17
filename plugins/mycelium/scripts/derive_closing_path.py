@@ -1238,6 +1238,13 @@ def _not_derived_line(did: str, d: dict) -> str:
     return ""
 
 
+def _stopped_line(root: Path, did: str) -> str:
+    """The line for a closed or killed diamond, else empty (v0.339.0). The controller said a stopped
+    diamond has nothing to close, and the single report went on to print what it owed."""
+    d = _find_diamond(load_yaml(root / ".claude" / "diamonds" / "active.yml"), did) or {}
+    return _not_derived_line(did, d) if str(d.get("state") or "").lower() in sl.CLOSED else ""
+
+
 def run_controller(root: Path, ids: list[str], write: bool, today: str) -> None:
     """One line per diamond: store (when asked and something is pending), stamp, report."""
     if not ids:
@@ -1271,6 +1278,27 @@ def run_controller(root: Path, ids: list[str], write: bool, today: str) -> None:
         print(controller_line(did, entry, prev, changed, stamped))
 
 
+def _print_unlinked(r: dict) -> None:
+    """Say when no open opportunity links to the diamond, and through what it was looked for."""
+    # A diamond that closes on its bar is not waiting on the tree: an unlinked tree is no finding.
+    if r["n_opps"] == 0 and not r.get("dod"):
+        if r["outcomes"]:
+            via = f"by id or by outcome ({', '.join(r['outcomes'])})"
+        elif r["rolls_up_to_prose"]:
+            first = r["rolls_up_to_prose"][0][:60]
+            via = (
+                f"by id, and its rolls_up_to is prose that keys to no outcome id "
+                f"('{first}...'); set rolls_up_to to the id the opportunities roll up to, "
+                f"e.g. opportunities.yml#desired_outcomes.<id>"
+            )
+        else:
+            via = "by id, and the diamond names no rolls_up_to outcome"
+        print(
+            f"no open opportunity links to this diamond {via}; the leaf rows below are the tree "
+            "unread, not the tree empty"
+        )
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Derive what would close a diamond's current phase.")
     ap.add_argument("--project-dir", type=Path, default=Path("."))
@@ -1301,10 +1329,14 @@ def main(argv=None) -> int:
     if args.all or (args.write and args.diamond_id):
         ids = all_diamond_ids(root) if args.all else [args.diamond_id]
         run_controller(root, ids, args.write, args.today)
-        if not args.diamond_id:
+        if not args.diamond_id or _stopped_line(root, args.diamond_id):
             return 0
     if not args.diamond_id:
         ap.error("--diamond-id or --all is required")
+    stopped = _stopped_line(root, args.diamond_id)
+    if stopped:
+        print(stopped)
+        return 0
     r = derive(root, args.diamond_id, args.today)
     if r is None:
         print(
@@ -1318,23 +1350,7 @@ def main(argv=None) -> int:
         f"closing-path: {args.diamond_id} ({d.get('scale', '?')}, {sl.position(d)}, "
         f"confidence {d.get('confidence', '?')}); {r['n_opps']} open opportunit{plural} cite it"
     )
-    # A diamond that closes on its bar is not waiting on the tree: an unlinked tree is no finding.
-    if r["n_opps"] == 0 and not r.get("dod"):
-        if r["outcomes"]:
-            via = f"by id or by outcome ({', '.join(r['outcomes'])})"
-        elif r["rolls_up_to_prose"]:
-            first = r["rolls_up_to_prose"][0][:60]
-            via = (
-                f"by id, and its rolls_up_to is prose that keys to no outcome id "
-                f"('{first}...'); set rolls_up_to to the id the opportunities roll up to, "
-                f"e.g. opportunities.yml#desired_outcomes.<id>"
-            )
-        else:
-            via = "by id, and the diamond names no rolls_up_to outcome"
-        print(
-            f"no open opportunity links to this diamond {via}; the leaf rows below are the tree "
-            "unread, not the tree empty"
-        )
+    _print_unlinked(r)
     _print_gates(r)
     _print_inputs(r)
     return 0

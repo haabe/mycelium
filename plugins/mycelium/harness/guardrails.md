@@ -168,8 +168,8 @@ Before starting delivery, declare 1-3 measurable success criteria and how each w
 The leaf lifecycle pipeline must be complete before spawning a delivery diamond. A leaf without risk assessment and scoring is an unvalidated guess entering production.
 *Source: Torres (CDH), Cagan (Four Risks), Gilad (ICE as Impact x Confidence x Ease, with the Confidence Meter; Ellis invented ICE), Mycelium leaf lifecycle. The ordering Four Risks → ICE is Mycelium's own. "Scoring" here means a recorded score: no ICE total has to be reached, and the cutoff before L4 is on evidence (the L4 entry lock, `engine/diamond-rules.md`).*
 
-**G-L2: Every GIST entry must trace back to a scored OST leaf** `REVIEW` `quality`
-GIST ideas don't appear from thin air. Every idea must have a `source_leaf_id` referencing an OST leaf whose #1 riskiest assumption has a recorded test verdict of `validated` (Torres's selection mechanism — assumption tests, not ICE scoring). Ideas without a tested-assumption provenance bypass the evidence pipeline. *(Corrected 2026-07-01, v0.54.0: was "passed ICE threshold" — a scoring-for-selection gate Torres cautions against.)*
+**G-L2: A GIST idea that goes to delivery must trace back to a tested OST leaf** `REVIEW` `quality`
+The idea bank takes any idea, tested or not (Gilad: *"all ideas are welcome and the bank can hold hundreds of ideas indefinitely"*, itamargilad.com/gist-framework). An untested idea is worth little as a claim: its Confidence comes from the meter, where opinion alone stays under 1, and it is shown as untested wherever ideas are ranked. Before an L4 delivers an idea, it has a `source_leaf_id` naming an OST leaf whose riskiest assumption has a recorded test verdict of `validated` (Torres: assumption tests select, not ICE). *(Until v0.339.0 this held at the entry to the bank, which contradicted `/gist-plan` and Gilad.)*
 *Source: Gilad (Evidence Guided), Torres (CDH), Mycelium leaf lifecycle*
 
 **G-L3: Before archiving a solution, check if it serves an unexamined segment** `NUDGE` `quality`

@@ -85,8 +85,9 @@ If a dogfood session surfaces zero gaps, that's a signal to make the session har
 ### Diamond States
 - **Active**: Currently being worked on
 - **Blocked**: Waiting on something (evidence, dependency, decision)
-- **Archived**: Completed or deliberately paused, canvas preserved
-- **Killed**: Abandoned with documented reason
+- **Completed**: Met its Definition of Done, with evidence
+- **Archived**: Stopped without meeting its bar, canvas preserved
+- **Killed**: Stopped for good: shown wrong, or abandoned; the reason says which
 
 ### Stale Diamond Detection
 Nothing computes staleness. At session start `scripts/next_item.py` proposes a diamond for a ruling only when it has never been ruled on or has new evidence since its last ruling, so a diamond with no new evidence is never proposed however old it is; no script measures a diamond's age. The rule and its reasons are in `../engine/diamond-rules.md` (Stale Diamond Detection). For the monthly cleanup, read `diamonds/active.yml` by hand for these signs. A diamond may be stale if:

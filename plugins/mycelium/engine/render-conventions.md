@@ -249,7 +249,7 @@ Notes on the fields:
 ## Published output: a durable source and a recorded address
 
 **THE GAP THIS CLOSES (i-productified, 2026-08-24).** Everything above assumes a shareable output is
-**a local file a human hands over** — `receipt-render` is explicit that nothing is transmitted and the
+**a local file a human hands over** — `receipt-render` posts nothing itself, and the
 carrier is handed to a colleague. That model is sound and stays. **It has no answer for an output that
 lives at a persistent, updatable address**, and a framework-wide search for `outputs/`,
 `published_at`, `artifact_url`, `hosted_at` and `permalink` returned nothing, so an agent publishing

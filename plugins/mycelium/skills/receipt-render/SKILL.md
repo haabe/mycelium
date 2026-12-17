@@ -16,7 +16,7 @@ The receipt is a **carrier the user may choose to hand to a colleague**. It is w
 
 ## Why this exists (the honest framing)
 
-A silent adopter is invisible to a solo maintainer. This skill does not generate adoption and does not phone home. It gives a real piece of completed work a shareable shape with a low-friction, non-leading way for the user (or a colleague they hand it to) to surface themselves — if they want to. It surfaces **behaviour** (what was built), never solicits **praise** (whether it was good).
+A silent adopter is invisible to a solo maintainer. This skill does not generate adoption and does not report back to the author. It gives a real piece of completed work a shareable shape with a low-friction, non-leading way for the user (or a colleague they hand it to) to surface themselves — if they want to. It surfaces **behaviour** (what was built), never solicits **praise** (whether it was good).
 
 ## When NOT to use
 
@@ -152,7 +152,7 @@ Append, in order:
 3. **Non-leading + no invented metrics** (Step 4 hard content rule). This is the epistemic core: the receipt exists to surface behaviour without manufacturing the signal it hopes to detect.
 4. **Consent gate is non-skippable**, audience fixed `external`. Only override is `--no-identifiers=true`.
 5. **Never invent** work, decisions, or outcomes not in the canvas/decision-log.
-6. **The tool never posts.** The footer offers deep-links a human chooses to open and submit; the skill transmits nothing (privacy stance, `privacy-assessment` no-telemetry commitment).
+6. **The tool never posts.** The footer offers deep-links a human chooses to open and submit; the skill posts nothing itself. What the agent reads to write the page goes to the company that runs its model, as in any session.
 
 ## Counter-Argument Check
 
@@ -164,8 +164,8 @@ Before emitting:
 ## What this skill does NOT do
 
 - Does NOT render diamond state as a diagram → `/mycelium:diamond-render`.
-- Does NOT post, send, or transmit anything. It emits a local artifact with volitional share links.
-- Does NOT correlate or detect arrivals (no telemetry, no referrer polling). Detection is a human posting to GitHub Discussions of their own accord.
+- Does NOT post the page anywhere. It emits a local artifact with volitional share links.
+- Does NOT correlate or detect arrivals (no referrer polling). Detection is a human posting to GitHub Discussions of their own accord.
 - Does NOT invent benefit-metrics or quality verdicts.
 
 ## What is tested
@@ -176,5 +176,5 @@ Check 43 (`tests/validate-template.sh`) enforces the `identifier_exposure` front
 
 - Torres (assumption-testing shape; surface behaviour not opinion)
 - Moore, *Crossing the Chasm* (the spontaneous onward-handoff is the load-bearing adoption signal the data flow instruments)
-- Cavoukian / Privacy by Design (no telemetry, the skill posts nothing, volitional share)
+- Cavoukian / Privacy by Design (the skill posts nothing, volitional share)
 - WCAG 2.1 AA (n/a — prose artifact, no diagram palette)

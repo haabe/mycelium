@@ -6,7 +6,7 @@ Mycelium is built and maintained by one person. This page says plainly what that
 
 ## What counts
 
-Mycelium runs on your own machine, inside your own coding agent. It has no servers, no accounts and collects nothing (see [PRIVACY.md](PRIVACY.md)). So the problems worth reporting here are about what runs locally and how it reaches you:
+Mycelium is hooks, scripts and skills that your own coding agent runs. I run no server for it and hold no data from it. It does send some data out: to GitHub, to the services some skills contact, and to the company that runs your agent's model ([PRIVACY.md](PRIVACY.md) lists what and where). So the problems worth reporting here are about what it runs, what it sends and how it reaches you:
 
 - A hook or script in the plugin that can be made to do something harmful on the machine it runs on.
 - The supply chain: anything that would let someone other than me publish code that installers then run.

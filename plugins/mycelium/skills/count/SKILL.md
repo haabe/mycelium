@@ -10,9 +10,10 @@ metadata:
 
 Mycelium's north star is a hypothesis (dogfood DL-1177, 2026-09-07): a builder who makes at least
 one build-or-kill decision on evidence from outside their own head, before their project's first
-source file, is the builder who comes back and later says the brief changed what they built. There
-is no telemetry by design (PRIVACY.md). This command is the opt-in half: it reads your repository
-and prints one line. It writes nothing, and the script makes no network call.
+source file, is the builder who comes back and later says the brief changed what they built. The
+author collects no usage data (PRIVACY.md). This command is the opt-in half: it reads your repository
+and prints one line. It writes nothing. The agent that runs it sees the line, so the line goes to the company
+that runs its model.
 
 ## Run
 

@@ -64,13 +64,14 @@ Test the assumption with the cheapest viable method:
 - Feasibility risk → technical spike, proof of concept
 - Viability risk → stakeholder review, legal check
 
-**Discard criteria**: If the riskiest assumption fails AND no pivot path exists → archive the leaf.
+**If the riskiest assumption fails, adjust or discard (v0.339.0).** An idea that can be changed so that it no longer needs the failed belief lives on as a **new leaf** under the same opportunity: its description says which leaf it was adjusted from, it has its own riskiest assumption, and it starts untested. The tested leaf keeps its verdict and is archived; never reword a failed assumption or clear its verdict to carry an idea on. Where no adjustment is worth testing → archive the leaf.
 
 **Skill**: `/assumption-test`
 
 ### Phase 5: GIST Entry (L3, after `start_experiment`, before `commit_to_build`)
 
 **Input**: leaf with a recorded assumption-test verdict on its #1 riskiest assumption (from Phase 4); ICE score present for sequencing + calibration
+**The idea bank itself has no gate (v0.339.0)**: any idea may be written there, with or without a leaf, and an untested one is marked by having no `validated` verdict behind it. This phase is the **graduation** of a leaf, which an idea needs before an L4 delivers it.
 **Gate**: **the riskiest assumption has a recorded test verdict of `validated`** — this is Torres's selection mechanism (solutions are compared via assumption tests, not scoring). ICE is **advisory only** here: it sequences which *validated* leaves to pursue first and feeds calibration (`cycle-history.yml`); it is **NOT a pass/kill threshold**. *(Corrected 2026-07-01: Phase 5 previously required `ICE ≥ 100`, a scoring-for-selection gate Torres explicitly cautions against.)*
 **Output**: Idea entry in `canvas/gist.yml` with `source_leaf_id` backreference
 **Scenario link**: The GIST idea must reference which scenarios it addresses. Update `canvas/scenarios.yml` — add the solution to `lifecycle.designed_against[]` for each relevant scenario. If the solution only partially fits a scenario, document the gaps. A solution that doesn't address any scenario is a solution without a user — challenge it.
