@@ -2,8 +2,8 @@
 
 **Audience**: practitioners + evaluators wanting to understand what the agent has access to mid-session, and operators auditing Mycelium against transparency expectations.
 **Time to read**: 8 min.
-**Last updated**: 2026-10-13.
-**Hook surface reviewed:** 2026-12-06 (digest 5fc3654e1331)
+**Last updated**: 2026-12-17.
+**Hook surface reviewed:** 2026-12-17 (digest 3f0ce773b8ee)
 
 This document answers a question the audit (`/xai-check` on `svc-mycelium`, 2026-05-04) flagged as a Stage 2 partial: **"What data does the agent see when it makes a recommendation under Mycelium?"** Today the answer is distributed across many files. This is the consolidated map.
 
@@ -127,7 +127,7 @@ To set expectations honestly:
 - **No browser, no internet.** The agent can `WebFetch` if a URL is given but cannot freely browse.
 - **No persistent state outside the repo.** Each session starts fresh; everything carried forward lives in canvas + memory + decision-log.
 - **No user data outside `.claude/`** unless the user explicitly references files.
-- **No automated communication with external services.** `/metrics-pull` calls APIs (GitHub, etc.) only when the user runs it; results are saved as snapshots.
+- **Little of the outside world by itself, but not nothing.** One hook asks GitHub for the latest CI result on its own, sending the repository and branch name. Skills such as `/metrics-pull` call other services when the user or the agent runs them. `PRIVACY.md` lists every request.
 - **No model internals.** Mycelium reads what the runtime vendor's API exposes — the framework cannot inspect Claude's reasoning beyond the chain-of-thought it surfaces (which has its own faithfulness caveats — see system card §5).
 
 ## Verification

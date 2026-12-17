@@ -1,6 +1,6 @@
 # Mycelium: Theory-Guided Agentic Product Development
 
-*Version 0.339.0 -- **Work shown wrong is adjusted or killed, and the idea bank takes any idea** (MINOR; 2026-12-17). A fired `kill_criterion` is no longer a `close`; an adjusted idea is a new, untested leaf; G-L2 asks for a tested leaf at delivery, not at the bank; an L4 no longer opens on a closed L3 whose test was never scored; no page claims everything stays on the user's machine. Prior: 0.338.7 (the listing says what is sent and where Mycelium names itself); 0.338.6 (the skills agree with the rules, the schemas and each other); 0.338.5 (the pages say what is sent and where); 0.338.4 split the interview skill into five files.*
+*Version 0.339.1 -- **The plugin README says first what is sent out, and by whom** (PATCH; 2026-12-17). It said everything but one GitHub call runs only when the user starts it; the agent can start those skills too, and one that downloads was missing from the list. Prior: 0.339.0 (work shown wrong is adjusted or killed, and the idea bank takes any idea); Prior: 0.338.7 (the listing says what is sent and where Mycelium names itself); 0.338.6 (the skills agree with the rules, the schemas and each other); 0.338.5 (the pages say what is sent and where); 0.338.4 split the interview skill into five files.*
 
 *Full version history: [`docs/changelog.md`](docs/changelog.md).*
 

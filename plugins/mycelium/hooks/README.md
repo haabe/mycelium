@@ -346,10 +346,11 @@ interpreter start per hook call, and only where the environment exists). With no
 it reported an assessment and a measurement as never made, and `contract-part.sh` names the
 environment's Python to the agent where the hooks fell back to it, for the scripts the skills
 call. The environment holds PyYAML only: `validate_canvas.py` also needs jsonschema and
-referencing, and says so when they are missing. `git` and `gh` are optional: the hooks that use them carry on without them. Nothing in
-the hooks installs software or reaches the network except `ci-signal` (Stop, SessionStart), which
-asks GitHub for the latest CI result through the user's own `gh` login; `MYCELIUM_CI_SIGNAL=off`
-turns it off. What Mycelium reads, writes and connects to is stated in full in
+referencing, and says so when they are missing. `git` and `gh` are optional: the hooks that use them carry on without them. One hook
+sends data over the network: `ci-signal` (Stop, SessionStart) sends the repository and branch name to
+GitHub, through the user's own `gh` login, and asks for the latest CI result; `MYCELIUM_CI_SIGNAL=off`
+turns it off. What the other hooks return to the agent goes to the company that runs its model, as
+everything the agent reads does. No hook installs software. What Mycelium reads, writes and connects to is stated in full in
 [`PRIVACY.md`](../../../PRIVACY.md).
 
 **Runtime state files are JSON** (not YAML), so most hooks parse them with the standard library.
