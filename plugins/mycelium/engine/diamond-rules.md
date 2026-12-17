@@ -12,7 +12,8 @@ DL-1368). It moves by the decisions it records, never by a phase name:
 3. **`commit_to_build`**: what the experiments showed is committed to be built (recorded together
    with `start_experiment` the first time).
 4. **`release`**: what was built reaches people, through its exposure records.
-5. **`close`**: the cycle ends, with its Definition of Done met or its kill criterion fired.
+5. **`close`**: the cycle ends, with its Definition of Done met. (Shown wrong at its kill
+   criterion, a cycle is killed or adjusted, never closed: see **killed** below.)
 
 **Two modes, read off the decisions** (DL-1368 S1): **discovery** until `commit_to_build`,
 **delivery** after. Where a diamond is, is said by what it has decided: "no decision yet", "target
@@ -306,7 +307,7 @@ copied here: every gate-set drift this project has had began in a copy.
 | `start_experiment` | the domain is classified and the lightest test is named |
 | `commit_to_build` | the risks are assessed and the design protects privacy |
 | `release` | what reaches people is secure, private and of service quality, on an exposure record |
-| `close` | the Definition of Done is met (or the kill criterion fired), with a BVSSH check |
+| `close` | the Definition of Done is met, with a BVSSH check |
 | an L0's `state_purpose`, `review` | the purpose is grounded and its biases examined |
 
 See `theory-gates.md` for detailed gate criteria per scale.
@@ -351,7 +352,7 @@ definition_of_done:
   provenance: { source_class, validated, captured_at }
 ```
 
-**`close`** passes only when the diamond's DoD `signal` is met **OR** its `kill_criterion` (the *invalidation criterion*: state+date; the key is named for its worst reading, and each kill on the dogfood canvas states what to RETHINK, not what to abandon) fired with evidence (done-by-invalidation, routed through `dogfood-mode` + decision-log). A child is done only when its outcome **rolls up** to move the parent — contribution, not summation. Full design + evidence grades: https://github.com/haabe/mycelium/blob/main/docs/definition-of-done.md ; per-scale defaults + the question sequence: `${CLAUDE_PLUGIN_ROOT}/skills/define-done/SKILL.md`.
+**`close`** passes only when the diamond's DoD `signal` is met. **When its `kill_criterion` fires instead** (the *invalidation criterion*: state+date, with evidence), the work was shown wrong, and the person chooses (v0.339.0): **adjust** it (`/mycelium:diamond-progress pivot`), so that it lives on in a changed shape with a new bar and its own test, or **kill** it. Until v0.339.0 a fired criterion could be recorded as `close`, and an L3 closed that way with no verdict written opened an L4 on the idea that had just failed. A child is done only when its outcome **rolls up** to move the parent — contribution, not summation. Full design + evidence grades: https://github.com/haabe/mycelium/blob/main/docs/definition-of-done.md ; per-scale defaults + the question sequence: `${CLAUDE_PLUGIN_ROOT}/skills/define-done/SKILL.md`.
 
 ## Diamond Lifecycle Management
 
@@ -363,7 +364,7 @@ definition_of_done:
 - **archived**: Work that **STOPPED without meeting its bar** — deliberately paused, superseded, or no longer tracked. Canvas data preserved. Removed from active tracking.
 
   *Until v0.230.0 this single state read "Completed or deliberately paused", putting two opposite outcomes in one bucket. With them merged, nothing downstream could tell work that MET its bar from work that merely stopped, so compliance with completion was unverifiable by construction — the count of finished cycles and the count of abandoned ones were the same number. `check_scale_occupancy.py` had been reading a `completed_diamonds` key that no schema defined and no skill wrote, so it counted zero completions at every scale no matter what shipped.*
-- **killed**: Abandoned with documented reason. Canvas data preserved with "killed" marker.
+- **killed**: Stopped for good, because it was **shown wrong** (its kill criterion fired, or its test failed and no adjustment is worth testing) or because it was **abandoned**. `killed_reason` says which. Being shown wrong at a point agreed beforehand is the plan working, not a failure. Canvas data preserved with "killed" marker.
 
 ### Stale Diamond Detection
 **What runs, and what does not.** One mechanism proposes a diamond for a ruling: at session start, `scripts/next_item.py` (`_unassessed`) names an open diamond that has never been ruled on, or that has new evidence since its last ruling (a count of research notes and canvas evidence sources; a ruling recorded before 0.251.0 is compared by file times). A diamond with no new evidence since its last ruling is never proposed, however long it has stood. That is deliberate: the framework triggers on evidence, not on a date advancing (`scripts/check_confidence_managed.py`, "NO TIME THRESHOLD", dropped a 30-day threshold that missed the 20-day case it was built for). **No script measures how long a diamond has gone without a decision, and none checks whether a parent has stalled after its children closed.** The signs below are for a person, or an agent running the monthly cleanup, to look for by reading `diamonds/active.yml`; nothing computes them.

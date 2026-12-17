@@ -101,7 +101,7 @@ definition_of_done:
 1. **"When this is done, what's different — and for WHOM?"** → outcome + whose-behaviour. *Reject "what you'll build."* (Bad: "the onboarding flow ships." Good: "non-fluent users get through the brief without hitting the vocabulary wall.")
 2. **"What's the ONE thing you'd SEE them do that proves it?"** → single observable signal (OMTM). (Bad: "it feels better." Good: "they came back for a second session.")
 3. *(optional)* **"Is there a point where it's ENOUGH?"** → threshold only if it fits; skippable.
-4. **Pre-mortem for the kill-criterion**: *"It's [review date]. This diamond failed. What happened?"* → derive a concrete **state + date** that means *kill, not finish*.
+4. **Pre-mortem for the kill-criterion**: *"It's [review date]. This diamond failed. What happened?"* → derive a concrete **state + date** that means *shown wrong: adjust or kill, not finish*.
 
 Each step carries a good/bad contrast — the teaching is in the **sequencing**
 (problem→signal→maybe-number→kill) and the contrast, not a help doc. **Wording is
@@ -124,12 +124,12 @@ Contribution-not-summation.
 ### 4.4 Mechanism — birth + retrofit (founder requirement)
 - **Birth:** `/interview` (L0) and child-diamond spawn (`/diamond-progress`) call `/define-done` → write the field before the diamond is "live."
 - **Retrofit (detect-and-prompt, never silent-fill):** `/canvas-health` lints diamonds missing a DoD; `/diamond-assess` flags + offers inline; SessionStart nudge. All route to the **same** `/define-done` question (retrofitting L0 today proved the question is what produced "fits, not ships," not a back-filled field).
-- **Gate:** `diamond-progress` Deliver→Complete passes only when the DoD `signal` is met **OR** the `kill_criterion` (state+date) **fired with evidence** — routed through `dogfood-mode` + decision-log so done-by-invalidation can't become "declare failed work done."
+- **Gate:** `diamond-progress` Deliver→Complete passes only when the DoD `signal` is met. When the `kill_criterion` (state+date) **fired with evidence** instead, the person adjusts the work (a new bar, a new test) or kills it; it is never recorded as done (since v0.339.0; until then either one passed the gate).
 
 ### 4.5 Failure-mode guards (baked in)
 - **No checklist theatre:** the field is an OUTCOME, step 1 rejects "what you built."
 - **No Goodhart:** number optional; when set, pair with a qualitative guard ("3 warm bodies who bounce ≠ done").
-- **Kill-path honesty:** done-by-invalidation requires the pre-committed state+date to have actually fired with evidence at the scheduled gate.
+- **Kill-path honesty:** "shown wrong" requires the pre-committed state+date to have actually fired with evidence at the scheduled gate.
 - **Problem-first sequencing** prevents the metric-availability trap.
 
 ## 5. Adoptable rules (codifiable as conventions)
@@ -137,7 +137,7 @@ Contribution-not-summation.
 2. Elicit **problem + whose-behaviour first, signal second**; a number is optional. [HIGH]
 3. **One** observable signal per diamond (OMTM), typed **leading** at low scales / **lagging** at high. [HIGH / heuristic]
 4. A child is done only when its outcome **rolls up** to move the parent — contribution, not summation; no mechanical cascade. [HIGH]
-5. Every diamond carries a **state+date kill-criterion**, pre-committed at birth via **pre-mortem**, checked at a scheduled gate; invalidation-with-evidence is a legitimate "done." [HIGH]
+5. Every diamond carries a **state+date kill-criterion**, pre-committed at birth via **pre-mortem**, checked at a scheduled gate; invalidation-with-evidence is a legitimate ending: adjust or kill. [HIGH]
 6. **Retrofit** missing DoD by detect-and-prompt with the same educational question — never silent-fill. [founder requirement]
 7. Teaching-prompt wording is **provisional** → validate with `/prompt-optimizer`. [Q4 thin]
 

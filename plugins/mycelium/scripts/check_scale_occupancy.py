@@ -102,7 +102,12 @@ def cycles(canvas_dir: Path) -> dict[str, dict[str, int]]:
                 continue
             row = out.setdefault(scale, {"active": 0, "ever": 0})
             row["ever"] += 1
-            row["active"] += live
+            # A killed or closed diamond left in `active_diamonds` is not active (v0.339.0): a kill
+            # leaves it in place, so a scale read as busy with the one diamond it had stopped.
+            stopped = str(dm.get("state") or "").lower() in _CLOSED_STATES - {"parked"} or any(
+                isinstance(x, dict) and x.get("decision") == "close"
+                for x in dm.get("decisions") or [])
+            row["active"] += live and not stopped
     return out
 
 

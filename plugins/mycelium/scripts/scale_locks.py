@@ -1006,7 +1006,25 @@ class State:
             miss.append(f"{l3.get('id')}: a riskiest assumption that has not failed its test "
                         f"(`{failed}` is recorded as failed: pivot or stop in the L3, do not "
                         "deliver it)")
+        unscored = self.closed_unscored(l3, sols) if entry else None
+        if unscored:
+            miss.append(f"{l3.get('id')}: a verdict on the riskiest assumption of `{unscored}` "
+                        "(the L3 is closed and its test was never scored: record `verdict: "
+                        "validated` or `invalidated` on the solution)")
         return miss
+
+    def closed_unscored(self, l3: dict, sols: list[dict]) -> str | None:
+        """The solution a CLOSED L3 hands on with its test named and never scored (v0.339.0).
+        An L3 whose kill criterion had fired could be recorded as closed; with no verdict on the
+        solution nothing here said so, and the L4 opened on the idea that had just failed
+        (assumption test, 2026-12-16). An open L3 is not asked: its test may still be running."""
+        if str(l3.get("id")) not in self.completed_ids and phase_of(l3) not in CLOSED:
+            return None
+        for s in sols:
+            ra = _as_dict(s.get("riskiest_assumption"))
+            if ra.get("statement") and not str(ra.get("verdict") or "").strip():
+                return str(s.get("id") or s.get("name") or "the solution")
+        return None
 
     def _l5_missing(self, d: dict, entry: bool, seen: frozenset) -> list[str]:
         l4 = self._parent_at(d, "L4")

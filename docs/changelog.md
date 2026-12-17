@@ -4,6 +4,34 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-17.
 
+## v0.339.0 - Work shown wrong is adjusted or killed, and the idea bank takes any idea
+
+**2026-12-17.** Two rules that contradicted each other in the framework's own files, tested and then
+decided by the founder.
+
+- **Work that reaches its agreed "this is wrong" point is no longer recorded as done.** The person
+  adjusts it or kills it. Adjusted work lives on in a changed shape, with a new bar, and the change is
+  tested like any new belief; the idea it came from keeps its result. A kill now says whether the work
+  was shown wrong or abandoned.
+- **The idea bank takes untested ideas.** They are marked untested, and opinion alone keeps their
+  Confidence under 1 on Gilad's meter. The tested source is asked for when an idea goes to delivery.
+- **A hole closed.** An L3 closed with its test never scored could open an L4 on the idea that had just
+  failed. The lock now asks for the verdict first. **You may meet this:** opening an L4 on a closed L3
+  whose riskiest assumption has no verdict is refused until you write one.
+- **No page says everything stays on your machine.** `SECURITY.md` said Mycelium "collects nothing" and
+  runs on your own machine, and the interview said Mycelium sends your answers nowhere. Each was true of
+  the author and not of the whole: what the agent reads goes to the company that runs its model, a hook
+  asks GitHub for your build result, and some skills contact other services. Those sentences now say so,
+  and the description names the services. Nothing new is sent. Anthropic's plugin directory refused
+  v0.338.7 for a local-only statement without naming the file, so every one found was changed.
+- **Two reports corrected.** A killed diamond no longer counts as active in the occupancy report, and no
+  longer gets a list of what it owes before its next decision.
+- **Alternatives.** Recording such work as finished was tested and lost: 3 of 6 blind readers chose the
+  word against a bar of 5, and the L4 opened. Killing every time was rejected by the founder, because an
+  idea can be changed and live on. Admitting only tested ideas to the bank lost to Gilad's own text and
+  to four of five real ideas having nowhere else to go. Removing the GitHub call so that a
+  local-only claim would be true was rejected: what the agent reads would still go to the model's company.
+
 ## v0.338.7 - The listing says what is sent and where Mycelium names itself
 
 **2026-12-17.** Wording, one new option on one skill, one new test file. No hook or script changes, and

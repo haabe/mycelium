@@ -280,7 +280,7 @@ These are systemic organizational traps from Senge's "The Fifth Discipline." The
 
 ### 4. Implicit Handoff
 - **Description**: Transition between leaf lifecycle phases without an explicit artifact and gate check. The leaf "jumped" from OST to delivery without the intermediate steps.
-- **Detection rule**: GIST idea has no `source_leaf_id`. Service entry has no `gist_id`. Threat model has no `solution_id`. Any missing link in the cross-reference chain.
+- **Detection rule**: A GIST idea an L4 delivers has no `source_leaf_id` (an idea still in the bank needs none). Service entry has no `gist_id`. Threat model has no `solution_id`. Any missing link in the cross-reference chain.
 - **What to do instead**: Every lifecycle step produces an artifact and checks a gate. See `${CLAUDE_PLUGIN_ROOT}/engine/leaf-lifecycle.md` for the complete chain.
 - **Source**: Mycelium leaf lifecycle
 

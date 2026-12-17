@@ -36,3 +36,9 @@ def test_the_plugin_readme_says_where_mycelium_names_itself():
     text = (PLUGIN / "README.md").read_text(encoding="utf-8")
     section = text.split("## Where it names itself in your work")[1].split("\n## ")[0]
     assert "receipt-render" in section and "AGENTS.md" in section
+
+
+def test_every_description_says_where_data_goes():
+    for where, text in _descriptions().items():
+        for needed in ("It sends data out", "repository and branch name to GitHub", "PyPI", "Hacker News"):
+            assert needed in text, (where, needed)

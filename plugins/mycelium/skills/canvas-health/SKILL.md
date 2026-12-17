@@ -151,7 +151,9 @@ Audit the canvas knowledge base for quality, consistency, and completeness. The 
    - Source: v0.14 metrics harvesting. Metric evidence has a faster staleness curve than interview evidence because the underlying data changes continuously.
 
 8. **Check cross-reference integrity** (leaf lifecycle):
-   - Every GIST idea with `source_leaf_id` → verify (a) the leaf exists in `opportunities.yml` and is not in `archived-solutions.yml` without the GIST being shelved, AND (b) the leaf's #1 riskiest assumption carries a recorded test **verdict of `validated`** (v0.54.0 — Torres selection: a GIST idea may only trace to a leaf that PASSED its assumption test, not one that merely exists or scored high on ICE). Flag a GIST idea whose source leaf has an untested / `partial` / `invalidated` riskiest assumption as a broken graduation (G-L2 REVIEW blocks it).
+   - Every GIST idea with `source_leaf_id` → verify the leaf exists in `opportunities.yml` and is not in `archived-solutions.yml` without the GIST being shelved.
+   - Every GIST idea an L4 delivers → verify its source leaf's riskiest assumption carries a recorded test **verdict of `validated`** (Torres selection). Flag a missing `source_leaf_id`, or an untested / `partial` / `invalidated` riskiest assumption, as a broken graduation (G-L2 REVIEW blocks it).
+   - Every other GIST idea with no `validated` verdict behind it → count it as **untested**, in one line. That is not a defect: the bank takes any idea (v0.339.0; until then this step flagged it). Do flag an untested idea whose `ice_score` Confidence is above 4.6: on Gilad's meter only test results reach that (`/mycelium:ice-score` Step 2).
    - Every service entry with `gist_id` → verify that GIST idea exists
    - Every threat model entry with `solution_id` → verify that solution exists
    - Every go-to-market `feedback_loop` entry with `source_leaf_id` → verify leaf exists

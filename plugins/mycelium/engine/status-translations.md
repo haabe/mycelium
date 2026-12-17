@@ -38,7 +38,8 @@ is read off them: discovery until `commit_to_build`, delivery after.
 | target set (discovery) | "Testing toward the target" | Naming and running the lightest test, comparing solutions |
 | committed to build (delivery) | "Building what the tests showed" | Implementing and testing the chosen solution |
 | released (delivery) | "In people's hands, measuring" | Reaching the people on the exposure record, measuring |
-| closed | "Done" | Met its bar with evidence, or stopped on its kill criterion |
+| closed | "Done" | Met its bar with evidence |
+| `state: killed` | "Shown wrong, so we stopped" or "Stopped" | `killed_reason` says whether it was shown wrong or abandoned |
 | an L0, purpose stated | "The purpose is set" | Reviewed when it drifts (`review`) |
 
 ## Combined Status Examples

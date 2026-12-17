@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print a builder's own north-star row from their own record. Nothing is sent anywhere.
+"""Print a builder's own north-star row from their own record. The script sends nothing.
 
 WHY THIS EXISTS. The framework's north star (dogfood DL-1177, 2026-09-07) is a hypothesis
 whose unit lives in a builder's own repository: one build-or-kill decision, in the discovery

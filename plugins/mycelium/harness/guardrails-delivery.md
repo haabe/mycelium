@@ -122,8 +122,8 @@ A change that adds or modifies a runnable artifact (script, plugin, hook, config
 The leaf lifecycle pipeline must be complete before spawning a delivery diamond.
 *Source: Torres (CDH), Cagan (Four Risks), Gilad (ICE as Impact x Confidence x Ease, with the Confidence Meter; Ellis invented ICE). The ordering Four Risks -> ICE is Mycelium's own. A recorded score is what is required: no ICE total has to be reached.*
 
-**G-L2: Every GIST entry must trace back to a scored OST leaf** `REVIEW` `quality`
-Every idea must have a `source_leaf_id` referencing an OST leaf whose riskiest assumption has a recorded `validated` test verdict (Torres selection, not ICE scoring; corrected 2026-07-01, v0.54.0).
+**G-L2: A GIST idea that goes to delivery must trace back to a tested OST leaf** `REVIEW` `quality`
+The idea bank takes any idea, tested or not (Gilad: *"all ideas are welcome and the bank can hold hundreds of ideas indefinitely"*, itamargilad.com/gist-framework). An untested idea is worth little as a claim: its Confidence comes from the meter, where opinion alone stays under 1, and it is shown as untested wherever ideas are ranked. Before an L4 delivers an idea, it has a `source_leaf_id` naming an OST leaf whose riskiest assumption has a recorded test verdict of `validated` (Torres: assumption tests select, not ICE). *(Until v0.339.0 this held at the entry to the bank, which contradicted `/gist-plan` and Gilad.)*
 *Source: Gilad (Evidence Guided), Torres (CDH)*
 
 **G-L3: Before archiving a solution, check if it serves an unexamined segment** `NUDGE` `quality`

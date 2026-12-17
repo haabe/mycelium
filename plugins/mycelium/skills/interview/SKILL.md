@@ -66,7 +66,7 @@ Goal: the user walks away in ~10 minutes with a one-page brief on their idea tha
 
 **State the deal in one line, ask the scope line, then ask the four questions** (one at a time, follow the energy):
 
-"I'll ask one line about the project and 4 short questions about your idea, then give you a one-page brief. ~10 minutes. Your answers are saved in this project, and Mycelium sends them nowhere; the AI model you are using reads them, as it reads everything in this chat. I won't ask how much time you have for the whole project right now — depth and time-cost are chosen after the brief, when you have data to choose."
+"I'll ask one line about the project and 4 short questions about your idea, then give you a one-page brief. ~10 minutes. Your answers are saved in this project. The company that runs your AI model receives them, as it does everything in this chat; Mycelium's author does not. I won't ask how much time you have for the whole project right now — depth and time-cost are chosen after the brief, when you have data to choose."
 
 0. **Scope, before question 1 (v0.328.0).** "First, so the bars fit the project: is this a solo hobby, a solo product, or a team product?" Map the answer: a solo hobby or learning project → `solo_hobby`; one person, a real product with users → `solo_product`; a team of 2 to 10 → `team_startup`; a larger team, or regulatory or compliance needs → `team_enterprise` (one follow-up only if a team answer leaves those two open). Write it to `project_type` in `.claude/diamonds/active.yml` the same turn, and append it to `.claude/state/interview-in-progress.md` like the answers below. Say back in one line what it changes, read from `project_type_adaptations` in `${CLAUDE_PLUGIN_ROOT}/engine/confidence-thresholds.yml`; for `solo_hobby`: "Noted, a solo hobby project: the confidence bars are 30% lower, half as many sources are needed, and most sign-offs become optional. What is not lowered: evidence from real people other than you." If they do not know or skip it, leave it empty and go on; the gates ask again before they rule. *Why first:* until 0.328.0 this was asked only inside "Go deeper", so a builder who picked the test or a prototype was never asked, and the first gate held a weekend project to the bar for a team shipping to strangers (founder's own hobby project, 2026-10-18).
 
@@ -166,7 +166,7 @@ Where to next? I recommend [N], because [the Q3/Q4 phrase, or the default reason
 3. Go deeper into discovery     (~10–45 min)  — north star, landscape, constraints, classification. You choose how deep.
 
 Or stop here: your brief is saved, and /mycelium:diamond-assess picks it up when you come back.
-If anything in the last ten minutes felt off, /mycelium:friction-log takes five. Nothing is sent without your yes.
+If anything in the last ten minutes felt off, /mycelium:friction-log takes five. It drafts a note, and you decide whether to send it.
 Something else? Tell me what.
 ```
 

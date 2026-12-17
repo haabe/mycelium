@@ -99,7 +99,7 @@ Read-only rendering of canvas + state surfaces. All five skills share `engine/re
 | `/ost-render` | Emit `opportunities.yml` as Mermaid mindmap / ascii / markdown-list / json. Consent-gate via attribution registry. | — |
 | `/cycle-render` | Emit `cycle-history.yml` as Mermaid gantt + pie / ascii / json. Honest small-N + class-distribution disclosure. | — |
 | `/render` | Dispatcher: routes intent to a specialist (recommends, never auto-invokes); lists what's renderable. Cross-cutting `--view traceability` research-gated to Phase 4a–4d. | — |
-| `/receipt-render` | Turn a completed diamond into a shareable, factual one-page work receipt (problem framed, assumptions tested, killed vs kept) with a volitional, no-telemetry onward-handoff data flow. Standalone; not a `/render` target. | — |
+| `/receipt-render` | Turn a completed diamond into a shareable, factual one-page work receipt (problem framed, assumptions tested, killed vs kept) that you hand on yourself. Standalone; not a `/render` target. | — |
 
 ## Setup & lifecycle
 
