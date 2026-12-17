@@ -4,6 +4,31 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-17.
 
+## v0.339.1 - The plugin README says what is sent out, and that the agent can start it
+
+**2026-12-17.** Wording only, plus one test. No hook, script or skill changes, and nothing new is sent.
+
+- **A sentence that was not true.** The plugin README and `PRIVACY.md` said that everything except one
+  call to GitHub "runs only when you start it". The agent can start those skills too, all but
+  `/mycelium:ping`. Both pages now say so, and so does the description.
+- **Two more corrected in `PRIVACY.md`.** It said Mycelium adds nothing to what the model's company
+  receives; its hooks add rules and reminders. It said credentials are used in one place; the GitHub
+  call uses `gh`'s own login too. Two blind readers found both. The hooks README now says what the
+  one hook that uses the network sends, where it said nothing but that hook does.
+- **`docs/context-surface.md` said there is no automated communication with external services.** The
+  CI hook asks GitHub on its own. The release check that makes the hook documents be re-read found it.
+- **Missing from the README's list, now named:** `/mycelium:migrate-from-legacy`, which can download
+  Mycelium's files from GitHub through npm; the agent looking up a metrics service's documentation; and
+  a check for Ollama users that you run by hand.
+- **The list comes first.** What is sent out, and where, now stands right after the install step.
+- **Why.** Anthropic's plugin directory refused v0.339.0, and its page gives no finding for that version.
+  v0.338.7 was refused for a local-only statement. The directory shows the plugin's README as the
+  listing, and 0.339.0 had not touched it. That this text caused the refusal is an inference, and a weak one:
+  a blind reader given the directory's rule passed the v0.339.0 pages as well as these.
+- **Alternatives.** Stopping the agent from starting these skills, so that the old sentence would be
+  true, was rejected: it changes how Mycelium works to fit a sentence. Appealing the refusal was put
+  off, because the README did hold something untrue.
+
 ## v0.339.0 - Work shown wrong is adjusted or killed, and the idea bank takes any idea
 
 **2026-12-17.** Two rules that contradicted each other in the framework's own files, tested and then

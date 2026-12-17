@@ -16,7 +16,7 @@ CLAIM = re.compile(
     r"|sends them nowhere|runs on your own machine|what runs on your machine|, on your machine"
     r"|on your own disk|no accounts and collects nothing|mycelium collects nothing|transmits nothing"
     r"|nothing is (?:sent|transmitted)|sends nothing (?:to its author|anywhere)|makes no network call"
-    r"|no-telemetry",
+    r"|no-telemetry|no automated communication",
     re.IGNORECASE,
 )
 
@@ -34,7 +34,8 @@ def test_the_pattern_finds_the_old_sentences():
     old = ("~10 minutes. Nothing leaves your machine.", "It is generated fully **locally** here",
            "Mycelium shares no data with anyone.", "Mycelium is a local plugin for agents",
            "It has no servers, no accounts and collects nothing", "and Mycelium sends them nowhere;",
-           "Mycelium sends nothing to its author", "All of this is read in memory, on your machine.")
+           "Mycelium sends nothing to its author", "All of this is read in memory, on your machine.",
+           "**No automated communication with external services.**")
     assert all(CLAIM.search(s) for s in old)
 
 

@@ -2,11 +2,11 @@
 
 **Last updated: 2026-12-17**
 
-Mycelium is a plugin for AI coding agents (Claude Code, and also Codex, Cursor and opencode). Data goes out in three cases: one automatic request to GitHub, the requests some skills make to other services when you run them, and the company that runs your agent's model, which receives what the agent reads. Network activity and Third parties, below, name what is sent and where. The author runs no server for Mycelium and gives out no accounts.
+Mycelium is a plugin for AI coding agents (Claude Code, and also Codex, Cursor and opencode). Data goes out in three cases: one automatic request to GitHub, the requests some skills make to other services when you or your agent run them, and the company that runs your agent's model, which receives what the agent reads. Network activity and Third parties, below, name what is sent and where. The author runs no server for Mycelium and gives out no accounts.
 
 ## What Mycelium collects
 
-The author collects nothing about whether or how you use Mycelium: there is no analytics or tracking in it. That is a statement about the author, not about the network. One request is made without you starting it: Mycelium asks GitHub, through your own `gh` login, for the latest CI result on your branch (Network activity, below, says when, and how to turn it off). What Mycelium keeps is written to your own project: its hooks write activity logs and a few small state files there, listed below.
+Mycelium sends data out, and none of it goes to its author, who adds no analytics or tracking to it. One request is made automatically: Mycelium asks GitHub, through your own `gh` login, for the latest CI result on your branch (Network activity, below, says when, and how to turn it off). What Mycelium keeps is written to your own project: its hooks write activity logs and a few small state files there, listed below.
 
 ## What the hooks and scripts do
 
@@ -82,29 +82,31 @@ A few things are written or read outside `.claude/`:
 - At session start a check looks in your project for the files that show it deploys: whether a host's config file exists (`vercel.json`, `fly.toml`, a `Procfile` and the like, or a `Dockerfile` beside a compose file), and the text of the workflows in `.github/workflows/`, searched for a deploy command. It does this to ask you whether something is already live. It keeps the name of the file it found, in the question it shows you, and nothing of any file's contents. The release gate already reads some of the same files when the agent runs `git push`.
 - When you have snoozed one of Mycelium's reminders "until asked", session start lists your project's files and when each last changed (`git ls-files`), to see whether the product has changed since, so that the reminder can come back. It says how many files changed and keeps none of their names.
 
-These files leave the machine in four ways: when you commit and push them, when you share them, when your agent reads them (what it reads goes to the company that runs the model; Third parties, below), and in part when a skill you run uses something in them in a request, such as a link cited in your canvas (Network activity, below).
+These files leave the machine in four ways: when you commit and push them, when you share them, when your agent reads them (what it reads goes to the company that runs the model; Third parties, below), and in part when a skill uses something in them in a request, such as a link cited in your canvas (Network activity, below).
 
 ## Network activity
 
-Mycelium makes the requests listed here. None of them goes to the author. It reads no credential on its own; the one place credentials are used is `/mycelium:metrics-pull`, which, when you run it, uses the credentials you set up for each source you confirmed (below).
+Mycelium makes the requests listed here. None of them goes to the author. Two of them sign in as you: the CI check uses `gh`'s own login, and `/mycelium:metrics-pull` uses the credentials you set up for each source you confirmed (both below).
 
 There is one automatic network call, and it goes to GitHub on your behalf. If your project has a `.github/workflows/` directory and you have the GitHub CLI (`gh`) installed and logged in, a hook asks GitHub for the result of the latest CI run on your current branch, at the start of a session and occasionally when a response ends, so that a failed build is reported in the session that caused it. It uses `gh`'s own login, sends only your repository and branch name, is rate-limited, and does nothing at all when there are no workflows, no `gh`, or no login. To turn it off, set `MYCELIUM_CI_SIGNAL=off` in your environment.
 
-Everything else that touches the network runs only when you start it:
+The other requests are made when a skill runs. You can start a skill, and so can your agent, when it judges that the skill fits (until 0.339.1 this page said only you could):
 
 - **`/mycelium:setup`**: the PyYAML install from PyPI, if you accept it.
-- **`/mycelium:metrics-pull`**: fetches metrics from services you have configured yourself (for example GitHub, Plausible, or Stripe) with your own credentials, and asks Hacker News's search API (hn.algolia.com) for mentions of your repository by name. Each credential is used to sign in to the service it belongs to, and is never written to logs or reports.
+- **`/mycelium:metrics-pull`**: fetches metrics from services you have configured yourself (for example GitHub, Plausible, or Stripe) with your own credentials, and asks Hacker News's search API (hn.algolia.com) for mentions of your repository by name. Each credential is used to sign in to the service it belongs to, and is never written to logs or reports. For a source Mycelium has no instructions for yet, your agent looks up that service's documentation online.
 - **`/mycelium:canvas-health`**: checks that the links cited in your canvas and docs still resolve, by requesting each one, at most once every 14 days. No credentials are sent.
 - **`/mycelium:theory-fidelity`**: uses your agent's own web search and fetch tools to check sources.
 - **`/mycelium:canvas-sync`**: runs `git pull` on your repository.
 - **`/mycelium:migrate-from-legacy`**: for a project that still has the old, copied-in install. It runs the `upgrade.sh` that install left in your project, and that script can download Mycelium's files from GitHub with `npx degit` (`npx` may fetch `degit` itself from the npm registry).
 - **`/mycelium:a11y-check`**: may suggest accessibility tools (`npx axe`, `lighthouse`, `pa11y`) for you to run; it does not run them itself.
 
+Two scripts are run by no hook or skill. `integrations/opencode/check-tool-calling.py`, which you run by hand, sends a short test prompt to the Ollama server named in `OLLAMA_HOST` (your own machine unless you set another). `scripts/release_gaps.py`, part of Mycelium's own release checks, asks GitHub for a repository's releases through `gh`.
+
 ## Third parties
 
 Mycelium's author receives no data and passes none on. When a hook or a skill above contacts a service (GitHub, PyPI, a metrics service you configured, Hacker News search, or the sites your canvas cites), you are interacting directly with that service, under its own privacy policy, not under Mycelium's.
 
-**Your agent's vendor.** Everything the agent reads or is shown in a session goes to the company that runs the model, under that company's policy; Mycelium adds nothing to that channel by itself, with one switch-on exception. Set `MYCELIUM_LESSON_TRIGGERS=on` and a rule line from your project's `.claude/memory/lesson-triggers.yml` is put in front of the agent at a call that matches it, so it reaches the vendor without the agent choosing to read that file. Write rule lines without names, handles or addresses (what to do instead, not who was involved): `python3 plugins/mycelium/scripts/lesson_triggers.py --check .claude/memory/lesson-triggers.yml` lists any line that carries a handle or an address.
+**Your agent's vendor.** Everything the agent reads or is shown in a session goes to the company that runs the model, under that company's policy. Mycelium adds to what is sent there: its hooks put its rules and its reminders in front of the agent, and a reminder can name your canvas entries and files. One more addition is off unless you switch it on. Set `MYCELIUM_LESSON_TRIGGERS=on` and a rule line from your project's `.claude/memory/lesson-triggers.yml` is put in front of the agent at a call that matches it, so it reaches the vendor without the agent choosing to read that file. Write rule lines without names, handles or addresses (what to do instead, not who was involved): `python3 plugins/mycelium/scripts/lesson_triggers.py --check .claude/memory/lesson-triggers.yml` lists any line that carries a handle or an address.
 
 ## Children
 
