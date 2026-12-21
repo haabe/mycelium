@@ -18,7 +18,7 @@ What this leaves: everything under your project's `.claude/` — `canvas/`, `dia
 
 Optional cleanup after uninstall:
 - `.claude/settings.json` — remove any Mycelium-specific `env` entries (see [environment.md](environment.md)) or permission rules you added for it.
-- `.claude/state/` — runtime state (read-log, change-log, plugin state); safe to delete.
+- `.claude/state/` — runtime state (read-log, change-log, plugin state). The logs are safe to delete. Five files there are decisions of yours and not logs (`delivery-skip-ack`, `discovery-skip-ack`, `brownfield-ack`, `scale-lock-ack`, `upstream.json`): keep them if you may reinstall ([PRIVACY.md](../PRIVACY.md)).
 
 ## Uninstall (legacy form)
 
@@ -26,7 +26,7 @@ Legacy installs (pre-v0.20 npx-degit) templated framework files directly into `.
 
 ## Downgrade / version pinning
 
-Plugin versions track the marketplace. To pin or roll back: uninstall, then install a specific ref from the marketplace/repo at the version you want. Your project state is forward-compatible by design (schemas validate permissively, `additionalProperties: true`) — but state written by a *newer* framework may reference mechanisms an older version lacks (e.g., a `definition_of_done` field from v0.43+ is simply ignored by older gates, not an error).
+Plugin versions track the marketplace. To pin or roll back: uninstall, then install a specific ref from the marketplace/repo at the version you want. Your project state is forward-compatible by design (most of the schemas accept fields they do not know, `additionalProperties: true`; some parts are strict and set it to `false`) — but state written by a *newer* framework may reference mechanisms an older version lacks (e.g., a `definition_of_done` field from v0.43+ is simply ignored by older gates, not an error).
 
 ## Rollback after a bad upgrade
 

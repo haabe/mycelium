@@ -6,7 +6,7 @@
 
 It has been three weeks. The launch post got eleven upvotes and two comments, one of them yours. You have rewritten the landing page four times and you still cannot say in one sentence what it is for. The thing works. That was never the problem.
 
-I went looking for how common this is, because I had a feeling and a feeling is not a number. I read 46 posts by people in exactly that spot. I could only count what they chose to write down, so treat this as a floor. In 37 of them, nobody who had the problem was ever asked. Not before, not after. In six, someone was asked sideways, a sales call, a favour. In three there were existing users. Whether any of the nine asked before they built, the posts do not say. [The read is here](receipts/cases/2026-08-16-l1-population-read.md), all 46.
+I went looking for how common this is, because I had a feeling and a feeling is not a number. I read 46 posts by people in exactly that spot. I could only count what they chose to write down, so treat the number who asked as a floor. In 37 of them, nobody says they asked anyone who had the problem. Not before, not after. In six, someone was asked sideways, a sales call, a favour. In three there were existing users. Whether any of the nine asked before they built, the posts do not say. [The read is here](receipts/cases/2026-08-16-l1-population-read.md), with the counts for all 46.
 
 I do not think anyone in those posts believed asking was optional. I have been on teams for more than fifteen years and I never met anyone who did. There was always something in the way, and it was usually reasonable. What has changed is that the agent removed the last reason to wait. It is ready now, and asking takes days.
 
@@ -18,13 +18,13 @@ That is the whole mechanism, and it is worth being plain about what it is not. I
 
 ## The one time I know it worked
 
-It stopped me. The first project it ever ran on was a file viewer for macOS that I wanted. It never got a line of code, because when I went and asked, nobody else wanted it, including the one person I had been picturing the whole time. I do not know what building it would have cost me. Nobody does, which is the honest shape of evidence about a thing that did not happen. What I can count is that [the write-up](receipts/cases/2026-04-macos-fileviewer.md) lists ten mechanisms that came out of that kill, and the framework runs on them.
+It stopped me. The first project it ever ran on was a file viewer for macOS that I wanted. It never got a line of code, because I had it run six made-up users past the idea and four of them would not switch, including the one I had been picturing the whole time. I never asked a real one. I do not know what building it would have cost me. Nobody does, which is the honest shape of evidence about a thing that did not happen. What I can count is that [the write-up](receipts/cases/2026-04-macos-fileviewer.md) lists ten mechanisms that came out of that kill, and the framework runs on them.
 
 One kill, on my own idea, is not proof. I know that. It is the only case where I was there for both halves.
 
 ## Before you install anything
 
-Someone I have never met ran it on [a Lisp interpreter](https://github.com/dagfinndybvig/minilisp/blob/main/.claude/canvas/gist.yml) and left his ten minutes in the repo. He is not a developer. Read what he got out of it first. It costs about six thousand tokens a session, always on, measured on my own machine, and four hooks can hold work back. The README lists all four.
+Someone I have never met ran it on [a Lisp interpreter](https://github.com/dagfinndybvig/minilisp/blob/main/.claude/canvas/gist.yml) and left his ten minutes in the repo. He is not a developer. Read what he got out of it first. It costs about six thousand tokens a session, always on, measured on my own machine, and some hooks can hold work back. The README says what each kind holds.
 
 If you want to try it, this is all of it.
 

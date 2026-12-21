@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tests/bash/test_exposure_gate.sh
 # Coverage proof for hooks/exposure-gate.sh (v0.246.0): a deploy or publish waits for a delivery
-# cycle in Deliver with Security, Privacy and Service Quality passed. E2E run 10 put an SMS app
+# cycle in Deliver with Security, Privacy, Service Quality and Regulatory passed. E2E run 10 put an SMS app
 # holding phone numbers and link tokens live under an L3 in define with every gate pending.
 # Scenario-per-guardpost: an unready deploy blocks, a ready one passes, ordinary commands never
 # start python, an unengaged project is not judged, and the user's delivery skip overrides.

@@ -114,11 +114,10 @@ During a merge or rebase with unresolved conflicts the hook steps aside and **sa
 
 ## Where to start
 
-Three concrete entry points:
+Two concrete entry points:
 
 1. **Read [CONTRIBUTORS.md "How to get listed"](../../CONTRIBUTORS.md#how-to-get-listed)** — the recruitment-shaped framing.
-2. **Pick a [Phase 2 stub](../README.md#contents)** — one of the forthcoming docs is good first contribution territory if you can write to the [style.md](style.md) discipline.
-3. **Open a "first friction" issue** — even a low-stakes friction is a useful starting signal. The framework needs the data more than it needs polish.
+2. **Open a "first friction" issue** — even a low-stakes friction is a useful starting signal. The framework needs the data more than it needs polish.
 
 ## See also
 

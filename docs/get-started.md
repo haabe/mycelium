@@ -111,8 +111,9 @@ To take it out again, see [uninstall](uninstall.md).
 
 ## Only if these apply to you
 
-**Running Codex, Cursor, Aider, or Copilot.** Agents that do not speak the Claude Code plugin spec still
-get the framework through [`AGENTS.md`](../AGENTS.md). Details in [install paths](install-paths.md).
+**Running Codex, Cursor, Aider, or Copilot.** Codex installs Mycelium as a plugin, and Cursor takes its
+hooks from a script. Agents that do not speak a plugin spec (Aider, Copilot) still get the framework
+through [`AGENTS.md`](../AGENTS.md). Details in [install paths](install-paths.md).
 
 **Coming from a legacy `.claude/` tree.** See the [legacy-to-plugin migration guide](migration.md) and
 the [`/mycelium:migrate-from-legacy`](../plugins/mycelium/skills/migrate-from-legacy/SKILL.md) skill.

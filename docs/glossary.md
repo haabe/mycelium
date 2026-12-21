@@ -18,7 +18,7 @@ Two-to-four sentences per entry. No theory teaching here — entries link out to
 
 **Correction** — A learning entry written to `.claude/memory/corrections.md` after the agent makes a mistake. Corrections inform the next session's pre-task protocol. Recurring corrections (≥3 instances of the same root cause) graduate to a guardrail or anti-pattern.
 
-**Cluster** — A group of corrections that share a root-cause shape. Tracked in `.claude/memory/cluster-instances.md`. When a cluster crosses a graduation criterion (typically ≥6 instances or specific spec evidence), it gets promoted to a mechanism (guardrail, anti-pattern, validator check, or a spec for a future check).
+**Cluster** — A group of corrections that share a root-cause shape. Tracked in `.claude/memory/cluster-instances.md`. When a cluster crosses a graduation criterion (three instances make it a first graduation candidate; after that each cluster states its own criterion), it gets promoted to a mechanism (guardrail, anti-pattern, validator check, or a spec for a future check).
 
 **Counter-argument check** — A bias-mitigation step the agent runs before strong claims. Forces it to articulate the strongest case against its own current position. Implemented in `/devils-advocate`.
 
@@ -32,7 +32,7 @@ Two-to-four sentences per entry. No theory teaching here — entries link out to
 
 **Escape hatch** — A sanctioned bypass for emergencies. Documented in `plugins/mycelium/orchestration/escape-hatch.md`. The bypass must be paired with a debt entry — every escape hatch use gets paid back.
 
-**Gate / theory gate** — An evidence check that must pass before a diamond records a decision. Each gate is grounded in a specific framework (Evidence, Four Risks, JTBD, Cynefin, Bias, Security, Privacy, Outcomes/BVSSH, Service Quality, Delivery Health, Learning, Regulatory, Explainability). Defined in `plugins/mycelium/engine/theory-gates.md`.
+**Gate / theory gate** — An evidence check that must pass before a diamond records a decision. Each gate is grounded in a specific framework (Evidence, Four Risks, JTBD, Cynefin, Bias, Security, Privacy, BVSSH, Service & Usability Quality, DORA / Delivery Metrics, Corrections, Regulatory, Explainability, Landscape, Capacity; the last two are nudges and never block). Defined in `plugins/mycelium/engine/theory-gates.md`.
 
 **GIST** — Goals, Ideas, Steps, Tasks (Gilad). The prioritization model used at L3 Solution scale. Steps are the testable unit; tasks are the executable unit. See [theories.md#gist](theories.md).
 
@@ -62,7 +62,7 @@ Two-to-four sentences per entry. No theory teaching here — entries link out to
 
 **Pre-ship protocol (G-P-pre)** — The mandatory pre-commit gap analysis the agent must surface visibly before substantive work ships. Defined in `plugins/mycelium/engine/agent-operating-contract.md`.
 
-**Process cliff** — The point in a session where Mycelium's structure starts feeling heavier than the value it adds. The Hoskins take-home surfaced this at the 75% mark. Lightweight discovery-to-delivery continuation mode is the ongoing fix.
+**Process cliff** — The point in a session where Mycelium's structure starts feeling heavier than the value it adds. The Hoskins take-home surfaced this: Mycelium's structure was abandoned for 75% of the session, after onboarding. Lightweight discovery-to-delivery continuation mode is the ongoing fix.
 
 **Purpose stance** — A short verdict on whether a solution contradicts your own why, how or what, checked against the binding properties derived from them. If your *what* is "anonymous users post short strings of emoji", a solution that requires login contradicts it. See [purpose stance](purpose-stance.md).
 
@@ -74,7 +74,7 @@ Two-to-four sentences per entry. No theory teaching here — entries link out to
 
 ## Theory framework names
 
-**APEX** — Agent Productivity Engineering Experience. Used alongside DORA for agent-runtime-target products. Tracked in `canvas/ai-tool-metrics.yml`.
+**APEX** — LinearB's four pillars for delivery with AI-written code: AI Leverage, Predictability, Flow Efficiency, Developer Experience. Assessed alongside DORA by `/dora-check`. Tracked in the `apex` block of `canvas/dora-metrics.yml`.
 
 **BVSSH** — Better Value Sooner Safer Happier (Smart). Holistic outcome check when a diamond records `close`, at every scale. See [theories.md#bvssh](theories.md).
 

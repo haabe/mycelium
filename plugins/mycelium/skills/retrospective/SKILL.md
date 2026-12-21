@@ -240,9 +240,9 @@ After delivery retrospective, always ask:
 6. Record cycle in `.claude/canvas/cycle-history.yml` (Step 1 above)
 7. **Doctrine retrospective, when it is due** — see below.
 
-## The doctrine retrospective, and its firing condition (v0.230.0)
+## The doctrine retrospective, and its firing condition (v0.231.0)
 
-Doctrine is the one register with a named producer and, until this release, **no trigger**.
+Doctrine is the one register with a named producer and, until that release, **no trigger**.
 *"Learn these continuously"* is not a trigger, and an un-triggered retrospective is the shape that
 has failed repeatedly in this project — a mechanism that runs when someone remembers is a mechanism
 that reads green while doing nothing.

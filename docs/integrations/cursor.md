@@ -3,11 +3,11 @@
 **Audience**: developers using [Cursor](https://cursor.com) as their primary AI coding runtime who want Mycelium's product-thinking discipline and runtime enforcement on top.
 **Time to read**: 4 min.
 **Last updated**: 2026-05-26.
-**Status**: Mycelium's full hook surface runs on Cursor 1.7+. No degraded primitives — Cursor's hook model is a superset of Claude Code's.
+**Status**: Mycelium's hooks are registered for Cursor 1.7+ and matched against Cursor's hook documentation. Registered, not observed running: nothing here has been watched executing in Cursor (`plugins/mycelium/hooks/README.md` says the same). Where a hook asks you a question, Cursor's documentation says the ask is accepted and not enforced.
 
 ## Why this fits cleanly
 
-Cursor 1.7 (released 2025-Q4) added a hook system that closely mirrors Claude Code's, including the native `postToolUseFailure` event that opencode still lacks. Cursor explicitly exports `CLAUDE_PROJECT_DIR` as an environment alias to signal that Claude Code hook scripts are intended to run unmodified. Mycelium's 14 hook scripts use that env var plus stdin JSON fields (`tool_name`, `tool_input`, `file_path`, `cwd`, `command`) that match Cursor's payload field names byte-for-byte (verified against [cursor.com/docs/agent/hooks](https://cursor.com/docs/agent/hooks) 2026-05-26).
+Cursor 1.7 (released 2025-Q4) added a hook system that closely mirrors Claude Code's, including the native `postToolUseFailure` event that opencode still lacks. Cursor explicitly exports `CLAUDE_PROJECT_DIR` as an environment alias to signal that Claude Code hook scripts are intended to run unmodified. Mycelium's hook scripts use that env var plus stdin JSON fields (`tool_name`, `tool_input`, `file_path`, `cwd`, `command`) that match Cursor's payload field names byte-for-byte (verified against [cursor.com/docs/agent/hooks](https://cursor.com/docs/agent/hooks) 2026-05-26).
 
 The only translation needed is event-name casing (Claude Code `PreToolUse` → Cursor `preToolUse`) and Claude Code's `UserPromptSubmit` → Cursor's `beforeSubmitPrompt`. Ship as a parallel `hooks.cursor.json`; the scripts themselves are reused verbatim.
 
@@ -16,11 +16,11 @@ The only translation needed is event-name casing (Claude Code `PreToolUse` → C
 | Capability | Status | Notes |
 |---|---|---|
 | Canvas YAML, memory, decision-log, corrections, patterns | ✅ Fully portable | Pure files. |
-| `CLAUDE.md` / `AGENTS.md` instructions | ✅ Read | Cursor reads `.cursorrules` and `AGENTS.md`; Mycelium ships both. |
+| `AGENTS.md` instructions | ✅ Read | Cursor reads `.cursorrules` and `AGENTS.md`. `/mycelium:setup` offers an `AGENTS.md`. Mycelium ships no `.cursorrules` and puts no `CLAUDE.md` in your project. |
 | Skills (65 skills, frontmatter-driven discovery) | ✅ Native | Cursor honors skill discovery from `.claude/skills/` when configured. |
 | Validators (`validate_canvas.py`, `validate-template.sh`) | ✅ Run unchanged | Harness-agnostic. |
 | MCP server integrations | ✅ Native | Both speak MCP. |
-| Pre-task gate (Read-before-Edit, preflight, framework-guard) | ✅ Hook-enforced | `preToolUse` ≡ Claude `PreToolUse`. |
+| Pre-task gate (preflight, framework-guard) | ✅ Hook-enforced | `preToolUse` ≡ Claude `PreToolUse`. No Mycelium hook checks that a file was read before it is edited. |
 | Scope hold (`scope-gate.sh`) | ⚠️ Registered, not shown to hold | It answers a write outside the named folders with an ask. Cursor's hooks page, read 2026-12-08, says an ask from `preToolUse` is accepted and not enforced today, and it names the shell tool `Shell` where the manifest matches `shell`. Nobody has run the hold on Cursor, so it may stop nothing there. |
 | Post-write nudge / change-log / diamond-audit | ✅ Hook-enforced | `postToolUse` ≡ Claude `PostToolUse`. |
 | Reflexion loop (auto-retry on tool failure) | ✅ Hook-enforced | `postToolUseFailure` fires natively. |
@@ -29,7 +29,7 @@ The only translation needed is event-name casing (Claude Code `PreToolUse` → C
 | Session-start preflight | ✅ Hook-enforced | `sessionStart` ≡ Claude `SessionStart`. |
 | Stop check (Mycelium guardrails + feedback loops) | ✅ Hook-enforced | `stop` ≡ Claude `Stop`. |
 
-**Net**: Mycelium-on-Cursor is functionally equivalent to Mycelium-on-Claude-Code at the hook layer. No degraded primitives.
+**Net**: "Hook-enforced" in this table means the hook is registered in `hooks.cursor.json` against Cursor's documented events. None of it has been observed running in Cursor. Known differences from Claude Code are under "Differences from Claude Code" and "Honest gaps" below.
 
 ## Setup
 
@@ -83,7 +83,11 @@ Stdin payload fields (`tool_name`, `tool_input`, `file_path`, `cwd`, `command`, 
 
 ## Honest gaps
 
-None at the hook layer as of 2026-05-26. If Cursor changes its event vocabulary or payload field names in a future release, the `hooks.cursor.json` mapping will need a touch-up but the scripts won't.
+- **Not observed running.** The registration was checked against Cursor's documentation, not against a Cursor session.
+- **An ask is not enforced.** Several of Mycelium's stops answer with a question to you: the scope hold, a write to a file that switches a stop off, an L5 launch. Cursor's hooks page, read 2026-12-08, says an ask from `preToolUse` is accepted and not enforced today, and Mycelium does not turn those asks into refusals on Cursor as it does on Codex and Vibe. So those stops may stop nothing there.
+- **`gate-override-check.sh` is not registered on Cursor**, and a sub-agent's write to the canvas is not refused, because Cursor sends nothing that identifies a sub-agent.
+
+If Cursor changes its event vocabulary or payload field names in a future release, the `hooks.cursor.json` mapping will need a touch-up but the scripts won't.
 
 The framework-side gaps (substrate naming bias toward `.claude/`, skill namespacing) are tracked in the [substrate-neutralization audit](../receipts/cases/2026-05-16-phase0-substrate-audit.md) and apply equally across runtimes.
 

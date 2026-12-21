@@ -2,7 +2,7 @@
 
 **Audience**: practitioners looking up a skill, evaluators surveying capability surface.
 **Time to read**: 5 min for the table; depth lives in each `SKILL.md`.
-**Last updated**: 2026-06-12.
+**Last updated**: 2026-12-21.
 
 This index lists all 65 skills. Each skill's full behaviour lives in its `SKILL.md` — `plugins/mycelium/skills/<name>/SKILL.md` in plugin form (recommended), or `.claude/skills/<name>/SKILL.md` in legacy form (supported during transition). Loaded JIT by Claude Code. This page is the one skills index, grouped by the scale each skill mostly serves.
 
@@ -14,6 +14,7 @@ This index lists all 65 skills. Each skill's full behaviour lives in its `SKILL.
 | `/diamond-assess` | Resume a session: where am I and what next | — |
 | `/diamond-progress` | Move a diamond forward through gate checks | All applicable to the transition |
 | `/define-done` | Pin a diamond's outcome Definition of Done (behaviour-change, not a build-list) at birth or retrofit | Outcomes (DoD) |
+| `/purpose-properties` | Derive the binding properties your why/how/what impose on everything below them; retrofit for projects that started before v0.120.0, and the re-derive path when why/how/what change | — |
 
 ## Discovery (L0–L2)
 
@@ -58,10 +59,10 @@ This index lists all 65 skills. Each skill's full behaviour lives in its `SKILL.
 | `/service-check` | Downe's 15 service principles | Service Quality |
 | `/threat-model` | STRIDE threat modeling | Security |
 | `/privacy-check` | Privacy by Design / GDPR (Cavoukian) | Privacy |
-| `/security-review` | OWASP Top 10:2025 secure-design review | Security |
+| `/security-review` | OWASP Top 10:2025 secure-design review | Security (named as evidence; the lock counts only the threat model) |
 | `/harms-check` | Design-level harm to users: dark/deceptive patterns + foreseeable misuse (safety-by-design; NUDGE). Named by the release path since 0.321.0, as advice: its verdict is recorded on the exposure record and never blocks | Harms (BVSSH Happier) |
-| `/usability-check` | Nielsen's 10 usability heuristics | Service Quality |
-| `/a11y-check` | Accessibility audit (WCAG 2.1 AA) | Service Quality |
+| `/usability-check` | Nielsen's 10 usability heuristics | Service Quality (named as evidence; the gate does not read it) |
+| `/a11y-check` | Accessibility audit (WCAG 2.1 AA) | Service Quality (named as evidence; the gate does not read it) |
 | `/regulatory-review` | EU AI Act risk classification (Annex III, Art 13/50) | Regulatory |
 | `/xai-check` | Explainability audit for AI-containing products (5-stage tier-scaled) | Explainability |
 | `/wiring-contract` | Check that declared mechanisms are actually reached — producers have consumers, and readers resolve the paths writers write | — |
@@ -72,6 +73,7 @@ This index lists all 65 skills. Each skill's full behaviour lives in its `SKILL.
 |---|---|---|
 | `/metrics-detect` | Detect external metric sources (GitHub, analytics, payments, app stores) | — |
 | `/metrics-pull` | Snapshot all configured sources, compute deltas, draft canvas evidence | Evidence |
+| `/count` | Print your own north-star row from your own record (decision log, canvas, hook logs), and nothing else. Opt-in; one line to paste where you like or not at all | — |
 
 ## Market & organization (L5 / L1)
 

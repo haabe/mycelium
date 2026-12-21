@@ -118,7 +118,7 @@ Prior snapshot: YYYY-MM-DD (N days ago)
 [yaml blocks from Step 8]
 ```
 
-Display the report to the user.
+Display the report to the user after Step 10 has added its sub-section, when Step 10 applies; it runs before the report is shown.
 
 ### Step 8: Draft evidence entries
 

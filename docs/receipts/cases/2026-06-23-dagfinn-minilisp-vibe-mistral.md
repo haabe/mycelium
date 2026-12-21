@@ -24,7 +24,7 @@ Three things about that are worth stating plainly, because each one is a claim I
 
 ## What it settled
 
-**Portability, with no Claude anywhere in the loop.** The skills, the canvas format, the gates — all of it ran on a Mistral model through a different CLI. Up to that point "harness-neutral, not Claude-specific" was a design intention I had never watched anyone else exercise. He generated the right files at three separate serving tiers, including Devstral running locally on his own machine.
+**Portability, with no Claude anywhere in the loop.** The skills and the canvas format ran on a Mistral model through a different CLI. Which gates ran is not known: the hook gates did not run on Vibe 3.0 until Mycelium v0.332.0, months later, and the Vibe version he used is not on record here. Up to that point "harness-neutral, not Claude-specific" was a design intention I had never watched anyone else exercise. He generated the right files at three separate serving tiers, including Devstral running locally on his own machine.
 
 **That the discipline is light enough for someone who is not a routine product developer.** He is a mathematician and a team lead, not a PM. He still landed a working artifact through the full discovery sequence. Before this it was something I hoped was true.
 

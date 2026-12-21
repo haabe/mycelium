@@ -17,7 +17,7 @@ Below: active patterns (multiple cases, may graduate), graduated mechanisms (cas
 | Hook-leak fix (`0 corrections`/`0 skills` now distinguish not-initialized from empty) + AGENTS.md say-yes-or-skip framing | [frida-first-run](cases/2026-05-10-frida-first-run.md) | Shipped (v0.23.9) |
 | Post-build-silence nudge + BLUF/Footnote output convention (`G-C1`) | [alex-cohort-first-run](cases/2026-05-26-alex-cohort-first-run.md) | Shipped (v0.31.0) |
 | Guardrail **G-D7** (OST-routing ritual, `harness/guardrails-discovery.md`, NUDGE tier) | [alex-cohort-sessions-2-3](cases/2026-05-30-alex-cohort-sessions-2-3.md) | partially-shipped — signals 3/4/5/6 shipped as the OST-routi |
-| `/mycelium:scaffold-cost-check` + APEX-extended `/dora-check` (3 mandatory AI fields) + Check 43 | [faros-whiplash-integration](cases/2026-06-07-faros-whiplash-integration.md) | Shipped (v0.39.19) |
+| `/mycelium:scaffold-cost-check` + APEX-extended `/dora-check` (3 mandatory AI fields) | [faros-whiplash-integration](cases/2026-06-07-faros-whiplash-integration.md) | Shipped (v0.39.19) |
 | `/mycelium:framework-health` temporal-independence rule (4e/4b/4d) | [framework-health-temporal-independence](cases/2026-06-07-framework-health-temporal-independence.md) | Shipped (v0.39.22) |
 | Render fleet: `/mycelium:{diamond,ost,cycle}-render` + `/mycelium:render` dispatcher + Check 43 | [render-fleet-foundation](cases/2026-06-07-render-fleet-foundation.md) | Shipped (v0.40.0) |
 | `engine/autonomous-mode.md` (autonomous-mode declaration + substitution ladder) | [fable5-autonomous-run](cases/2026-06-11-fable5-autonomous-run.md) | Shipped (v0.41.0) |
@@ -57,7 +57,7 @@ Below: active patterns (multiple cases, may graduate), graduated mechanisms (cas
 
 | Cluster | Origin case | Status |
 |---|---|---|
-| `documented-rule-diverges-from-enforcement` (8 instances) | [framework-self-correction](cases/2026-05-01-framework-self-correction.md) + several pre-Check-26 instances | Spec at `engine/consistency-check-spec.md` (v0.17.0); promotion bar mechanical |
+| `documented-rule-diverges-from-enforcement` (8 instances when it became a spec; the cluster log has the current count) | [framework-self-correction](cases/2026-05-01-framework-self-correction.md) + several pre-Check-26 instances | Spec at `engine/consistency-check-spec.md` (v0.17.0); promotion bar mechanical |
 
 Canonical cluster log: [`.claude/memory/cluster-instances.md`](../../.claude/memory/cluster-instances.md).
 
@@ -87,7 +87,7 @@ Cases that produced evidence, overturned a prior claim, or closed an investigati
 
 - [Receipts index](index.md) — the same cases by date, by the mechanism each produced, and by contributor
 
-**Checking a claim.** Case files name, in their frontmatter, the commits they produced. Follow them on GitHub to see the change itself.
+**Checking a claim.** Most case files that shipped a change name, in their frontmatter, the commits they produced. Follow them on GitHub to see the change itself. Some do not: three carry `TBD`, two carry a placeholder in place of a hash, and three of the four hashes in the faros case are not in this repository.
 
 ## How to add a case
 

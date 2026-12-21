@@ -15,7 +15,7 @@ In plugin form the always-on rules arrive by hook, not by file: `hooks/contract-
 
 1. **`.claude/diamonds/active.yml`** — which diamond is active. Determines scale (L0/L1/L2/L3/L4/L5) and where each diamond is, read from the decisions it has recorded (discovery until `commit_to_build`, delivery after).
 2. **`${CLAUDE_PLUGIN_ROOT}/domains/{discovery|delivery|quality}/CLAUDE.md`** — the appropriate domain context for the active scale.
-3. **`.claude/memory/corrections.md`** — past mistakes. Read in full. Recurring patterns inform present behavior.
+3. **`.claude/memory/corrections.md`** — past mistakes. The contract tells the agent to read it for relevant past mistakes. Nothing enforces that read, and a long file is not read whole; the one enforced case is a re-read after the file changes (system card §6). Recurring patterns inform present behavior.
 4. **`../plugins/mycelium/harness/guardrails-core.md`** — always loaded — plus scale-scoped: `guardrails-discovery.md` (L0-L2), `guardrails-delivery.md` (L3-L4), `guardrails-market.md` (L5).
 
 After loading: the agent reads any task-specific files the user references, then invokes the relevant skill (which may itself read further canvas state).
@@ -124,7 +124,7 @@ The full table, per runtime, is `plugins/mycelium/hooks/README.md`. The ones tha
 
 To set expectations honestly:
 
-- **No browser, no internet.** The agent can `WebFetch` if a URL is given but cannot freely browse.
+- **No browser or network access of Mycelium's own.** What the agent can reach on the web is what the runtime gives it (web search and fetch tools, where it has them). `/mycelium:theory-fidelity` tells the agent to use them to check sources.
 - **No persistent state outside the repo.** Each session starts fresh; everything carried forward lives in canvas + memory + decision-log.
 - **No user data outside `.claude/`** unless the user explicitly references files.
 - **Little of the outside world by itself, but not nothing.** One hook asks GitHub for the latest CI result on its own, sending the repository and branch name. Skills such as `/metrics-pull` call other services when the user or the agent runs them. `PRIVACY.md` lists every request.
@@ -136,4 +136,4 @@ To audit what the agent saw on a given task: read the corresponding entries in `
 
 ---
 
-*Refreshed 2026-09-14 after the sixth `/xai-check` found it a quarter behind the hooks. This doc closes the Stage 2 `input` partial finding from the 2026-05-04 `/xai-check` audit (`services.yml :: svc-mycelium.xai.surfaces.{end_user,deployer_developer}.input`). It's deliberately a single page — the underlying files are the source of truth; this map exists so a new developer doesn't have to read all of CLAUDE.md to know what shapes the agent's reasoning.*
+*Refreshed 2026-09-14 after the sixth `/xai-check` found it a quarter behind the hooks. This doc closes the Stage 2 `input` partial finding from the 2026-05-04 `/xai-check` audit (`services.yml :: svc-mycelium.xai.surfaces.{end_user,deployer_developer}.input`, in the maintainer's dogfood project, which is private; it is not in this repository). It's deliberately a single page — the underlying files are the source of truth; this map exists so a new developer doesn't have to read all of CLAUDE.md to know what shapes the agent's reasoning.*

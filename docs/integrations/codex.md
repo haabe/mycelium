@@ -7,7 +7,7 @@
 
 ## Why this fits cleanly
 
-Codex CLI's hook system uses Claude Code's exact event vocabulary — `SessionStart`, `PreToolUse`, `PostToolUse`, `UserPromptSubmit`, `Stop`, `PreCompact`, `PostCompact`, `SubagentStart`, `SubagentStop`, plus `PermissionRequest`. The stdin payload field names (`tool_name`, `tool_input`, `cwd`, `tool_response`, `hook_event_name`) match Claude Code's byte-for-byte (verified against [developers.openai.com/codex/hooks](https://developers.openai.com/codex/hooks) 2026-05-26). Mycelium's 14 hook scripts run unmodified.
+Codex CLI's hook system uses Claude Code's exact event vocabulary — `SessionStart`, `PreToolUse`, `PostToolUse`, `UserPromptSubmit`, `Stop`, `PreCompact`, `PostCompact`, `SubagentStart`, `SubagentStop`, plus `PermissionRequest`. The stdin payload field names (`tool_name`, `tool_input`, `cwd`, `tool_response`, `hook_event_name`) match Claude Code's byte-for-byte (verified against [developers.openai.com/codex/hooks](https://developers.openai.com/codex/hooks) 2026-05-26). Mycelium's hook scripts run unmodified.
 
 The one surface difference: Codex has no native `PostToolUseFailure`. Failures still surface in `PostToolUse` with the error captured in `tool_response`. A small shim script (`codex-postfailure-shim.sh`) inspects `tool_response` and delegates to `reflexion-gate.sh` only on failure.
 
@@ -17,10 +17,10 @@ The one surface difference: Codex has no native `PostToolUseFailure`. Failures s
 |---|---|---|
 | Canvas YAML, memory, decision-log, corrections, patterns | ✅ Fully portable | Pure files. |
 | `AGENTS.md` instructions | ✅ Read natively | Codex's primary; Mycelium ships it. |
-| Skills (65 skills, frontmatter-driven discovery) | ⚠️ Depends on Codex skill discovery | Codex has plugin manifests (`.codex-plugin/plugin.json`); skill-discovery glue may be needed for full parity. Substrate loads either way. |
+| Skills (65 skills, frontmatter-driven discovery) | ✅ Load from the plugin | All 65 load as `mycelium:name` through `.codex-plugin/plugin.json` (measured 2026-09-29). `${CLAUDE_PLUGIN_ROOT}` paths inside a skill are not expanded; see "Honest gaps". |
 | Validators (`validate_canvas.py`, `validate-template.sh`) | ✅ Run unchanged | Harness-agnostic. |
 | MCP server integrations | ✅ Native | Both speak MCP. |
-| Pre-task gate (Read-before-Edit, preflight, scope, framework-guard) | ✅ Hook-enforced | `PreToolUse` identical event + payload. |
+| Pre-task gate (preflight, scope, framework-guard) | ✅ Hook-enforced | `PreToolUse` identical event + payload. No Mycelium hook checks that a file was read before it is edited. |
 | Post-write nudge / change-log / diamond-audit | ✅ Hook-enforced | `PostToolUse` identical. |
 | Reflexion loop (auto-retry on tool failure) | ✅ Hook-enforced via shim | `codex-postfailure-shim.sh` filters `PostToolUse` for error in `tool_response`. |
 | Autonomous-run evidence guard | ✅ Hook-enforced | `autonomous-evidence-guard.sh`, registered on this surface since v0.44.1. |
@@ -28,7 +28,7 @@ The one surface difference: Codex has no native `PostToolUseFailure`. Failures s
 | Session-start preflight | ✅ Hook-enforced | `SessionStart` identical. |
 | Stop check (Mycelium guardrails + feedback loops) | ✅ Hook-enforced | `Stop` identical. |
 
-**Net**: Mycelium-on-Codex is functionally equivalent to Mycelium-on-Claude-Code at the hook layer once the shim is in place.
+**Net**: with the hooks trusted, the same hook scripts run on Codex as on Claude Code, except `gate-override-check.sh`. It is not the same enforcement: where Claude Code would ask you, Codex refuses; a gate that cannot run lets the call through, because Codex has no setting for that; and a sub-agent's write to the canvas is not refused. See "Honest gaps" below.
 
 ## Setup as a plugin (recommended, v0.286.0)
 
@@ -133,7 +133,7 @@ No mapping needed — Codex uses PascalCase event names identical to Claude Code
 - **No native `PostToolUseFailure`** — covered by the shim above. If/when Codex adds the event, drop the shim and point the hook at `reflexion-gate.sh` directly.
 - **Skill invocation** — all 65 skills load from the plugin as `mycelium:name` (measured 2026-09-29), mentioned on Codex as `$mycelium:name`. Since 0.286.3 the next item prints that form on Codex and the operating contract gives the agent the mapping; the skills' own text still says `/mycelium:name`. References to `${CLAUDE_PLUGIN_ROOT}/...` inside a skill are not expanded for skills (openai/codex#35702); the agent has to find the file under the plugin's skill root.
 - **No `ask` from a hook** — Codex parses `permissionDecision: "ask"`, marks the hook failed and lets the call through. The guard that protects Mycelium's off-switch files therefore refuses on Codex (the hook commands carry `MYCELIUM_RUNTIME=codex`) where on Claude Code it asks you. Write those files yourself, or set `MYCELIUM_GUARD_STATE_EDIT=1` in your own shell.
-- **No Read tool** — Codex reads files through the shell, so the gates that key on a prior `Read` (read-before-edit, read-before-research) see shell reads only through the `Bash` matcher. Not yet measured whether they block or pass there.
+- **No Read tool** — Codex reads files through the shell, so the checks that key on a prior `Read` (read-before-research, and the re-read of `corrections.md` after it changes) see shell reads only through the `Bash` matcher. Not yet measured whether they block or pass there.
 - **Measured 2026-09-29 (0.286.1)** — trusted PreToolUse shell hooks run on Codex. Codex writes files through its shell, and a `python3 -c 'Path("x").write_text(...)'` write passed the discovery gate until 0.286.1, which reads the literal path. Other interpreter forms with a computed path still pass as writes of unknown path.
 - **Not yet measured** — behaviour on Windows, where `bash` in a hook can resolve to the WSL shim (openai/codex#38295).
 - **Enforcement is opt-in and revocable** — hook trust, project trust and managed-hooks-only policy each switch the gates off silently. See "A configured hook is not a running hook" above.

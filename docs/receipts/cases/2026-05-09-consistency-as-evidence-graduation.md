@@ -18,7 +18,7 @@ subclass: anti-pattern-graduation
 
 ## The recurring failure
 
-Three times in five weeks, the agent constructed a structural conclusion (a plan, a framing reconciliation, a causal chain) by treating *consistency-with-hypothesis* as *evidence-for-hypothesis*, without isolating attribution. Each time, the user caught it post-publication.
+Three times in ten days, the agent constructed a structural conclusion (a plan, a framing reconciliation, a causal chain) by treating *consistency-with-hypothesis* as *evidence-for-hypothesis*, without isolating attribution. Each time, the user caught it post-publication.
 
 | Date | Surface | What happened |
 |---|---|---|

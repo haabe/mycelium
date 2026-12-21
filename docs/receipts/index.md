@@ -10,7 +10,7 @@ One index in three views. Until 0.310.3 these were three pages (by date, by mech
 
 | Date | Case | Contributor |
 |---|---|---|
-| 2026-08-16 | [l1-population-read](cases/2026-08-16-l1-population-read.md) | Håvard Bartnes (founder, hand-read population sweep) |
+| 2026-08-16 | [l1-population-read](cases/2026-08-16-l1-population-read.md) | internal-dogfood (founder, hand-read population sweep) |
 | 2026-06-23 | [dagfinn-minilisp-vibe-mistral](cases/2026-06-23-dagfinn-minilisp-vibe-mistral.md) | Dagfinn Dybvig |
 | 2026-06-19 | [cowork-runtime-gap](cases/2026-06-19-cowork-runtime-gap.md) | Håvard Bartnes (founder self-dogfood) |
 | 2026-06-18 | [legacy-path-rot-guard](cases/2026-06-18-legacy-path-rot-guard.md) | Håvard Bartnes (founder, dogfood-session sweep) |
@@ -44,7 +44,7 @@ This index lists **mechanism-origin cases only** — cases that produced a named
 
 | Mechanism | Origin case |
 |---|---|
-| `/mycelium:scaffold-cost-check` + APEX-extended `/dora-check` (3 mandatory AI fields) + Check 43 | [faros-whiplash-integration](cases/2026-06-07-faros-whiplash-integration.md) |
+| `/mycelium:scaffold-cost-check` + APEX-extended `/dora-check` (3 mandatory AI fields) | [faros-whiplash-integration](cases/2026-06-07-faros-whiplash-integration.md) |
 | Guardrail **G-D7** (OST-routing ritual, `harness/guardrails-discovery.md`, NUDGE tier) | [alex-cohort-sessions-2-3](cases/2026-05-30-alex-cohort-sessions-2-3.md) |
 | Post-build-silence nudge + BLUF/Footnote output convention (`G-C1`) | [alex-cohort-first-run](cases/2026-05-26-alex-cohort-first-run.md) |
 | Hook-leak fix (`0 corrections`/`0 skills` now distinguish not-initialized from empty) + AGENTS.md say-yes-or-skip framing | [frida-first-run](cases/2026-05-10-frida-first-run.md) |
@@ -105,7 +105,7 @@ Generated from the canonical `contributor` field in each case's frontmatter; ses
 | Edith-Mari Pedersen Bartnes | [edith-mari-book-project](cases/2026-05-20-edith-mari-book-project.md) |
 | Frida | [frida-first-run](cases/2026-05-10-frida-first-run.md) |
 | Håvard Bartnes | [cowork-runtime-gap](cases/2026-06-19-cowork-runtime-gap.md), [legacy-path-rot-guard](cases/2026-06-18-legacy-path-rot-guard.md), [fable5-autonomous-run](cases/2026-06-11-fable5-autonomous-run.md), [render-fleet-foundation](cases/2026-06-07-render-fleet-foundation.md), [framework-health-temporal-independence](cases/2026-06-07-framework-health-temporal-independence.md), [faros-whiplash-integration](cases/2026-06-07-faros-whiplash-integration.md), [architecture-discovery-narrowed](cases/2026-06-01-architecture-discovery-narrowed.md), [phase0-substrate-audit](cases/2026-05-16-phase0-substrate-audit.md), [opencode-port-feasibility](cases/2026-05-16-opencode-port-feasibility.md), [opencode-phase1-runtime](cases/2026-05-16-opencode-phase1-runtime.md), [stale-state-read-graduation](cases/2026-05-09-stale-state-read-graduation.md), [plugin-form-dogfood](cases/2026-05-09-plugin-form-dogfood.md), [consistency-as-evidence-graduation](cases/2026-05-09-consistency-as-evidence-graduation.md), [bias-cluster-graduation](cases/2026-05-09-bias-cluster-graduation.md) |
-| internal-dogfood | [canvas-drift-reconciliation](cases/2026-05-28-canvas-drift-reconciliation.md), [framework-self-correction](cases/2026-05-01-framework-self-correction.md), [tic-tac-toe](cases/2026-04-tic-tac-toe.md), [macos-fileviewer](cases/2026-04-macos-fileviewer.md), [macos-can-i-open](cases/2026-04-macos-can-i-open.md) |
+| internal-dogfood | [l1-population-read](cases/2026-08-16-l1-population-read.md), [canvas-drift-reconciliation](cases/2026-05-28-canvas-drift-reconciliation.md), [framework-self-correction](cases/2026-05-01-framework-self-correction.md), [tic-tac-toe](cases/2026-04-tic-tac-toe.md), [macos-fileviewer](cases/2026-04-macos-fileviewer.md), [macos-can-i-open](cases/2026-04-macos-can-i-open.md) |
 
 ### How to get listed
 

@@ -1,0 +1,94 @@
+# Wording that was found untrue and corrected. Read by tests/python/test_claims_resolve.py, which
+# fails if any `text` stands on any page (the changelog excepted), so a correction made on one
+# page cannot survive on another or come back. `text` is matched literally with whitespace
+# collapsed: keep it short and specific to the false claim. `may_stand_in` lists pages that quote
+# the wording in order to correct it.
+
+retired:
+  - text: "when I went and asked, nobody else wanted it"
+    retired_in: 0.339.3
+    why: "no real person was asked; six made-up users were, and four would not switch"
+  - text: "The README lists all four"
+    retired_in: 0.339.3
+    why: "the README lists more kinds of hook than four"
+  - text: "these are two modes"
+    retired_in: 0.339.3
+    why: "learning and earning are never declared as modes; they follow the level"
+  - text: "No degraded primitives"
+    retired_in: 0.339.3
+    why: "the Cursor hooks are registered and were never observed running; an ask is not enforced there"
+  - text: "None at the hook layer as of"
+    retired_in: 0.339.3
+    why: "same; the override check is not registered on Cursor and there is no sub-agent refusal"
+  - text: "Everything else works."
+    retired_in: 0.339.3
+    why: "on opencode the gates, the scope check and the secret scan do not run"
+  - text: "Available once the enforcement plugin ships"
+    retired_in: 0.339.3
+    why: "the starter plugin that setup provisions already does this"
+  - text: "the shell script with `--migrate-to-plugin` and `--check-migration` flags"
+    retired_in: 0.339.3
+    why: "the upgrade.sh the plugin ships has neither flag; only a legacy install's own copy does"
+  - text: "It works without `upgrade.sh` being present locally"
+    retired_in: 0.339.3
+    why: "the migration skill runs the project's own upgrade.sh"
+  - text: "if the user has put their own files there, they survive"
+    retired_in: 0.339.3
+    why: "the migration removes ten folders whole, with everything the user put in them"
+  - text: "Mycelium itself is not a regulated AI system"
+    retired_in: 0.339.3
+    why: "the system card puts it in the limited-risk tier, where Article 50 applies"
+  - text: "(SLO - actual) / (1 - SLO)"
+    retired_in: 0.339.3
+    why: "the sign was reversed: a service above its target showed a negative budget"
+  - text: "Count diamond bypass entries from audit log"
+    retired_in: 0.339.3
+    why: "the hook logs every edit to a diamonds file and cannot tell a bypass from the skill's own write"
+  - text: "(called automatically by `/mycelium:diamond-assess`)"
+    retired_in: 0.339.3
+    why: "diamond-assess runs three of canvas-health's checks inline and does not call the skill"
+  - text: "Skills — 44 Reusable Agent Operations"
+    retired_in: 0.339.3
+    why: "a count in a title nothing maintained; there were 65 skills and 20 were missing from the list"
+  - text: "blind a reviewer to the rationale"
+    retired_in: 0.339.3
+    why: "the reviewer is shown the rationale and blinded to the output"
+  - text: "Periodic refresh via `/mycelium:framework-health`"
+    retired_in: 0.339.3
+    why: "framework-health neither reads nor invokes scaffold-cost-check"
+  - text: "the context surface loaded at SessionStart and on routine canvas/memory reads"
+    retired_in: 0.339.3
+    why: "the total is every file the agent can be sent to read; a session start delivers the contract only"
+  - text: "and nothing else reads what `team-shape.yml` produces"
+    retired_in: 0.339.3
+    why: "gate 15 (Capacity) reads it"
+  - text: "all of it ran on a Mistral model through a different CLI"
+    retired_in: 0.339.3
+    why: "the hook gates did not run on Vibe until 0.332.0; which gates ran in that session is not known"
+  - text: "(public via the haabe/mycelium-roadmap repository)"
+    retired_in: 0.339.3
+    why: "that repository is private"
+  - text: "Agent Productivity Engineering Experience"
+    retired_in: 0.339.3
+    why: "APEX is LinearB's four pillars: AI Leverage, Predictability, Flow Efficiency, Developer Experience"
+  - text: "one of the forthcoming docs is good first contribution territory"
+    retired_in: 0.339.3
+    why: "no such stubs exist"
+  - text: "(Hoskins consistently outperformed the agent on product judgment calls)"
+    retired_in: 0.339.3
+    why: "one analysis of one transcript"
+  - text: "and proved it works"
+    retired_in: 0.339.3
+    why: "one session on simulated users shows the discipline can produce a rejection, not that it was right"
+  - text: "Four Risks (Torres Product Trio)"
+    retired_in: 0.339.3
+    why: "the four risks are Cagan's; the three lenses are Torres's trio"
+  - text: "feedback-jit-nudge-not-push"
+    retired_in: 0.339.3
+    why: "the name of a note in the maintainer's private memory, which no builder has"
+  - text: "which the hooks create on first use"
+    retired_in: 0.339.3
+    why: "start or setup creates the project folders; the hooks do not"
+  - text: "Preflight protects what gets written"
+    retired_in: 0.339.3
+    why: "said in skills that have no Preflight section; the contract's Read-before-Write rule is what protects the write"

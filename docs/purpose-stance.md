@@ -48,7 +48,7 @@ purpose_properties:
 **`binding` is yours to set.** A why/how/what yields many adjectives; you mark the few whose
 violation would break the product. Nothing else is ever checked.
 
-**2. Words that cannot be checked are caught at the door.** Measured with a blind test on 2026-08-23:
+**2. Words that cannot be checked are caught at the door.** Measured in one blind subagent run on 2026-08-23, which exercised extraction only (no builder was asked the question below):
 *"accessible and secure"* yields **no checkable property**, because every candidate solution claims
 to satisfy it. So the extractor asks you:
 

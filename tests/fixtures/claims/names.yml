@@ -1,0 +1,15 @@
+# Names on a page that resolve to nothing, on purpose. Read by tests/python/test_claims_resolve.py.
+# An entry is an exemption: say why. One that now resolves fails the test and is deleted.
+
+not_skills:
+  - {page: docs/integrations/codex.md, name: name, why: "placeholder in an explanation of how a skill is named on Codex"}
+  - {page: plugins/mycelium/engine/agent-operating-contract.md, name: x, why: "placeholder in the naming convention"}
+  - {page: plugins/mycelium/skills/migrate-from-legacy/SKILL.md, name: foo, why: "placeholder in a settings example"}
+  - {page: plugins/mycelium/skills/render/SKILL.md, name: landscape-render, why: "not built; the row says (deferred)"}
+  - {page: plugins/mycelium/skills/render/SKILL.md, name: bvssh-render, why: "not built; the row says (deferred)"}
+  - {page: plugins/mycelium/skills/render/SKILL.md, name: dora-render, why: "not built; the row says (deferred)"}
+  - {page: plugins/mycelium/skills/render/SKILL.md, name: scenarios-render, why: "not built; the row says (deferred)"}
+
+not_read_by_code:
+  - {name: MYCELIUM_PLUGIN_LOAD_OK, why: "not a variable: the line the ping skill prints to show the plugin loaded"}
+  - {name: MYCELIUM_MIGRATE_AUTO, why: "read only by the upgrade.sh a legacy install left in the project (v0.20.10 or later); the pages say nothing the plugin ships reads it"}

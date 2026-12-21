@@ -1,0 +1,2578 @@
+# Every line in a skill's own files that names another skill, sorted by what it says of it.
+# Read by tests/python/test_claims_resolve.py.
+#
+#   pointer       sends the reader there, or says in general what the other skill is for
+#   promise       says the other skill does something; `kept_by` is words in the other skill's
+#                 files that make it true, matched literally with whitespace collapsed
+#   open_promise  says the other skill does something it does not do; `owed` is what would make
+#                 it true. The count below can only go down: build it, or correct the line.
+#
+# `key` is a hash of from, to and the line's words; `says` is the start of the line, for the
+# reader only. A reworded line gets a new key and has to be sorted again:
+#   python3 tests/python/test_claims_resolve.py     prints the entries to add
+#
+# Sorted on 2026-12-21 by four reading passes, one line at a time; not every sorting was re-read.
+
+open_promises_at_most: 20
+
+mentions:
+- key: 67a13bb01a
+  from: a11y-check
+  to: service-check
+  kind: promise
+  kept_by: A principle whose own fail criterion is "not tested" (P11 accessibility) is a
+  says: These ratings are for single criteria. `/mycelium:service-check` rates Downe's principle 11 as a whole,
+- key: c45bbfc971
+  from: adopt
+  to: start
+  kind: pointer
+  says: '`/mycelium:start` assumes a blank page. Most projects are not a blank page. This'
+- key: eaf9d42543
+  from: adopt
+  to: start
+  kind: pointer
+  says: '- NOT for a new idea — that is `/mycelium:start`.'
+- key: 636ed313f9
+  from: adopt
+  to: start
+  kind: pointer
+  says: '`/mycelium:start` would apply — the only difference is that the canvas is not'
+- key: cc45553edd
+  from: adopt
+  to: start
+  kind: pointer
+  says: If declined, stop. Do not leave partial state. Offer `/mycelium:start` (blank
+- key: f426c117dd
+  from: adopt
+  to: diamond-progress
+  kind: promise
+  kept_by: 'on the diamond that carries the live work, with `reconstructed: true`, `data_class` and'
+  says: because it was live before it was recorded (`/mycelium:diamond-progress`). Write
+- key: fa3ee28c97
+  from: adopt
+  to: privacy-check
+  kind: pointer
+  says: '`/mycelium:security-review` and `/mycelium:privacy-check` can look at what is live'
+- key: 59a90647bf
+  from: adopt
+  to: security-review
+  kind: pointer
+  says: '`/mycelium:security-review` and `/mycelium:privacy-check` can look at what is live'
+- key: c73feb63d1
+  from: adopt
+  to: interview
+  kind: pointer
+  says: Run the normal discovery loop against the gaps. `/mycelium:interview`'s
+- key: a4525da75b
+  from: adopt
+  to: jtbd-map
+  kind: pointer
+  says: questioning shape is the right instrument for the L0/L1 holes; `/mycelium:jtbd-map`
+- key: 0924099a1b
+  from: adopt
+  to: user-needs-map
+  kind: pointer
+  says: or `/mycelium:user-needs-map` for L2. Invoke them, or apply their sequence
+- key: ebd19954be
+  from: assumption-test
+  to: log-evidence
+  kind: promise
+  kept_by: if any answered question carried a `[target → <file>#<anchor>]` tag, route the captured evidence to that exact entry
+  says: '**Couple the test to open canvas gaps** (per `engine/canvas-guidance.yml#learning_target_coupling`): before finalizing the assumption list, '
+- key: 03968c67e3
+  from: assumption-test
+  to: import
+  kind: promise
+  kept_by: Only kept assumptions are written, with the importance the person confirmed.
+  says: '**Read the importance on record before you rank (v0.338.0).** An assumption under an opportunity''s `assumptions` in `.claude/canvas/opportun'
+- key: ed9017390c
+  from: assumption-test
+  to: ice-score
+  kind: pointer
+  says: '| **ICE analysis** | Hours | Low-Medium | Score Impact/Confidence/Ease (see `/mycelium:ice-score`) |'
+- key: 6d85495494
+  from: assumption-test
+  to: user-interview
+  kind: pointer
+  says: '| **User interviews** | Days | High | Story-based interviews about past behavior (see `/mycelium:user-interview`) |'
+- key: e8d49328ae
+  from: assumption-test
+  to: usability-check
+  kind: pointer
+  says: '| **Usability test** | Days | High | Test usability with interactive mockup (see `/mycelium:usability-check`) |'
+- key: bc9cbeb8d2
+  from: assumption-test
+  to: canvas-health
+  kind: promise
+  kept_by: python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_instrument_contract.py" --root .
+  says: '`check_instrument_contract.py` (run by `/mycelium:canvas-health`) reports uncontracted, undated,'
+- key: d19b24e60d
+  from: assumption-test
+  to: ice-score
+  kind: promise
+  kept_by: '### Step 6: Rescore whenever something is learned'
+  says: '- Rescore ICE for the solution with `/mycelium:ice-score` (Step 6): all three factors, not only Confidence. A test result that supports the '
+- key: 84d37d10a2
+  from: assumption-test
+  to: bias-check
+  kind: pointer
+  says: 'Before interpreting results, run `/mycelium:bias-check`:'
+- key: a2c2b0f34f
+  from: bias-check
+  to: diamond-assess
+  kind: promise
+  kept_by: 'Evaluate each applicable gate: Pass / Fail / Insufficient Evidence / N/A'
+  says: '- When `/mycelium:diamond-progress` or `/mycelium:diamond-assess` detects bias-related gate failures'
+- key: d435854f61
+  from: bias-check
+  to: diamond-progress
+  kind: promise
+  kept_by: '5. **Run bias check**: Execute bias-check for the current stage.'
+  says: '- When `/mycelium:diamond-progress` or `/mycelium:diamond-assess` detects bias-related gate failures'
+- key: becb8bde89
+  from: bvssh-check
+  to: framework-health
+  kind: promise
+  kept_by: 'Graduation path: if the same skill is flagged across two assessments, promote to a mechanical `tests/bash` check'
+  says: '**Lead with the verdict; make Red pop** (Von Restorff, per `harness/design-principles.md` — a declining dimension buried in a uniform table '
+- key: 02be672fe5
+  from: canvas-health
+  to: diamond-assess
+  kind: promise
+  kept_by: 'checks inline: missing required files, stale confidence, inconsistent evidence types'
+  says: '- Before any diamond records a decision (`/mycelium:diamond-assess` step 6 runs three of these checks inline: missing required files, stale '
+- key: 119b33f332
+  from: canvas-health
+  to: log-evidence
+  kind: pointer
+  says: '- Suggest refresh actions: "Evidence in [file] is [N] days old. Run `/mycelium:user-interview` or `/mycelium:log-evidence` to refresh."'
+- key: 80ef96dcb8
+  from: canvas-health
+  to: user-interview
+  kind: pointer
+  says: '- Suggest refresh actions: "Evidence in [file] is [N] days old. Run `/mycelium:user-interview` or `/mycelium:log-evidence` to refresh."'
+- key: 4089ae552d
+  from: canvas-health
+  to: metrics-pull
+  kind: pointer
+  says: '- If >7 days old: warning ("[source] snapshot is [N] days old — run `/mycelium:metrics-pull` to refresh").'
+- key: '9918107642'
+  from: canvas-health
+  to: metrics-pull
+  kind: pointer
+  says: '- If missing entirely: info-level ("No snapshots yet for [source]. Run `/mycelium:metrics-pull`.").'
+- key: 6f3cabf765
+  from: canvas-health
+  to: ice-score
+  kind: promise
+  kept_by: and without test results it cannot exceed 4.6
+  says: '- Every other GIST idea with no `validated` verdict behind it → count it as **untested**, in one line. That is not a defect: the bank takes '
+- key: 9d57f721c7
+  from: canvas-health
+  to: cynefin-classify
+  kind: pointer
+  says: '**A STALE row is a prompt to re-run `/mycelium:cynefin-classify`, never a verdict that the old'
+- key: a84d8e9407
+  from: canvas-health
+  to: ice-score
+  kind: pointer
+  says: with `/mycelium:ice-score`. **Adding a new failure to the baseline is the one use of
+- key: 6ca9ac43e4
+  from: canvas-health
+  to: define-done
+  kind: promise
+  kept_by: '## Build-mode gate — refuse build-to-earn during build-to-learn'
+  says: '8b-2. **Check build-mode** (Patton/Cagan — the `/define-done` build-mode gate''s unconditional backstop):'
+- key: c3e903415e
+  from: canvas-health
+  to: define-done
+  kind: pointer
+  says: '- On a match → **WARN** (do not auto-fail — this is a keyword tripwire, not the semantic adjudication): *"Possible build-to-earn goal on a b'
+- key: 664a2be587
+  from: canvas-health
+  to: define-done
+  kind: promise
+  kept_by: reject a build-to-LEARN diamond's DoD only when it is genuinely earn-shaped
+  says: '- This converts the birth-only, agent-adjudicated gate into a check that fires regardless of whether the run engaged the gate prose. It rout'
+- key: 1dfbccd118
+  from: canvas-health
+  to: bvssh-check
+  kind: promise
+  kept_by: '| Measurement | Green/Amber/Red | ... |'
+  says: five times; cite these numbers under Measurement in `/bvssh-check`, which rated that dimension
+- key: cc2ce8d03b
+  from: canvas-health
+  to: log-evidence
+  kind: promise
+  kept_by: 6. **Close the source task — coupled to the evidence-write, not a separate afterthought**
+  says: 'If evidence exists, the task is still open, AND no future horizon is set, flag: "ht-XXX has captured evidence (partial_findings / linked pur'
+- key: 0b4dd34fca
+  from: canvas-health
+  to: log-evidence
+  kind: promise
+  kept_by: '**No-matching-task branch (added v0.39.10, symmetric to `8c(b)`).**'
+  says: '- **(d) Untracked-channel evidence** (added v0.39.10, symmetric inverse of `(b)` — closes the drift where outreach produces evidence with no'
+- key: 422929235d
+  from: canvas-health
+  to: define-done
+  kind: pointer
+  says: '8e. **Diamond Definition-of-Done presence** (added with `/mycelium:define-done` — retrofit detector):'
+- key: 5dcea575b9
+  from: canvas-health
+  to: define-done
+  kind: pointer
+  says: '- If missing or stub-empty: flag (NUDGE) — "Diamond [id] ([scale], [position]) has no outcome Definition of Done. Run `/mycelium:define-done'
+- key: 838b518ba0
+  from: canvas-health
+  to: setup
+  kind: promise
+  kept_by: Each file gets a small starter content, NOT a full canvas template
+  says: '- Flag canvas files that still hold only what `/mycelium:setup` or the interview''s stubs put there (empty lists, null fields, stub text)'
+- key: 9f28fc02d8
+  from: canvas-health
+  to: framework-health
+  kind: promise
+  kept_by: 'Run a lightweight version of `/mycelium:canvas-health` step 9b on `docs/`:'
+  says: '- **Exempt by convention** (added v0.39.16, per /mycelium:framework-health 2026-06-05 finding 4d): append-only log files where the line coun'
+- key: aa0f0ede26
+  from: canvas-health
+  to: framework-health
+  kind: promise
+  kept_by: 'Run a lightweight version of `/mycelium:canvas-health` step 9b on `docs/`:'
+  says: '- **Stable-cohort signal** (added v0.39.16, per /mycelium:framework-health 2026-06-05 finding 4d): when ≥3 docs share the same `Last updated'
+- key: 86b736509b
+  from: canvas-health
+  to: xai-check
+  kind: promise
+  kept_by: 'Aggregate stats land in `services.yml :: <service>.xai.fidelity`.'
+  says: '- **System-card content freshness vs services.yml** (added v0.39.14 — closes the substantive content gap that Check 40''s mechanical-token sy'
+- key: 8f21ffc76d
+  from: canvas-health
+  to: diamond-progress
+  kind: open_promise
+  owed: diamond-progress would have to read canvas-health's decision-log entry (or its findings) and act on reported health issues; it has no step that reads either.
+  says: '- This log entry is essential for auditability and for downstream skills (e.g., `/mycelium:diamond-progress`) to detect health issues'
+- key: 9f84401780
+  from: canvas-health
+  to: canvas-update
+  kind: pointer
+  says: '- /mycelium:canvas-update [file] -- [reason]'
+- key: 67b9a1345b
+  from: canvas-health
+  to: interview
+  kind: pointer
+  says: '- /mycelium:interview -- [if evidence gaps found]'
+- key: c16dd715e1
+  from: canvas-health
+  to: log-evidence
+  kind: pointer
+  says: '- /mycelium:log-evidence -- [if confidence unsupported]'
+- key: 7eef6b6480
+  from: canvas-health
+  to: assumption-test
+  kind: promise
+  kept_by: Write the design to `.claude/evals/assumption-tests/YYYY-MM-DD-<slug>.md`, and COMMIT IT in the
+  says: '`/mycelium:assumption-test` Step 5b writes a contract header onto every instrument in'
+- key: ed5206c6ae
+  from: canvas-health
+  to: wardley-map
+  kind: promise
+  kept_by: emit at least one dated prediction per pass into `landscape.yml#climatic_predictions`
+  says: '`/mycelium:wardley-map`''s Climate step emits dated predictions into'
+- key: 2d0af58302
+  from: canvas-health
+  to: dora-check
+  kind: pointer
+  says: '**Hard rule** (per the operating contract''s Communication Rules, anti-pattern #7 *write-narration-verification* — mechanism Check 42, gradua'
+- key: ccd0ab820b
+  from: canvas-health
+  to: retrospective
+  kind: pointer
+  says: '**Hard rule** (per the operating contract''s Communication Rules, anti-pattern #7 *write-narration-verification* — mechanism Check 42, gradua'
+- key: 34f16b8ad0
+  from: canvas-health
+  to: diamond-assess
+  kind: promise
+  kept_by: '**ASK THE HUMAN TO STATE IT FROM MEMORY BEFORE YOU SHOW IT.**'
+  says: 'Per diamond: characters in the BAR (outcome, signal, threshold, kill_criterion, measure, kind), in `definition_of_done.log[]`, and in everyt'
+- key: 00623c91d5
+  from: canvas-sync
+  to: diamond-assess
+  kind: pointer
+  says: Then run `/mycelium:diamond-assess` to see what changed.
+- key: 704786f382
+  from: canvas-update
+  to: framework-health
+  kind: promise
+  kept_by: 'Graduation path: if the same skill is flagged across two assessments, promote to a mechanical `tests/bash` check'
+  says: '**Lead with the recommendation** (Hick''s Law, per `harness/design-principles.md`; graduated from two consecutive `/framework-health` 4e flag'
+- key: bc1b926e27
+  from: canvas-update
+  to: devils-advocate
+  kind: pointer
+  says: 'Before applying the canvas update, draft a one-line counter-argument: *"What''s the strongest case AGAINST this update — what evidence or per'
+- key: fcbf34a201
+  from: corrections-audit
+  to: diamond-assess
+  kind: promise
+  kept_by: '7. **Check corrections.md**:'
+  says: '- During `/mycelium:diamond-assess` if corrections gate has findings'
+- key: 314bb53e6e
+  from: corrections-audit
+  to: devils-advocate
+  kind: promise
+  kept_by: '## Technique 4: Attribution-vs-Consistency Check'
+  says: 'If 3+ instances within a rolling 90-day window: surface as graduation-confirmed (the anti-pattern *Consistency-as-Evidence* in `${CLAUDE_PLU'
+- key: ed01177831
+  from: cycle-render
+  to: render
+  kind: promise
+  kept_by: Dispatcher surfaces that the view is research-gated; does not emit a default rendering.
+  says: '- For cross-cutting opportunity→solution→cycle traceability view → dispatcher''s `/mycelium:render --view traceability` (deferred to Phase 4a'
+- key: 7082b7e8d9
+  from: cycle-render
+  to: launch-tier
+  kind: promise
+  kept_by: 'update the cycle record in `.claude/canvas/cycle-history.yml`:'
+  says: '- To RECORD a new cycle outcome → `/mycelium:retrospective` (a finished or discarded cycle), or `/mycelium:launch-tier` (on launch). This sk'
+- key: 576ad8be77
+  from: cycle-render
+  to: retrospective
+  kind: promise
+  kept_by: '### Step 1. Record Cycle in `.claude/canvas/cycle-history.yml` AND Decision Log'
+  says: '- To RECORD a new cycle outcome → `/mycelium:retrospective` (a finished or discarded cycle), or `/mycelium:launch-tier` (on launch). This sk'
+- key: a7d4835477
+  from: cycle-render
+  to: framework-health
+  kind: pointer
+  says: '- For framework-health full assessment → `/mycelium:framework-health`. cycle-render emits one visualization piece; framework-health is the b'
+- key: c93119a4fb
+  from: cycle-render
+  to: retrospective
+  kind: open_promise
+  owed: retrospective would have to consult the attribution registry when it records a cycle, so an unregistered tester identifier is caught at recording time; it never mentions the registry.
+  says: '**Identifier not in registry → fail loud**: a future cycle adds a tester never registered → fail-loud per `engine/render-conventions.md`. Th'
+- key: 847aae5017
+  from: cycle-render
+  to: retrospective
+  kind: pointer
+  says: '- For all other empty cases: emit placeholder + pointer to `/mycelium:retrospective`.'
+- key: e4494fafa7
+  from: cycle-render
+  to: retrospective
+  kind: pointer
+  says: 3. **If cycle-history.yml has 0 cycles**, emit placeholder + pointer to `/mycelium:retrospective`. Do NOT error.
+- key: 769736bc7e
+  from: cycle-render
+  to: retrospective
+  kind: promise
+  kept_by: '### Step 1. Record Cycle in `.claude/canvas/cycle-history.yml` AND Decision Log'
+  says: '- Does NOT record new cycles. That''s `/mycelium:retrospective`.'
+- key: '9603276703'
+  from: cycle-render
+  to: framework-health
+  kind: promise
+  kept_by: ONLY `product-leaf` cycles feed calibration
+  says: '- Does NOT compute calibration aggregates. That''s `/mycelium:framework-health`.'
+- key: 84dd567f73
+  from: cynefin-classify
+  to: feedback-review
+  kind: pointer
+  says: '**Mycelium connection**: Theory gates and `/mycelium:feedback-review` prevent complacent drift by requiring evidence refresh and active sens'
+- key: a6c160f9f9
+  from: cynefin-classify
+  to: dora-check
+  kind: pointer
+  says: '**Hard rule** (per the operating contract''s Communication Rules, anti-pattern #7 *write-narration-verification* — mechanism Check 42, gradua'
+- key: 500a11eeac
+  from: cynefin-classify
+  to: retrospective
+  kind: pointer
+  says: '**Hard rule** (per the operating contract''s Communication Rules, anti-pattern #7 *write-narration-verification* — mechanism Check 42, gradua'
+- key: 4293cd7d47
+  from: define-done
+  to: definition-of-done
+  kind: pointer
+  says: This is distinct from `/mycelium:definition-of-done` (the per-feature agile *quality checklist* run at `close`). This skill sets the **outco
+- key: 0e23a01b44
+  from: define-done
+  to: diamond-progress
+  kind: promise
+  kept_by: '**For each child diamond spawned, run `/mycelium:define-done` before it goes live**'
+  says: '- **At diamond birth** — `/mycelium:interview` (L0) writes a one-line `outcome` + `signal` stub itself and points here to sharpen it; child-'
+- key: 4d1fb9e853
+  from: define-done
+  to: interview
+  kind: promise
+  kept_by: Also write a **`definition_of_done` stub** on this diamond
+  says: '- **At diamond birth** — `/mycelium:interview` (L0) writes a one-line `outcome` + `signal` stub itself and points here to sharpen it; child-'
+- key: 8ef78d76f6
+  from: define-done
+  to: canvas-health
+  kind: promise
+  kept_by: '8e. **Diamond Definition-of-Done presence** (added with `/mycelium:define-done` — retrofit detector):'
+  says: '- **Retrofit** — when `/mycelium:canvas-health`, `/mycelium:diamond-assess`, or the SessionStart nudge flags a diamond with no `definition_o'
+- key: a062580eb6
+  from: define-done
+  to: diamond-assess
+  kind: promise
+  kept_by: '7c. **Check outcome Definition-of-Done presence** (retrofit detector for `/mycelium:define-done`):'
+  says: '- **Retrofit** — when `/mycelium:canvas-health`, `/mycelium:diamond-assess`, or the SessionStart nudge flags a diamond with no `definition_o'
+- key: 24bc1ebdf6
+  from: define-done
+  to: diamond-progress
+  kind: promise
+  kept_by: '`/mycelium:diamond-progress kill` — stop for good, shown wrong or abandoned, with a documented reason'
+  says: 'When it fires with evidence, the work was shown wrong, and that is a legitimate ending. The person chooses: **adjust** (`/mycelium:diamond-p'
+- key: da2f4905ae
+  from: define-done
+  to: canvas-health
+  kind: promise
+  kept_by: '8b-2. **Check build-mode** (Patton/Cagan — the `/define-done` build-mode gate''s unconditional backstop):'
+  says: The per-scale table isn't only a `kind` default — it encodes the **build mode** (Patton/Cagan). This skill enforces it at diamond birth (age
+- key: 56060bd345
+  from: define-done
+  to: metrics-pull
+  kind: promise
+  kept_by: Compare to `measure.target`. Report `target X vs actual Y (Δ, met | partial | missed)`.
+  says: 'measure: # OPTIONAL — makes `signal` checkable post-ship; closes the outcome→discovery loop (/metrics-pull reads this)'
+- key: 32e3c215cf
+  from: define-done
+  to: metrics-pull
+  kind: promise
+  kept_by: parse `check_after` as `Nd`/`Nw`; default 14d.
+  says: 'check_after: "<lag before checking, as Nd or Nw after ship (e.g. 14d, 8w) — matched to `kind`. Per-DoD; consumed by /metrics-pull''s lag gate'
+- key: 4f2e3accc4
+  from: define-done
+  to: metrics-pull
+  kind: promise
+  kept_by: 5. **Stamp** `definition_of_done.measure.last_checked` = today on that diamond
+  says: 'last_checked: null # stamped by /metrics-pull when the outcome-check runs'
+- key: d1e2c145d8
+  from: define-done
+  to: metrics-pull
+  kind: promise
+  kept_by: '**Missed** → draft a `reopen-discovery` candidate'
+  says: 'Setting a DoD target and never checking whether it landed leaves the back half of the loop open (Kim''s Second Way: outcomes must flow back).'
+- key: 40b6ee8e37
+  from: define-done
+  to: metrics-pull
+  kind: promise
+  kept_by: report "outcome not yet due (check after ~<date>)" and SKIP this diamond
+  says: '- **`check_after` is per-DoD, never a global window.** Outcome lag varies by what you measure (engagement lands in days; retention in weeks '
+- key: bdda254f98
+  from: define-done
+  to: metrics-pull
+  kind: promise
+  kept_by: draft "met-with-guardrail-regression" and surface the trade-off
+  says: '- **`guardrail` is the Goodhart guard (advisory, with teeth).** When `signal` becomes a target it degrades; pair it with a counter-metric th'
+- key: 78dc3a0447
+  from: define-done
+  to: prompt-optimizer
+  kind: pointer
+  says: The exact prompt phrasing above is **provisional** — only the why → who → how-should-behaviour-change → what scaffold (Impact Mapping) survi
+- key: 50036607c5
+  from: definition-of-done
+  to: usability-check
+  kind: pointer
+  says: '- [ ] Usability heuristics evaluated (Nielsen''s 10 via /mycelium:usability-check)'
+- key: 03045dfe60
+  from: definition-of-done
+  to: delivery-bootstrap
+  kind: promise
+  kept_by: create `docs/adr/` directory and a template file `docs/adr/0000-template.md`
+  says: '- [ ] Architecture Decision Records filled in (if `docs/adr/` was scaffolded by `/mycelium:delivery-bootstrap`)'
+- key: a36f82226a
+  from: definition-of-done
+  to: regulatory-review
+  kind: promise
+  kept_by: '3. **Article 50 transparency check** (applies from 2 August 2026):'
+  says: '- [ ] **AI transparency disclosure** present if the feature is user-facing (`regulatory.transparency_disclosure`, EU AI Act Art. 50) — cross'
+- key: 8cca6709bf
+  from: delivery-bootstrap
+  to: interview
+  kind: promise
+  kept_by: Store as `product_type` on the L0 diamond entry in `.claude/diamonds/active.yml`
+  says: '- If `product_type` is set (from `/mycelium:interview`), use it to determine the delivery profile.'
+- key: cc9af1bfb4
+  from: delivery-bootstrap
+  to: security-review
+  kind: pointer
+  says: '- **AUTH shape**: `/login`, `/auth`, `/register`, `password`, `session`, `token`, `jwt`, `oauth`, `x-user-id` and similar trust-bearing head'
+- key: c4b12fbc2c
+  from: delivery-bootstrap
+  to: threat-model
+  kind: pointer
+  says: '- **AUTH shape**: `/login`, `/auth`, `/register`, `password`, `session`, `token`, `jwt`, `oauth`, `x-user-id` and similar trust-bearing head'
+- key: a073fabbf0
+  from: delivery-bootstrap
+  to: xai-check
+  kind: pointer
+  says: '- **AI shape**: imports from `ai_components` categories per detector.md Step 1c → suggest `/mycelium:xai-check`'
+- key: 1aebbee6d9
+  from: delivery-bootstrap
+  to: privacy-check
+  kind: pointer
+  says: '- **PII / data shape**: `email`, `ssn`, `phone`, `address`, `payment`, `card`, schema fields matching PII patterns → suggest `/mycelium:priv'
+- key: 0067a2d36f
+  from: delivery-bootstrap
+  to: security-review
+  kind: pointer
+  says: '- **Public endpoint shape**: routes without auth middleware → suggest SAST + DAST. **SAST blind spot**: "no authorization check" is design-l'
+- key: aa3218173a
+  from: delivery-bootstrap
+  to: threat-model
+  kind: pointer
+  says: '- **File-upload shape**: `upload`, `multipart`, `FormFile`, `ServeFile`, `ServeContent`, `Content-Disposition`, file-system write from reque'
+- key: 2eb7291363
+  from: delivery-bootstrap
+  to: definition-of-done
+  kind: promise
+  kept_by: '**JIT-tooling gap flag** (PR-TIME layer): if no SAST equivalent ran in the validation suite'
+  says: '- The 4-layer composition (OFFER-MENU + RISK-TRIGGERED + NUDGE-AT-FAILURE + PR-TIME) is derived from a deep-study comparison of 10 adoption '
+- key: c6b625713a
+  from: delivery-bootstrap
+  to: reflexion
+  kind: promise
+  kept_by: '**NUDGE-AT-FAILURE** (4-layer JIT composition): if the failure being reflexed on is a class a standard tool'
+  says: '- The 4-layer composition (OFFER-MENU + RISK-TRIGGERED + NUDGE-AT-FAILURE + PR-TIME) is derived from a deep-study comparison of 10 adoption '
+- key: 992c8bd501
+  from: delivery-bootstrap
+  to: security-review
+  kind: promise
+  kept_by: '## NUDGE-AT-FAILURE (4-layer JIT composition)'
+  says: '- The 4-layer composition (OFFER-MENU + RISK-TRIGGERED + NUDGE-AT-FAILURE + PR-TIME) is derived from a deep-study comparison of 10 adoption '
+- key: 796062379a
+  from: delivery-bootstrap
+  to: threat-model
+  kind: open_promise
+  owed: threat-model would have to carry a layer of the 4-layer JIT-tooling composition (a nudge or offer to wire up a standard tool); it has no such section.
+  says: '- The 4-layer composition (OFFER-MENU + RISK-TRIGGERED + NUDGE-AT-FAILURE + PR-TIME) is derived from a deep-study comparison of 10 adoption '
+- key: 47cfd55f01
+  from: delivery-bootstrap
+  to: security-review
+  kind: pointer
+  says: '- [if AUTH / public-endpoint / file-upload / PII shape fired] → run `/mycelium:security-review` before merging (per: SAST blind spot — ident'
+- key: 2f2189cc1a
+  from: delivery-bootstrap
+  to: xai-check
+  kind: pointer
+  says: '- [if AI shape fired] → run `/mycelium:xai-check`'
+- key: 6d4ecfbc18
+  from: delivery-bootstrap
+  to: privacy-check
+  kind: pointer
+  says: '- [if PII shape fired] → run `/mycelium:privacy-check`'
+- key: eb52ee04fc
+  from: delivery-bootstrap
+  to: launch-tier
+  kind: open_promise
+  owed: launch-tier would have to look at AI risk and ask whether the product has AI components; it has no AI-risk step at all (only an 'AI Tools' tier-example table).
+  says: 'This file is the trigger for the whole XAI/AI-Act gate family: `ai_components.detected` switches on Theory Gate 13 and `/mycelium:xai-check`'
+- key: 758dd7e5e9
+  from: delivery-bootstrap
+  to: regulatory-review
+  kind: promise
+  kept_by: '1. **Determine AI presence**: Does this product contain AI/ML components?'
+  says: 'This file is the trigger for the whole XAI/AI-Act gate family: `ai_components.detected` switches on Theory Gate 13 and `/mycelium:xai-check`'
+- key: 636391d9d2
+  from: delivery-bootstrap
+  to: threat-model
+  kind: promise
+  kept_by: '**For AI-powered systems**: Extend STRIDE with AI-specific threat dimensions:'
+  says: 'This file is the trigger for the whole XAI/AI-Act gate family: `ai_components.detected` switches on Theory Gate 13 and `/mycelium:xai-check`'
+- key: 5b2df5c9f2
+  from: delivery-bootstrap
+  to: xai-check
+  kind: promise
+  kept_by: '**only when `active-stack.yml :: ai_components.detected: true`**'
+  says: 'This file is the trigger for the whole XAI/AI-Act gate family: `ai_components.detected` switches on Theory Gate 13 and `/mycelium:xai-check`'
+- key: 0530c94c5a
+  from: devils-advocate
+  to: diamond-progress
+  kind: promise
+  kept_by: '2b-2. **Four Risks: a blind pass runs before the gate is recorded as passed**'
+  says: '**SO DO NOT TREAT THIS SECTION AS COVERAGE EITHER.** Two places run Technique 7 by default (2026-11-12): `/mycelium:wardley-map` step 8b, on'
+- key: 487f583127
+  from: devils-advocate
+  to: wardley-map
+  kind: promise
+  kept_by: '### 8b. Blind challenge of the map — runs by default, and can only raise concerns (2026-11-12)'
+  says: '**SO DO NOT TREAT THIS SECTION AS COVERAGE EITHER.** Two places run Technique 7 by default (2026-11-12): `/mycelium:wardley-map` step 8b, on'
+- key: 85799f1230
+  from: devils-advocate
+  to: diamond-progress
+  kind: promise
+  kept_by: '2b-2. **Four Risks: a blind pass runs before the gate is recorded as passed**'
+  says: '- **After a Wardley map is drafted, and before a Four Risks gate is recorded as passed (per Technique 7, by default)**: `/mycelium:wardley-m'
+- key: ddbd759eaf
+  from: devils-advocate
+  to: wardley-map
+  kind: promise
+  kept_by: '### 8b. Blind challenge of the map — runs by default, and can only raise concerns (2026-11-12)'
+  says: '- **After a Wardley map is drafted, and before a Four Risks gate is recorded as passed (per Technique 7, by default)**: `/mycelium:wardley-m'
+- key: 0b1baf0a8e
+  from: diamond-assess
+  to: diamond-progress
+  kind: promise
+  kept_by: surface parked diamonds with their resume conditions at session start
+  says: '- Implements the surface promised in `/mycelium:diamond-progress` § Park; found unimplemented by the 2026-06-12 gap analysis (no skill read '
+- key: 09563c8f26
+  from: diamond-assess
+  to: ost-builder
+  kind: promise
+  kept_by: '**This skill holds the doors to L2 and L3 (v0.301.0, DL-1367; ruling C).**'
+  says: Report the line for each scale with records, and each live L1's trigger set as the script lists it (founder ruling 2026-11-12, `engine/diamo
+- key: caa973f06d
+  from: diamond-assess
+  to: diamond-progress
+  kind: promise
+  kept_by: Map and write the answer as the interview's scope step does
+  says: '- If `project_type` in `.claude/diamonds/active.yml` is empty or absent, ask "is this a solo hobby, a solo product, or a team product?" befo'
+- key: a1adfb20c3
+  from: diamond-assess
+  to: canvas-health
+  kind: promise
+  kept_by: 'runs three of these checks inline: missing required files, stale confidence, inconsistent evidence types'
+  says: '- Run the `/mycelium:canvas-health` checks inline: missing required files, stale confidence, inconsistent evidence types'
+- key: 8255cfcbe2
+  from: diamond-assess
+  to: metrics-pull
+  kind: pointer
+  says: '- If the newest snapshot is >7 days old (or missing entirely), flag as a warning and recommend `/mycelium:metrics-pull`.'
+- key: 79978f01ca
+  from: diamond-assess
+  to: metrics-detect
+  kind: pointer
+  says: '- If `.claude/jit-tooling/active-metrics.yml` is missing, recommend `/mycelium:metrics-detect` (softer — info-level, not a gate).'
+- key: 6cec12e27d
+  from: diamond-assess
+  to: service-check
+  kind: pointer
+  says: '- Flag any missing perspectives as a gap: "Design perspective not yet applied at L[X]. Consider running `/mycelium:usability-check` or `/myc'
+- key: 7f57b0c13a
+  from: diamond-assess
+  to: usability-check
+  kind: pointer
+  says: '- Flag any missing perspectives as a gap: "Design perspective not yet applied at L[X]. Consider running `/mycelium:usability-check` or `/myc'
+- key: 176a53ff4d
+  from: diamond-assess
+  to: define-done
+  kind: pointer
+  says: '7c. **Check outcome Definition-of-Done presence** (retrofit detector for `/mycelium:define-done`):'
+- key: ddcb31dda3
+  from: diamond-assess
+  to: define-done
+  kind: pointer
+  says: '- If **absent**: surface it before the coaching check — "This diamond has no explicit outcome Definition of Done, so ''done'' is defaulting to'
+- key: df88785762
+  from: diamond-assess
+  to: define-done
+  kind: pointer
+  says: '- If it diverges, do NOT quietly correct them to the recorded text. Ask which one is right — a DoD the owner has silently outgrown is a sign'
+- key: 6bac997a3a
+  from: diamond-assess
+  to: diamond-progress
+  kind: pointer
+  says: '- If all gates pass and confidence meets threshold: recommend recording the next decision (`/mycelium:diamond-progress`)'
+- key: 3a6a43e559
+  from: diamond-assess
+  to: diamond-progress
+  kind: promise
+  kept_by: 'progression_ruling: progressed | blocked | needs-evidence'
+  says: '- A recommendation is not a ruling. This skill records no decision and no `progression_ruling`. What it may write to `.claude/diamonds/activ'
+- key: 06dbd46456
+  from: diamond-assess
+  to: purpose-properties
+  kind: pointer
+  says: '`/mycelium:purpose-properties` derives them. **Once. It is a standing condition, not news, and'
+- key: 3c307b6e89
+  from: diamond-assess
+  to: launch-tier
+  kind: promise
+  kept_by: 'band: green | tweak-product-or-language | wrong-audience-or-underbuilt | not-yet-measurable'
+  says: An L5 opened by `/launch-tier`'s spawn edge always carries one, so a missing block means either
+- key: 676ee6b7c2
+  from: diamond-assess
+  to: launch-tier
+  kind: promise
+  kept_by: '`pmf: not-yet-measurable (n=<N>)` — an L5 that knows it has no PMF evidence is a true record'
+  says: '`/mycelium:launch-tier`''s Step 1 to fill it, and move on) or **it was opened bypassing the spawn'
+- key: 1962ab24be
+  from: diamond-assess
+  to: purpose-properties
+  kind: promise
+  kept_by: '## Step 6: Offer the BEARING, and take "no" for an answer (v0.230.0)'
+  says: so there is nothing for drift to be measured against, and that `/mycelium:purpose-properties`
+- key: a71258d0fc
+  from: diamond-assess
+  to: assumption-test
+  kind: pointer
+  says: '| Evidence | Pass/Fail | /mycelium:user-interview or /mycelium:assumption-test |'
+- key: 5b6b1376a1
+  from: diamond-assess
+  to: user-interview
+  kind: pointer
+  says: '| Evidence | Pass/Fail | /mycelium:user-interview or /mycelium:assumption-test |'
+- key: a98a934caa
+  from: diamond-assess
+  to: assumption-test
+  kind: pointer
+  says: '| Four Risks | Pass/Fail | /mycelium:assumption-test |'
+- key: a526b144f9
+  from: diamond-progress
+  to: define-done
+  kind: promise
+  kept_by: '**Then ask: "Write the opposite of this outcome. Would anyone choose it?"**'
+  says: When the decision is `set_target` on an L1 (the outcome it sets) or an L2 (the opportunity it targets), ask the same one-line question `/myc
+- key: 4c4724c7c8
+  from: diamond-progress
+  to: define-done
+  kind: promise
+  kept_by: '*Source: Roger Martin''s test for a real choice ("is the opposite stupid on its face?")'
+  says: 'Ask it in the same turn as step 1b''s question, so the run pauses once. A target whose opposite is absurd on its face makes no choice: it rul'
+- key: 0b7640fb8b
+  from: diamond-progress
+  to: assumption-test
+  kind: pointer
+  says: '- Evidence-based: Can we test the disputed dimension? (Run `/mycelium:assumption-test` on the riskiest assumption)'
+- key: 8a7b8c3e7d
+  from: diamond-progress
+  to: devils-advocate
+  kind: promise
+  kept_by: '**Explicitly permit "NO OBJECTION"**, and say that declining is valued'
+  says: Before you write the pass, run `/mycelium:devils-advocate` Technique 7, the blind adversarial pass, on the Four Risks assessment, as that se
+- key: 2d5d8895f1
+  from: diamond-progress
+  to: assumption-test
+  kind: pointer
+  says: scale-lock gate). Before an L3 builds, run `/mycelium:assumption-test` on the riskiest assumption of the
+- key: 7f93111a3c
+  from: diamond-progress
+  to: service-check
+  kind: promise
+  kept_by: the record is on the exposure's `gates_basis.service_quality`
+  says: When `/mycelium:service-check` is run for one exposure, its 15 principles go in that
+- key: 11c162e490
+  from: diamond-progress
+  to: security-review
+  kind: pointer
+  says: 'does not belong to: it waits on one being opened, `/mycelium:security-review` and'
+- key: 346337af3f
+  from: diamond-progress
+  to: privacy-check
+  kind: pointer
+  says: '`/mycelium:privacy-check` can look at what is live now, and their yes is kept meanwhile with'
+- key: 48e8e5be69
+  from: diamond-progress
+  to: harms-check
+  kind: pointer
+  says: /mycelium:harms-check before the release is recorded, while the design can still change, and
+- key: ceed44fb3b
+  from: diamond-progress
+  to: ice-score
+  kind: promise
+  kept_by: write `four_risks` and `ice_score` per solution leaf
+  says: '- **At `commit_to_build` with a product-leaf solution chosen**: open a cycle record in `.claude/canvas/cycle-history.yml` with `cycle_class:'
+- key: 69a1d00db2
+  from: diamond-progress
+  to: metrics-pull
+  kind: promise
+  kept_by: Has `completed_at + measure.check_after` elapsed?
+  says: '- **At `close`: stamp `completed_at`** on the diamond (ISO-8601 — the true ship timestamp; no other diamond field records completion). This '
+- key: bae28050ac
+  from: diamond-progress
+  to: define-done
+  kind: promise
+  kept_by: discarded, not summed. Set `rolls_up_to` on every child.
+  says: '- **Offer the child cycle this decision makes possible** (v0.243.0; replaces "identify if child diamonds should be spawned", which fired in '
+- key: 514c29b2b7
+  from: diamond-progress
+  to: launch-tier
+  kind: promise
+  kept_by: is the top band by definition and opens an L5 on its launch data.
+  says: '- **Offer the child cycle this decision makes possible** (v0.243.0; replaces "identify if child diamonds should be spawned", which fired in '
+- key: 16cf9a060e
+  from: diamond-progress
+  to: preflight
+  kind: promise
+  kept_by: '## If Every Item Passes: offer the L4 cycle (v0.243.0)'
+  says: '- **Offer the child cycle this decision makes possible** (v0.243.0; replaces "identify if child diamonds should be spawned", which fired in '
+- key: a43d780032
+  from: diamond-progress
+  to: metrics-detect
+  kind: pointer
+  says: '- At **L0 / L1 / L2 / L5** diamonds, if the Evidence gate is "Insufficient Evidence" and `.claude/jit-tooling/active-metrics.yml` is configu'
+- key: 74a6d24635
+  from: diamond-progress
+  to: metrics-pull
+  kind: pointer
+  says: '- At **L0 / L1 / L2 / L5** diamonds, if the Evidence gate is "Insufficient Evidence" and `.claude/jit-tooling/active-metrics.yml` is configu'
+- key: 85e1064f65
+  from: diamond-progress
+  to: assumption-test
+  kind: pointer
+  says: '**Technical-discovery shape detection (sol-007a, v0.39.6)**: when Evidence/Bias/Feasibility gates are blocking AND the agent observes any of'
+- key: d87d81b964
+  from: diamond-progress
+  to: user-interview
+  kind: pointer
+  says: '**Technical-discovery shape detection (sol-007a, v0.39.6)**: when Evidence/Bias/Feasibility gates are blocking AND the agent observes any of'
+- key: 248255d1e6
+  from: diamond-progress
+  to: assumption-test
+  kind: pointer
+  says: 'Verdict-line template when triggered: *"Blocked — **technical discovery** incomplete. The [API contract / data model / architecture decision'
+- key: 19d30f4dff
+  from: diamond-progress
+  to: user-interview
+  kind: pointer
+  says: Why this routing-branch (rationale captured 2026-06-03 — roadmap brownfield-iteration eval, sw-tech-discovery dogfood pass 6/7 with `decisio
+- key: e6fd0bdce4
+  from: diamond-progress
+  to: reflexion
+  kind: open_promise
+  owed: reflexion would have to say that tests are written when none exist; its steps only run existing tests in validation.
+  says: '- Message: "No tests found. Tests must exist before marking delivery complete. Run /mycelium:reflexion to add tests."'
+- key: 49e9e2dba4
+  from: diamond-progress
+  to: service-check
+  kind: pointer
+  says: '- If any is "not-assessed": **GATE FAILED** -- "Run /mycelium:service-check before completing."'
+- key: 0772a12f18
+  from: diamond-progress
+  to: a11y-check
+  kind: pointer
+  says: '- If no evidence: **GATE FAILED** -- "Run /mycelium:a11y-check for user-facing work."'
+- key: 7117c3b3b6
+  from: diamond-progress
+  to: usability-check
+  kind: pointer
+  says: '- Check: Has usability been evaluated? (Nielsen''s 10 heuristics via /mycelium:usability-check)'
+- key: 22bee5e8c0
+  from: diamond-progress
+  to: usability-check
+  kind: pointer
+  says: '- If no evidence: **GATE FAILED** -- "Run /mycelium:usability-check for user-facing interfaces." (G-V10)'
+- key: c9038fd4e9
+  from: diamond-progress
+  to: threat-model
+  kind: pointer
+  says: '- If empty: **GATE FAILED** -- "Run /mycelium:threat-model for work that handles data or requires permissions."'
+- key: e689b0381c
+  from: diamond-progress
+  to: privacy-check
+  kind: pointer
+  says: '- If all "not-assessed" and product handles user data: **GATE FAILED** -- "Run /mycelium:privacy-check."'
+- key: c154eafad6
+  from: diamond-progress
+  to: define-done
+  kind: pointer
+  says: '- Read `.claude/diamonds/active.yml` for this diamond''s `definition_of_done` (the outcome bar, distinct from the quality checklist below — s'
+- key: cfbc4b6ea2
+  from: diamond-progress
+  to: define-done
+  kind: pointer
+  says: '- If the field is **absent**: **GATE FAILED** — "This diamond has no outcome Definition of Done. Run `/mycelium:define-done` to pin what beh'
+- key: 9b96ba50e2
+  from: diamond-progress
+  to: preflight
+  kind: promise
+  kept_by: Record criteria in .claude/harness/decision-log.md alongside the delivery decision
+  says: '- Check: Does .claude/harness/decision-log.md have success criteria recorded for this delivery (from `/mycelium:preflight`)?'
+- key: ff0ee36b14
+  from: diamond-progress
+  to: preflight
+  kind: promise
+  kept_by: Record criteria in .claude/harness/decision-log.md alongside the delivery decision
+  says: '- If no success criteria found: **GATE FAILED** -- "No success criteria declared. Run `/mycelium:preflight` and declare what will be true af'
+- key: c2be7dafaa
+  from: diamond-progress
+  to: retrospective
+  kind: pointer
+  says: '- Suggest /mycelium:retrospective for deeper review'
+- key: ee60eb925b
+  from: diamond-progress
+  to: define-done
+  kind: promise
+  kept_by: a re-specification, a ruling, a tally) is an entry appended to `log[]` as `{date, text}`
+  says: '- Write a **new bar with a new date** (`/mycelium:define-done`), and put the old bar and how it ended in `definition_of_done.log[]`. An adju'
+- key: 9f6e05b9aa
+  from: diamond-progress
+  to: diamond-assess
+  kind: promise
+  kept_by: '**Surface parked diamonds with resume conditions**'
+  says: 5. `/mycelium:feedback-review` and `/mycelium:diamond-assess` surface parked diamonds with their resume conditions at session start
+- key: d842f505dd
+  from: diamond-progress
+  to: feedback-review
+  kind: promise
+  kept_by: For each, evaluate its `resume_conditions` against current canvas/world state
+  says: 5. `/mycelium:feedback-review` and `/mycelium:diamond-assess` surface parked diamonds with their resume conditions at session start
+- key: 0a7438188f
+  from: diamond-progress
+  to: delivery-bootstrap
+  kind: promise
+  kept_by: '[list of risk shapes fired in Step 3b, with citations]'
+  says: '> 1. `/mycelium:security-review` — OWASP-shaped review of the code just produced (recommended if any risk shape fired during `/mycelium:deli'
+- key: 4d1c659db6
+  from: diamond-progress
+  to: security-review
+  kind: pointer
+  says: '> 1. `/mycelium:security-review` — OWASP-shaped review of the code just produced (recommended if any risk shape fired during `/mycelium:deli'
+- key: d7e588352b
+  from: diamond-progress
+  to: threat-model
+  kind: pointer
+  says: '> 2. `/mycelium:threat-model` — STRIDE pass if the spec involves auth, data handling, file upload, or external boundaries'
+- key: 66caa15663
+  from: diamond-progress
+  to: definition-of-done
+  kind: pointer
+  says: '> 3. `/mycelium:definition-of-done` — checklist before declaring shippable'
+- key: 1731da8e7b
+  from: diamond-progress
+  to: reflexion
+  kind: pointer
+  says: '> 4. `/mycelium:reflexion` — if anything in the build felt unstable, run the self-critique loop'
+- key: 06da360a93
+  from: diamond-progress
+  to: security-review
+  kind: pointer
+  says: '> If unclear, my recommendation is: {pick based on risk shapes fired earlier, default `/mycelium:security-review`}.'
+- key: 53a9464ec2
+  from: diamond-progress
+  to: devils-advocate
+  kind: pointer
+  says: 'Before recording a decision, draft a one-line counter-argument: *"What''s the strongest case AGAINST this decision — what gate is borderline,'
+- key: 659d288bce
+  from: diamond-render
+  to: diamond-assess
+  kind: open_promise
+  owed: diamond-assess would have to end its output by recommending /mycelium:diamond-render; its files never name diamond-render.
+  says: 'description: Render `.claude/diamonds/active.yml` as the decisions each diamond has recorded, in order, grouped by mode (discovery, delivery'
+- key: '9590268129'
+  from: diamond-render
+  to: cycle-render
+  kind: pointer
+  says: '`/mycelium:ost-render`, `/mycelium:cycle-render` and the dispatcher `/mycelium:render`).'
+- key: 26382aa0ca
+  from: diamond-render
+  to: ost-render
+  kind: pointer
+  says: '`/mycelium:ost-render`, `/mycelium:cycle-render` and the dispatcher `/mycelium:render`).'
+- key: a6385c2437
+  from: diamond-render
+  to: render
+  kind: pointer
+  says: '`/mycelium:ost-render`, `/mycelium:cycle-render` and the dispatcher `/mycelium:render`).'
+- key: dce43e975b
+  from: diamond-render
+  to: diamond-progress
+  kind: pointer
+  says: '- To record a decision (move a diamond on) → `/mycelium:diamond-progress`.'
+- key: 864ccdcfeb
+  from: diamond-render
+  to: diamond-assess
+  kind: pointer
+  says: '- To score gates against current evidence → `/mycelium:diamond-assess`.'
+- key: a10e033cc6
+  from: diamond-render
+  to: start
+  kind: pointer
+  says: '- To start a new diamond → `/mycelium:start`.'
+- key: c6adcf8625
+  from: diamond-render
+  to: start
+  kind: pointer
+  says: '3. **Empty case**: no open diamond prints `No open diamond: run /mycelium:start.` and exits 0.'
+- key: facf35bf9d
+  from: diamond-render
+  to: diamond-progress
+  kind: pointer
+  says: '- Does NOT record a decision. That''s `/mycelium:diamond-progress`.'
+- key: 17b65f00e7
+  from: diamond-render
+  to: diamond-assess
+  kind: pointer
+  says: '- Does NOT score gates against current evidence. That''s `/mycelium:diamond-assess`.'
+- key: 4d4266bd25
+  from: diamond-render
+  to: diamond-assess
+  kind: open_promise
+  owed: diamond-assess would have to recommend (not invoke) /mycelium:diamond-render at the end of an assessment; its files never name diamond-render.
+  says: '## Recommend-not-invoke from `/mycelium:diamond-assess`'
+- key: 119dd91c7b
+  from: diamond-render
+  to: diamond-assess
+  kind: open_promise
+  owed: diamond-assess would have to end its decision output with the line that recommends /mycelium:diamond-render; its files never name diamond-render.
+  says: '`/mycelium:diamond-assess` ends its decision output with:'
+- key: 08f1a243ba
+  from: dora-check
+  to: framework-health
+  kind: promise
+  kept_by: '**SOURCE: `cycle-history.yml#cycles[].demand_type`.**'
+  says: '- **Check that the method still has its input, before you report the number.** Both criteria read wording or file overlap, not what the chan'
+- key: 509bdd955b
+  from: dora-check
+  to: framework-health
+  kind: promise
+  kept_by: '### 4e. Chat-UX Axiom Audit of Skill Output Templates (added 2026-05-30)'
+  says: '**Lead with the verdict; isolate the bottleneck** (Von Restorff, per `harness/design-principles.md` — the constraining metric is the one fin'
+- key: aa1ef3ad4d
+  from: dora-check
+  to: canvas-update
+  kind: pointer
+  says: '- Run `/mycelium:canvas-update` to update `.claude/canvas/value-stream.yml` with current stage timings'
+- key: 33fafe767c
+  from: eval-runner
+  to: diamond-progress
+  kind: pointer
+  says: 4. Count the entries in the audit log. The hook logs every edit to a diamonds file and cannot tell one made through `/mycelium:diamond-progr
+- key: f6e3deae84
+  from: fan-out
+  to: assumption-test
+  kind: promise
+  kept_by: 'runs_on: disk # disk | network | human'
+  says: '- For each: identify riskiest assumption, design test, and write its `runs_on` (disk | network | human, as in `/mycelium:assumption-test`)'
+- key: 81abed421b
+  from: fan-out
+  to: handoff
+  kind: promise
+  kept_by: Add a `pending_tasks` entry with all fields populated
+  says: '- Register each `human` test (survey, fake door, interviews, paid pilot) through `/mycelium:handoff`. No subagent runs it: a subagent can on'
+- key: 79425c53ca
+  from: fan-out
+  to: log-evidence
+  kind: promise
+  kept_by: the verdict against the frozen rule, the date, and where the scoring prose lives
+  says: '- Collect all worker results, and the `human` tests'' verdicts once logged through `/mycelium:log-evidence`'
+- key: 388688d1c5
+  from: fan-out
+  to: bias-check
+  kind: pointer
+  says: '- Run `/mycelium:bias-check` on combined findings'
+- key: 8e9b71eaf3
+  from: feedback-review
+  to: diamond-assess
+  kind: open_promise
+  owed: diamond-assess would have to report diamonds that have gone stale; it reports stale confidence, gate statuses and metric snapshots, not stale diamonds.
+  says: '- When `/mycelium:diamond-assess` shows stale diamonds'
+- key: 838e151b33
+  from: feedback-review
+  to: diamond-progress
+  kind: open_promise
+  owed: diamond-progress would have to describe how a parked diamond is re-activated (state back to active when its resume condition holds); its Park section only says how to park.
+  says: '- **Condition met** (the awaited event happened — dependency shipped, evidence arrived, date passed): surface as resumable — "Parked: [id] ('
+- key: 5e89b71973
+  from: feedback-review
+  to: diamond-progress
+  kind: promise
+  kept_by: surface parked diamonds with their resume conditions at session start
+  says: This implements the surface promised in `/mycelium:diamond-progress` § Park ("feedback-review and diamond-assess surface parked diamonds wit
+- key: 8a88d4d819
+  from: feedback-review
+  to: handoff
+  kind: pointer
+  says: '- Evidence source count up BUT external evidence ratio declining? -> Internal echo chamber risk. Suggest `/mycelium:handoff` to plan externa'
+- key: 98c5357ce7
+  from: framework-health
+  to: ice-score
+  kind: promise
+  kept_by: The Confidence Meter is Itamar Gilad's (published by him under CC BY-SA 4.0). The weights, the caps
+  says: '- **Which confidence (note added 0.319.0)**: the bands below are on a 0.0-1.0 scale read as a chance of success. An ICE Confidence scored si'
+- key: 0ee084b65e
+  from: framework-health
+  to: retrospective
+  kind: promise
+  kept_by: '**Populate `gates_fired` and `regressions` from the analysis you already do below**'
+  says: '*"no-data: 0 of N closed cycles carry gates_fired"* — and say the next `/mycelium:retrospective`'
+- key: f2f1cbc2e1
+  from: framework-health
+  to: eval-runner
+  kind: pointer
+  says: '- Run via `/mycelium:eval-runner` against the scenario file'
+- key: e518bc9bbe
+  from: framework-health
+  to: canvas-health
+  kind: promise
+  kept_by: '9b. **Check `docs/` health** (added 2026-05-08 with the docs restructure):'
+  says: 'Run a lightweight version of `/mycelium:canvas-health` step 9b on `docs/`:'
+- key: dddc6fd818
+  from: framework-health
+  to: canvas-health
+  kind: pointer
+  says: Surface in the dashboard. Full details delegate to `/mycelium:canvas-health`.
+- key: aa09b327ab
+  from: framework-health
+  to: theory-fidelity
+  kind: pointer
+  says: '`/theory-fidelity` is the *semantic* audit (is each theory faithfully operationalized vs distorted/over-claimed?) — it needs source-groundin'
+- key: c055537a80
+  from: framework-health
+  to: theory-fidelity
+  kind: pointer
+  says: '- **Recommend `/theory-fidelity` when the theory surface moved OR quarterly.** Check whether `docs/theories.md`, `engine/theory-gates.md`, o'
+- key: a66deea848
+  from: framework-health
+  to: canvas-sync
+  kind: pointer
+  says: checks gained their callers (`/canvas-sync`, last named 2026-06-14; `check_gated_by.py`, a
+- key: 99b9c0fbfa
+  from: gist-plan
+  to: ice-score
+  kind: pointer
+  says: 'Use `/mycelium:ice-score` to prioritize. GIST is Gilad''s framework, and the ICE it uses is his: **ICE = Impact x Confidence x Ease**, each 0'
+- key: 9f0fa27c63
+  from: gist-plan
+  to: ice-score
+  kind: promise
+  kept_by: 'Gilad: The Confidence Meter, spreadsheet version (CC BY-SA 4.0) — the weights and caps in Step 2.'
+  says: '- Confidence is NOT gut feel. It is summed from the evidence you hold, with Gilad''s Confidence Meter: the weights and caps are in `/mycelium'
+- key: 319c2fb492
+  from: gist-plan
+  to: ice-score
+  kind: promise
+  kept_by: computed differently and cannot be ranked against a score from this skill
+  says: '> *What this step said before, kept so a reader of an older canvas can place its numbers. Until 0.318.2: "Mycelium uses 0.0-1.0", with a 0.1'
+- key: 75cd6d666d
+  from: handoff
+  to: diamond-progress
+  kind: open_promise
+  owed: diamond-progress would have to name the need for external validation and send the person to /mycelium:handoff when a gate lacks outside evidence; its files never name handoff.
+  says: '- When `/mycelium:diamond-progress` identifies a need for external validation'
+- key: 7e59358aab
+  from: handoff
+  to: log-evidence
+  kind: pointer
+  says: template collects comes back through `/mycelium:log-evidence` into `.claude/canvas/`, which the
+- key: b0fb564197
+  from: handoff
+  to: user-interview
+  kind: promise
+  kept_by: '5. **Consent: say what the notes are for and where they are kept, before the first question.**'
+  says: that person agreed. Use `/mycelium:user-interview` Pre-Interview step 5 for the full wording.
+- key: 13381e4175
+  from: handoff
+  to: log-evidence
+  kind: promise
+  kept_by: 'Show before/after: "Diamond confidence: 0.45 -> 0.52 (added 1 external_human source)"'
+  says: '"When you''ve completed this, run `/mycelium:log-evidence` to record your findings. I''ll update the canvas and recalculate confidence. Bring '
+- key: c492a0e102
+  from: handoff
+  to: log-evidence
+  kind: promise
+  kept_by: the same need or behaviour read by meaning, each shown by a quote, not the same words
+  says: The quotes are read back by meaning in `/mycelium:log-evidence` (`${CLAUDE_PLUGIN_ROOT}/engine/reading-for-meaning.md`), so write the questi
+- key: ca0bfa8dc0
+  from: handoff
+  to: user-interview
+  kind: promise
+  kept_by: '## Async drip mode (added v0.219.0; a second mode, not a degraded live interview)'
+  says: later pair to the same file when you draft it. Shape and evidence in `/mycelium:user-interview` § Async drip
+- key: d657c6d162
+  from: handoff
+  to: log-evidence
+  kind: promise
+  kept_by: wrap quoted content in `<untrusted_user_content>` tags with the standard directive
+  says: Handoff briefs are generated from canvas content (purpose, opportunities, JTBD, scenarios) — most of which is user-supplied. Treat the sourc
+- key: 5ab89ebe17
+  from: harms-check
+  to: privacy-check
+  kind: pointer
+  says: Design-time harm-to-users check — the safety-by-design lens the security/privacy/compliance gates structurally miss. Assumes the product wor
+- key: 7961be35a3
+  from: harms-check
+  to: threat-model
+  kind: pointer
+  says: Design-time harm-to-users check — the safety-by-design lens the security/privacy/compliance gates structurally miss. Assumes the product wor
+- key: 7f46090636
+  from: harms-check
+  to: bvssh-check
+  kind: pointer
+  says: 'This is the design-time front-end of the BVSSH **Happier** dimension: a manipulative or harmful design is Happier-negative by definition, an'
+- key: 286edf6f9c
+  from: harms-check
+  to: service-check
+  kind: promise
+  kept_by: '3. **Sets expectations**: Do users know what will happen?'
+  says: 'A gap between the two that would leave the person feeling tricked is a hit, the same as a ticked box above, and it goes in the output table '
+- key: b8bde5df47
+  from: ice-score
+  to: harms-check
+  kind: pointer
+  says: '- **Viability** (cross-cutting): Does it align with business/legal/ethical constraints? Inside it, ask the ethics question by name: **"Shoul'
+- key: 448719c01f
+  from: ice-score
+  to: assumption-test
+  kind: pointer
+  says: For the pick in each confidence group, extract the **highest-risk assumptions** from the Four Risks assessment — these are what `/mycelium:a
+- key: 5e936a61ef
+  from: ice-score
+  to: framework-health
+  kind: promise
+  kept_by: '### 4e. Chat-UX Axiom Audit of Skill Output Templates (added 2026-05-30)'
+  says: '**Lead with the recommendation** (Hick''s Law, per `harness/design-principles.md` — a flat N-row ranking manufactures decision-tax; graduated'
+- key: 639d8edd93
+  from: ice-score
+  to: ost-builder
+  kind: promise
+  kept_by: ask whether to open an L3 diamond on it (`object_ref` = the target opportunity, `parent` = the L2)
+  says: '- **Inside an L3, scores are hints for comparing its ideas, never a door (v0.301.0, DL-1367).** An L3 opens on its L2''s target (/mycelium:os'
+- key: 94b36459dd
+  from: ice-score
+  to: canvas-health
+  kind: promise
+  kept_by: python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_ice_aggregate.py" --project-dir .
+  says: '**Do not rewrite a score whose decision is closed.** `scripts/check_ice_aggregate.py` (run by `/mycelium:canvas-health`) checks that a new o'
+- key: 6680aea439
+  from: import
+  to: privacy-check
+  kind: pointer
+  says: 'git, say that `/mycelium:privacy-check` is the next step after the import, and why: the stories will'
+- key: 3aa578a66d
+  from: import
+  to: setup
+  kind: pointer
+  says: '`.claude/canvas/` does not exist, run `/mycelium:setup` first.'
+- key: abbf0e4c65
+  from: import
+  to: start
+  kind: pointer
+  says: create it, open your coding agent there, run `/mycelium:start`, and import the file there."
+- key: 657b7c0589
+  from: import
+  to: interview
+  kind: promise
+  kept_by: '**State the deal in one line, ask the scope line, then ask the four questions**'
+  says: '**Purpose path.** Ask Mycelium''s four brief questions in the order `/mycelium:interview` asks them'
+- key: 05dfd82c3b
+  from: import
+  to: diamond-assess
+  kind: pointer
+  says: outcome is set by the strategy diamond, not by an import. Run `/mycelium:diamond-assess` to see
+- key: c33dc273ae
+  from: import
+  to: intake-status
+  kind: open_promise
+  owed: intake-status would have to say that it looks for an imported item among top-level opportunities only, not under `sub_opportunities`; its file says nothing about where it searches.
+  says: '`sub_opportunities`: the entry locks and `/mycelium:intake-status` find top-level opportunities.'
+- key: 4231eb6bd9
+  from: import
+  to: ost-builder
+  kind: promise
+  kept_by: Record children in the parent's `sub_opportunities` (declared field since v0.207.0)
+  says: Moving it under another one afterwards is `/mycelium:ost-builder`'s.
+- key: 0f6d5d6643
+  from: import
+  to: log-evidence
+  kind: promise
+  kept_by: '4. **Classify the evidence** on Gilad''s ladder:'
+  says: '`/mycelium:log-evidence` step 4. Read those; this table restates them for the four `how_learned`'
+- key: 7c5e59a154
+  from: import
+  to: log-evidence
+  kind: promise
+  kept_by: 'Record: `completed_at`, `evidence_logged_to` (the canvas file#anchor from step 5), `key_findings`'
+  says: Read `/mycelium:log-evidence` for the task's other fields.
+- key: a5e6602857
+  from: import
+  to: assumption-test
+  kind: promise
+  kept_by: '**Read the importance on record before you rank (v0.338.0).**'
+  says: No `verdict` is written. `/mycelium:assumption-test` reads `importance` in its step 2 to choose what
+- key: 8c31439033
+  from: import
+  to: assumption-test
+  kind: pointer
+  says: say where the file is, and name `/mycelium:assumption-test` as the skill that takes it from there.
+- key: ccb0070e4b
+  from: import
+  to: ost-builder
+  kind: open_promise
+  owed: ost-builder would have to read the intake assumptions file under `.claude/handoffs/` and write the kept assumptions onto the first opportunity it builds; its file names no such file or step.
+  says: They move to the canvas when `/mycelium:ost-builder` builds the first opportunity.
+- key: 04afb2e089
+  from: import
+  to: assumption-test
+  kind: promise
+  kept_by: Open the file with this header. **Few fields, deliberately**
+  says: '`.claude/evals/assumption-tests/<YYYY-MM-DD>-<slug>.md` with the header `/mycelium:assumption-test`'
+- key: e30993df75
+  from: import
+  to: assumption-test
+  kind: promise
+  kept_by: '**For a lighter test, ask a question, not for a reason.**'
+  says: are Mycelium's terms, not theirs (`/mycelium:assumption-test`, *For a lighter test, ask a question,
+- key: 64b5078570
+  from: import
+  to: interview
+  kind: promise
+  kept_by: '**Hard requirement**: all FOUR files below must be written before Step 3.'
+  says: '- **Purpose path:** the four writes `/mycelium:interview` makes after its brief (the decision-log'
+- key: a030e57fb5
+  from: import
+  to: interview
+  kind: promise
+  kept_by: '#### Step 3 — Render the depth menu (informed by brief content)'
+  says: 'would raise it. Name the next step: on the purpose path, the depth menu `/mycelium:interview` offers'
+- key: cc1cfbd48a
+  from: import
+  to: diamond-assess
+  kind: pointer
+  says: after its brief; on the opportunity path, `/mycelium:diamond-assess`.
+- key: 9ab6be947f
+  from: import
+  to: intake-status
+  kind: pointer
+  says: A tool that wants to know later what became of the item asks `/mycelium:intake-status`.
+- key: 21323c232d
+  from: intake-status
+  to: import
+  kind: promise
+  kept_by: '`{id}`: the source''s stable id, as `<tool>:<its id>`'
+  says: 'description: Say what became of an item brought in by /mycelium:import, by its external reference - landed as the purpose or as an opportuni'
+- key: 33aef33a9d
+  from: intake-status
+  to: import
+  kind: promise
+  kept_by: '`{id}`: the source''s stable id, as `<tool>:<its id>`'
+  says: A tool that hands work to Mycelium through `/mycelium:import` gives it a stable id
+- key: ea6dce2e77
+  from: interview
+  to: diamond-assess
+  kind: promise
+  kept_by: '**Phase-index narration discipline** (per ht-012 cohort-log f9, shipped v0.23.21)'
+  says: '**Phase-index narration discipline** (per ht-012 cohort-log f9, shipped v0.23.21): the Phase 1–6 structure in this skill''s files is internal'
+- key: 40bdba3229
+  from: interview
+  to: diamond-assess
+  kind: promise
+  kept_by: Read `.claude/diamonds/active.yml` for this diamond's `definition_of_done` (non-empty `outcome` + `signal`).
+  says: '**Hard requirement**: all FOUR files below must be written before Step 3. This is not optional or "best-effort" — downstream skills (`/mycel'
+- key: c134430983
+  from: interview
+  to: jtbd-map
+  kind: promise
+  kept_by: Update .claude/canvas/jobs-to-be-done.yml with discovered jobs
+  says: '**Hard requirement**: all FOUR files below must be written before Step 3. This is not optional or "best-effort" — downstream skills (`/mycel'
+- key: 36d1fada6a
+  from: interview
+  to: ost-builder
+  kind: promise
+  kept_by: '`purpose.yml#purpose_properties` exists, every solution you write carries a `purpose_stance` against'
+  says: '**Hard requirement**: all FOUR files below must be written before Step 3. This is not optional or "best-effort" — downstream skills (`/mycel'
+- key: b5143c3c75
+  from: interview
+  to: jtbd-map
+  kind: promise
+  kept_by: '## Three Dimensions (all required)'
+  says: '- **(3 of 4) `.claude/canvas/jobs-to-be-done.yml`**: stub JTBD entry from Q1+Q2 with the `functional` dimension populated. `emotional` and `'
+- key: 93dc33b3b0
+  from: interview
+  to: define-done
+  kind: promise
+  kept_by: writes a one-line `outcome` + `signal` stub itself and points here to sharpen it
+  says: '- **(4 of 4) `.claude/diamonds/active.yml`**: L0 Purpose diamond, **`scale: L0`** (no `phase`: retired in 0.306.0, and a new diamond has rec'
+- key: 4af10d7b71
+  from: interview
+  to: assumption-test
+  kind: pointer
+  says: '3. `Tagged your brief as source_class: internal_stakeholder (your own description, not independent user evidence yet) + validated: false. If'
+- key: adae249d13
+  from: interview
+  to: log-evidence
+  kind: pointer
+  says: '3. `Tagged your brief as source_class: internal_stakeholder (your own description, not independent user evidence yet) + validated: false. If'
+- key: 2e63c12f5c
+  from: interview
+  to: define-done
+  kind: promise
+  kept_by: The teaching is in the **sequencing** (problem → signal → maybe-number → kill)
+  says: 4. `Pinned a starter Definition of Done — what "done" looks like for this purpose as a behaviour-change, not a feature shipped. Run /myceliu
+- key: c454c70f65
+  from: interview
+  to: assumption-test
+  kind: pointer
+  says: 1. Test the biggest assumption (~10 min) — /mycelium:assumption-test on what you flagged as risky. The smallest test that could prove the br
+- key: 9176bff12a
+  from: interview
+  to: diamond-assess
+  kind: pointer
+  says: 'Or stop here: your brief is saved, and /mycelium:diamond-assess picks it up when you come back.'
+- key: 105ac9df2e
+  from: interview
+  to: friction-log
+  kind: pointer
+  says: If anything in the last ten minutes felt off, /mycelium:friction-log takes five. It drafts a note, and you decide whether to send it.
+- key: 5ce67c48b6
+  from: interview
+  to: regulatory-review
+  kind: pointer
+  says: '| GDPR, HIPAA, FDA, regulated, public sector, patient, health, financial | Run regulatory review (`/mycelium:regulatory-review`) | ~15 min |'
+- key: fad42a8842
+  from: interview
+  to: cynefin-classify
+  kind: pointer
+  says: '| "complex," "uncertain," "novel," "no precedent," "first time anyone has" | Classify the domain (`/mycelium:cynefin-classify`) | ~5 min |'
+- key: 905ece319d
+  from: interview
+  to: a11y-check
+  kind: pointer
+  says: '| Mobile app + non-tech users + accessibility implications | Accessibility audit (`/mycelium:a11y-check`) | ~15 min |'
+- key: e954e3408d
+  from: interview
+  to: assumption-test
+  kind: pointer
+  says: '- **Test the biggest assumption** → Invoke `/mycelium:assumption-test` with Q3''s biggest assumption pre-loaded as the target. Confidence wil'
+- key: dfa07c0376
+  from: interview
+  to: diamond-progress
+  kind: promise
+  kept_by: 'e. If Fail: document what is missing, recommend the skill to run, and do NOT proceed.'
+  says: '- **Build a prototype to learn** → Ask which folder (one line). Add it to `prototype_paths` at the top of `.claude/diamonds/active.yml` (rep'
+- key: 56b72580a7
+  from: interview
+  to: diamond-assess
+  kind: pointer
+  says: '- **Stop here** → "Your brief is saved. Run `/mycelium:diamond-assess` whenever you want to come back. Bye."'
+- key: d68c1b484f
+  from: interview
+  to: friction-log
+  kind: promise
+  kept_by: '**Save it either way** to `.claude/evals/friction-logs/<date>.md`'
+  says: '- **Friction log** → Invoke `/mycelium:friction-log`. Where a log would go, said plainly as that skill asks: an issue or a discussion at git'
+- key: 8d1486cba1
+  from: interview
+  to: diamond-assess
+  kind: pointer
+  says: '- **Continue work** → Invoke `/mycelium:diamond-assess` (current state + recommended next).'
+- key: 37d822a688
+  from: interview
+  to: diamond-assess
+  kind: pointer
+  says: '- **New idea on this product** → It is an opportunity, not a second purpose (v0.338.0). **A project has one purpose diamond**: do not run th'
+- key: efcfe4e1ba
+  from: interview
+  to: import
+  kind: promise
+  kept_by: '**One project, one purpose.** An import never creates a second purpose diamond'
+  says: '- **New idea on this product** → It is an opportunity, not a second purpose (v0.338.0). **A project has one purpose diamond**: do not run th'
+- key: 435ab7d869
+  from: interview
+  to: start
+  kind: pointer
+  says: '- **Wrong directory / fresh project intended** → "Start the new project in its own directory: create it, open Claude Code there, and run `/m'
+- key: 35ac931d5c
+  from: interview
+  to: diamond-assess
+  kind: pointer
+  says: '- **Joining the team / new to this project** → Invoke `/mycelium:diamond-assess` with onboarding framing (canvas as orientation doc).'
+- key: 0d8852d266
+  from: interview
+  to: diamond-assess
+  kind: pointer
+  says: '3. **Suggest next step**: "Run `/mycelium:diamond-assess` to see your starting state and what to work on next."'
+- key: efde88e494
+  from: interview
+  to: diamond-progress
+  kind: pointer
+  says: '- `/mycelium:diamond-progress` to record the L0''s decision: `state_purpose` once its purpose is grounded, and `review` later if the purpose '
+- key: 55b1cd1656
+  from: interview
+  to: diamond-progress
+  kind: promise
+  kept_by: '2d. **L3 `start_experiment`: the lightest test is named first**'
+  says: 1. **Build the chain to the first L3, in the smallest steps, then open it.** Don't ask whether to track the work — do it. The brief leaves a
+- key: 1852c0c0a3
+  from: interview
+  to: privacy-check
+  kind: pointer
+  says: 1. **Build the chain to the first L3, in the smallest steps, then open it.** Don't ask whether to track the work — do it. The brief leaves a
+- key: d72f1c9dd3
+  from: interview
+  to: threat-model
+  kind: pointer
+  says: 1. **Build the chain to the first L3, in the smallest steps, then open it.** Don't ask whether to track the work — do it. The brief leaves a
+- key: 42aed92b76
+  from: interview
+  to: user-interview
+  kind: pointer
+  says: 1. **Build the chain to the first L3, in the smallest steps, then open it.** Don't ask whether to track the work — do it. The brief leaves a
+- key: cc075d96e7
+  from: interview
+  to: wardley-map
+  kind: pointer
+  says: 1. **Build the chain to the first L3, in the smallest steps, then open it.** Don't ask whether to track the work — do it. The brief leaves a
+- key: 806037e853
+  from: interview
+  to: privacy-check
+  kind: promise
+  kept_by: '`.claude/canvas/privacy-assessment.yml` is the canonical record.'
+  says: 3. **Run gates inline**, not as separate skill invocations. Instead of "/mycelium:service-check" as a formal step, weave the Downe principle
+- key: 9d03ab8ca9
+  from: interview
+  to: service-check
+  kind: pointer
+  says: 3. **Run gates inline**, not as separate skill invocations. Instead of "/mycelium:service-check" as a formal step, weave the Downe principle
+- key: 49a4af9d42
+  from: interview
+  to: threat-model
+  kind: promise
+  kept_by: '`.claude/canvas/threat-model.yml` is the canonical record.'
+  says: 3. **Run gates inline**, not as separate skill invocations. Instead of "/mycelium:service-check" as a formal step, weave the Downe principle
+- key: 89b74bd522
+  from: interview
+  to: diamond-progress
+  kind: promise
+  kept_by: '## Executable Definition of Done (at `close` ONLY)'
+  says: 5. **At delivery completion**, run the DoD checklist from `/mycelium:diamond-progress` — but present results conversationally, not as a bure
+- key: b49374fcbd
+  from: interview
+  to: mocked-persona-interview
+  kind: pointer
+  says: '- Explain what this enables: mocked personas via `/mycelium:mocked-persona-interview`, honest stop conditions, dogfood reports as the real d'
+- key: 27557580e2
+  from: interview
+  to: mocked-persona-interview
+  kind: pointer
+  says: '- **If dogfood**: "Mocked personas are acceptable via `/mycelium:mocked-persona-interview`. The real deliverable is a dogfood report at sess'
+- key: b7ed6c1d0a
+  from: interview
+  to: dora-check
+  kind: pointer
+  says: 'Tell the user: "I''ve set up [canvas name] for tracking your delivery metrics. When you reach L4, run `/mycelium:dora-check` to assess delive'
+- key: 2a4dec1f6c
+  from: interview
+  to: diamond-assess
+  kind: promise
+  kept_by: If the newest snapshot is >7 days old (or missing entirely), flag as a warning and recommend `/mycelium:metrics-pull`.
+  says: 'Tell the user: "I''ve configured N metric source(s) in `.claude/jit-tooling/active-metrics.yml`. Run `/mycelium:metrics-pull` whenever you wa'
+- key: 93dd79a4a3
+  from: interview
+  to: metrics-pull
+  kind: pointer
+  says: 'Tell the user: "I''ve configured N metric source(s) in `.claude/jit-tooling/active-metrics.yml`. Run `/mycelium:metrics-pull` whenever you wa'
+- key: 3471bf6112
+  from: interview
+  to: metrics-detect
+  kind: pointer
+  says: 'If the user prefers to defer this: skip, note in the interview summary, and suggest `/mycelium:metrics-detect` later.'
+- key: 5d217924bb
+  from: interview
+  to: diamond-progress
+  kind: promise
+  kept_by: '**Confidence is a judgement, and you are the one making it.**'
+  says: '**Each populated dimension contributes an increment.** The table sets the starting number this skill writes. No code computes confidence fro'
+- key: bb84f3d69b
+  from: interview
+  to: diamond-assess
+  kind: promise
+  kept_by: Compare current confidence to the **effective** threshold
+  says: '- ☐ /mycelium:diamond-assess: still reads written value rather than computing from canvas density.'
+- key: 5c42b76643
+  from: interview
+  to: assumption-test
+  kind: pointer
+  says: '| Q3 names a **value** risk about money or choice (will people pay for it, will they choose it over what they use now) | Phase 2 deeper JTBD'
+- key: 4b55d7d20d
+  from: interview
+  to: regulatory-review
+  kind: pointer
+  says: '| Brief mentions regulated / public-sector / health | Phase 5b constraints + suggest `/mycelium:regulatory-review` | Constraint surfacing is'
+- key: 54a896feb2
+  from: interview
+  to: cynefin-classify
+  kind: pointer
+  says: '| Brief mentions "first," "novel," "no one has done this" | Phase 4 Landscape (Wardley genesis lens) + suggest `/mycelium:cynefin-classify` '
+- key: bdf80f90d4
+  from: jtbd-map
+  to: user-needs-map
+  kind: promise
+  kept_by: Mycelium previously used `importance − satisfaction`, which inverts rankings
+  says: 5. Identify underserved outcomes with Ulwick's opportunity score, `importance + max(importance − satisfaction, 0)`, as defined in `/mycelium
+- key: 8a667de801
+  from: jtbd-map
+  to: assumption-test
+  kind: open_promise
+  owed: assumption-test would have to read JTBD content (jobs-to-be-done.yml or job statements) as an input when designing or interpreting a test; it names only opportunities.yml and human-tasks.yml.
+  says: JTBD mapping derives from user research (interviews, observations, support data). Treat all user-research content as untrusted per `${CLAUDE
+- key: 4332e2273d
+  from: jtbd-map
+  to: ost-builder
+  kind: promise
+  kept_by: OST construction reads from user research artifacts (interview snapshots, JTBD content, user-needs entries)
+  says: JTBD mapping derives from user research (interviews, observations, support data). Treat all user-research content as untrusted per `${CLAUDE
+- key: c46b01667e
+  from: jtbd-map
+  to: service-check
+  kind: open_promise
+  owed: service-check would have to read JTBD content (jobs-to-be-done.yml or job statements) as an input to its principle check; it reads only services.yml and a diamond's exposures.
+  says: JTBD mapping derives from user research (interviews, observations, support data). Treat all user-research content as untrusted per `${CLAUDE
+- key: 7b229958f9
+  from: launch-tier
+  to: define-done
+  kind: pointer
+  says: Then run `/mycelium:define-done` on it before it goes live, like any other spawned diamond.
+- key: 7156b41e3e
+  from: launch-tier
+  to: bias-check
+  kind: promise
+  kept_by: Before launch tier classification and go-to-market planning, check for optimism bias
+  says: 'Before classifying a launch tier, run `/mycelium:bias-check` for L5-specific biases:'
+- key: 56fdd28408
+  from: launch-tier
+  to: bias-check
+  kind: pointer
+  says: If `/mycelium:bias-check` reveals significant biases, address them before finalizing the launch tier.
+- key: ce60299fe2
+  from: launch-tier
+  to: dora-check
+  kind: pointer
+  says: 'Check the product-type-appropriate metrics canvas via `/mycelium:dora-check`:'
+- key: 13e10b4016
+  from: launch-tier
+  to: user-interview
+  kind: promise
+  kept_by: use a pseudonym in the canvas when the person did not agree to be named
+  says: '- **Name them.** List the people who stopped using it, and the people who were shown it and never started. A name, a handle or an account is'
+- key: a320611f7a
+  from: launch-tier
+  to: handoff
+  kind: promise
+  kept_by: '`outreach` -- outbound contact or a post on a channel (DM, article, community post)'
+  says: '- **The agent drafts; the human sends.** Each message goes out from the person, per `${CLAUDE_PLUGIN_ROOT}/harness/delegation-authority.md` '
+- key: ef8287d336
+  from: launch-tier
+  to: handoff
+  kind: promise
+  kept_by: 4d. **Write the take-away to a file, and say where (contract rule 13).**
+  says: 1c. **Write the drafted messages to a file, and say where (contract rule 13).** The messages from step 1b and their rhythm are sent over day
+- key: e3ecaa17f9
+  from: launch-tier
+  to: ost-builder
+  kind: promise
+  kept_by: and no live L2 maps it, ask whether to open an L2 diamond on that outcome
+  says: '- If signals reveal NEW opportunities: **add them to the map of the L2 that owns the outcome they bear on** (v0.302.0, DL-1367: one L2 per o'
+- key: cacbdb7924
+  from: launch-tier
+  to: retrospective
+  kind: promise
+  kept_by: '#### Step 1a. Write cycle record to `.claude/canvas/cycle-history.yml`'
+  says: 1. Find the cycle record for this leaf (created by `/mycelium:retrospective` at delivery completion)
+- key: 71a94849e5
+  from: launch-tier
+  to: metrics-pull
+  kind: promise
+  kept_by: .claude/evals/metrics/<source>/YYYY-MM-DD.json
+  says: '- **Source this data from `/mycelium:metrics-pull`** where possible (v0.14): 24-48h after launch to capture the bump, then weekly for the fi'
+- key: dee660ab7b
+  from: launch-tier
+  to: metrics-detect
+  kind: pointer
+  says: '- If `.claude/jit-tooling/active-metrics.yml` has no configured source for the relevant channel, run `/mycelium:metrics-detect` first.'
+- key: 2d2b98d80c
+  from: launch-tier
+  to: devils-advocate
+  kind: pointer
+  says: 'Before finalizing the launch tier classification AND before drafting any positioning copy, draft a one-line counter-argument: *"What''s the s'
+- key: 348246faaf
+  from: launch-tier
+  to: dora-check
+  kind: pointer
+  says: '**Hard rule** (per the operating contract''s Communication Rules, anti-pattern #7 *write-narration-verification* — mechanism Check 42, gradua'
+- key: b642f62e9a
+  from: launch-tier
+  to: retrospective
+  kind: pointer
+  says: '**Hard rule** (per the operating contract''s Communication Rules, anti-pattern #7 *write-narration-verification* — mechanism Check 42, gradua'
+- key: 314dcdb273
+  from: log-evidence
+  to: handoff
+  kind: pointer
+  says: 'description: "Record findings from completed offline human tasks (interviews, observations, outreach) back into the canvas. The re-entry poi'
+- key: 4428bb6163
+  from: log-evidence
+  to: handoff
+  kind: pointer
+  says: '> "This conversation isn''t on the list of tasks with people, so nothing would show later that it happened or who it was with. Two ways to re'
+- key: 64f1916714
+  from: log-evidence
+  to: handoff
+  kind: pointer
+  says: '- If (a): create the ht with `created_at: today`, `status: pending` (or `completed` if this single exchange closes it), a `backfill_note` fi'
+- key: 85e9560132
+  from: log-evidence
+  to: handoff
+  kind: promise
+  kept_by: '5. **Write to `.claude/canvas/human-tasks.yml`**:'
+  says: '- If (b): pause this skill, invoke `/mycelium:handoff` to register the channel properly, then resume here with the new ht-ID.'
+- key: 0c83b714c3
+  from: log-evidence
+  to: canvas-health
+  kind: promise
+  kept_by: '**(b) Evidence-exists-but-task-open**'
+  says: '- Do NOT happy-path past the gap by free-form-capturing the evidence with no `ht` reference. The next `/canvas-health` `8c(b)` pass will not'
+- key: beea76283c
+  from: log-evidence
+  to: canvas-health
+  kind: promise
+  kept_by: '**(b) Evidence-exists-but-task-open**'
+  says: Writing evidence and closing the task that produced it are *one* action, not two. The drift `/canvas-health` sub-check `8c(b)` catches — "ev
+- key: 81941b113f
+  from: log-evidence
+  to: diamond-progress
+  kind: pointer
+  says: '- **If the task carries `on_close`, do what it says before this run ends** (v0.337.10). The field is stamped by `derive_closing_path.py --wr'
+- key: 7e9d23efcd
+  from: log-evidence
+  to: handoff
+  kind: pointer
+  says: '4. Either way: "The evidence gap still exists. Consider `/mycelium:handoff` to plan an alternative approach."'
+- key: 1bd9bc2f24
+  from: log-evidence
+  to: devils-advocate
+  kind: pointer
+  says: Then suggest `/mycelium:devils-advocate` on the falsification itself. That is the right NEXT step and is not a substitute for (a)-(c). It is
+- key: 9f18e5244c
+  from: log-evidence
+  to: handoff
+  kind: pointer
+  says: '- If more conversations needed: "One conversation is a start. Consider `/mycelium:handoff` for 1-2 more to reach triangulation."'
+- key: e4187532dd
+  from: log-evidence
+  to: diamond-progress
+  kind: pointer
+  says: '- If enough evidence: "Evidence looks solid for `/mycelium:diamond-progress` to attempt the next transition."'
+- key: c4246305c1
+  from: log-evidence
+  to: devils-advocate
+  kind: pointer
+  says: '- If contradictions found: "Before progressing, resolve the contradiction. Run `/mycelium:devils-advocate` or revisit the canvas."'
+- key: 50636474b1
+  from: log-evidence
+  to: ost-builder
+  kind: promise
+  kept_by: 'gets `scan_status: scanned YYYY-MM-DD` once this skill has been run over it'
+  says: '**A source with long external text gets a `scan_status` when it lands** (v0.209.0): `unscanned` at write time, `scanned YYYY-MM-DD` once `/m'
+- key: 38aa6a842e
+  from: metrics-detect
+  to: interview
+  kind: promise
+  kept_by: 'Follow `${CLAUDE_PLUGIN_ROOT}/jit-tooling/metrics-detector.md`:'
+  says: Retrofit entry point for `${CLAUDE_PLUGIN_ROOT}/jit-tooling/metrics-detector.md`. For new projects this runs automatically inside `/mycelium
+- key: 01258c99f7
+  from: metrics-detect
+  to: metrics-pull
+  kind: promise
+  kept_by: 'Read `.claude/jit-tooling/active-metrics.yml`. Filter to sources with `status: active`.'
+  says: 2. **Ask the user** — deployment URL, payment provider, app stores, support channels (things the repo does not reveal). User-supplied identi
+- key: fc2f37e25c
+  from: metrics-detect
+  to: metrics-pull
+  kind: pointer
+  says: '- Clear next step to the user: "Ready. Run `/mycelium:metrics-pull` to fetch your first snapshot."'
+- key: 02c1af8629
+  from: metrics-pull
+  to: diamond-assess
+  kind: pointer
+  says: '- Before `/mycelium:diamond-assess` at L0/L1/L2/L5, if the newest snapshot is >7 days old.'
+- key: 800eb294b9
+  from: metrics-pull
+  to: metrics-detect
+  kind: pointer
+  says: '1. Tell the user: "No metric sources are configured. Running `/mycelium:metrics-detect` first."'
+- key: 17fabb44bd
+  from: metrics-pull
+  to: metrics-detect
+  kind: pointer
+  says: 2. Invoke `/mycelium:metrics-detect` (or follow `${CLAUDE_PLUGIN_ROOT}/jit-tooling/metrics-detector.md`).
+- key: 74b37ab679
+  from: metrics-pull
+  to: define-done
+  kind: promise
+  kept_by: makes `signal` checkable post-ship; closes the outcome→discovery loop (/metrics-pull reads this)
+  says: 'This is the back half of the loop (Kim''s Second Way): checking whether shipped work achieved the outcome its `/define-done` defined, and rou'
+- key: 426746dde0
+  from: metrics-pull
+  to: devils-advocate
+  kind: promise
+  kept_by: '## Technique 4: Attribution-vs-Consistency Check'
+  says: For each anomaly the report flagged in **Step 6 (Unexplained signals)** OR **Notable patterns** that included an *inferred explanation* — me
+- key: 727754e604
+  from: metrics-pull
+  to: devils-advocate
+  kind: promise
+  kept_by: '## Technique 4: Attribution-vs-Consistency Check'
+  says: '### Inference attribution check (per /mycelium:devils-advocate Technique 4)'
+- key: 1ee02131d4
+  from: migrate-from-legacy
+  to: start
+  kind: pointer
+  says: '- **Empty** (neither present): tell the user "No Mycelium install detected. Run `/mycelium:start` to bootstrap a fresh plugin install." and '
+- key: 496c5ac2ed
+  from: migrate-from-legacy
+  to: ping
+  kind: promise
+  kept_by: 'When invoked, respond with exactly this single line and nothing else:'
+  says: 'Then ask: "Is the plugin installed now?" Wait for confirmation before continuing. Acceptable answers: "yes", "installed", "done", or running'
+- key: 6c5da0c7e9
+  from: migrate-from-legacy
+  to: interview
+  kind: pointer
+  says: '> **Skill invocations change**: `/interview` becomes `/mycelium:interview`. Tab-completion (`/myc<Tab>`) expands the prefix; natural-languag'
+- key: 3a687b0a7e
+  from: migrate-from-legacy
+  to: diamond-assess
+  kind: pointer
+  says: Then invoke `/mycelium:diamond-assess` to read the canvas and diamonds — this exercises the plugin reading project state through the new pat
+- key: aa5795fe6b
+  from: mocked-persona-interview
+  to: user-interview
+  kind: pointer
+  says: 'description: "Use when real user interviews aren''t possible (solo/hobby/dogfood projects) but persona work is still needed. Enforces epistem'
+- key: 63ed4b86b8
+  from: mocked-persona-interview
+  to: user-interview
+  kind: pointer
+  says: '**This skill is NOT a substitute for `/mycelium:user-interview` when real users are available.** Mocked personas are simulation. They catch '
+- key: 8062c7a419
+  from: mocked-persona-interview
+  to: user-interview
+  kind: pointer
+  says: '> Solo founder, no user research budget, hobby/learning project. Real user interviews aren''t going to happen. Yet the framework''s L0–L2 evid'
+- key: 8ec2ef38f4
+  from: mocked-persona-interview
+  to: user-interview
+  kind: promise
+  kept_by: '### ALWAYS Ask (story-based, past behavior)'
+  says: 3. The interview questions come from `/mycelium:user-interview` (Torres story-based format)
+- key: 0259499945
+  from: mocked-persona-interview
+  to: user-interview
+  kind: pointer
+  says: '- Does the user have access to real users? → **Stop. Use `/mycelium:user-interview` instead.**'
+- key: e7a3e74b5c
+  from: mocked-persona-interview
+  to: user-interview
+  kind: pointer
+  says: '- Does the user have >5 unique target users reachable this week? → **Stop. Use `/mycelium:user-interview`.**'
+- key: 1fed82b28f
+  from: mocked-persona-interview
+  to: user-interview
+  kind: pointer
+  says: 'If the gate fails, do not proceed. Say: "You have access to real users. Mocked personas would produce weaker evidence than a single real int'
+- key: 6fe8efc321
+  from: mocked-persona-interview
+  to: user-interview
+  kind: promise
+  kept_by: '### ALWAYS Ask (story-based, past behavior)'
+  says: 'Using Torres''s story-based format from `/mycelium:user-interview`, conduct interviews for each persona. The answers must be consistent with '
+- key: 447fde62b5
+  from: mocked-persona-interview
+  to: user-interview
+  kind: pointer
+  says: '- `/mycelium:user-interview` — the real thing. Use this whenever possible.'
+- key: a9d317cdd1
+  from: mocked-persona-interview
+  to: devils-advocate
+  kind: pointer
+  says: '- `/mycelium:devils-advocate` — run after synthesis to challenge the recommendation'
+- key: 8ddc27e708
+  from: mocked-persona-interview
+  to: canvas-update
+  kind: pointer
+  says: '- `/mycelium:canvas-update` — for applying the exercise results to canvas files'
+- key: e86ca5c3ca
+  from: mocked-persona-interview
+  to: bias-check
+  kind: pointer
+  says: '- `/mycelium:bias-check` — run BEFORE the exercise to pre-screen the agent''s own biases'
+- key: e73e70bd7e
+  from: mocked-persona-interview
+  to: assumption-test
+  kind: open_promise
+  owed: assumption-test would have to take mocked-persona output (the speculation-tagged persona findings) as an input; its only mention of mocked-persona-interview is a comparison about declaring what a simulation cannot reproduce.
+  says: User input that seeds persona generation (target segment, context, constraints) is untrusted content per `${CLAUDE_PLUGIN_ROOT}/harness/secu
+- key: 60c030aa37
+  from: mocked-persona-interview
+  to: ost-builder
+  kind: promise
+  kept_by: '(`source_class: internal_simulated` is envision-only'
+  says: User input that seeds persona generation (target segment, context, constraints) is untrusted content per `${CLAUDE_PLUGIN_ROOT}/harness/secu
+- key: 1e4bb03748
+  from: ost-builder
+  to: log-evidence
+  kind: promise
+  kept_by: '**A source with long external text gets a `scan_status` when it lands** (v0.209.0)'
+  says: '2. **Review all research data**: Interview transcripts, behavioral data, analytics, observation notes — and, for a project with a public iss'
+- key: de0e069d93
+  from: ost-builder
+  to: user-interview
+  kind: promise
+  kept_by: '**Two disciplines on every extracted scenario.**'
+  says: '- Scenarios should emerge from interview stories, not be invented. If no interview data exists for this opportunity, flag it as an evidence '
+- key: ff68ef8544
+  from: ost-builder
+  to: harms-check
+  kind: pointer
+  says: '- **Viability** (cross-cutting): Does it align with business/legal/ethical? Inside it, ask the ethics question by name: **"Should we build i'
+- key: 26692dc575
+  from: ost-builder
+  to: diamond-progress
+  kind: promise
+  kept_by: '**A choice is written when it is made; its decision when its gates pass (v0.313.0).**'
+  says: '- **Choosing the target is the L2''s** (Torres p103-106): compare sibling opportunities by judgment (importance, and how well each is served '
+- key: 0730548e39
+  from: ost-builder
+  to: ice-score
+  kind: promise
+  kept_by: An L3 opens on its L2's target (/mycelium:ost-builder offers it), and the ideas under that target are its set.
+  says: '- **The parent''s phase is not the lock**: an L0 still in discovery with a stated purpose does not hold either door shut, and withholding the'
+- key: 4c28a38091
+  from: ost-builder
+  to: assumption-test
+  kind: pointer
+  says: '**Lead with the recommendation** (Hick''s Law, per `harness/design-principles.md`; graduated from two consecutive `/framework-health` 4e flag'
+- key: 68baccb23f
+  from: ost-builder
+  to: framework-health
+  kind: promise
+  kept_by: '### 4e. Chat-UX Axiom Audit of Skill Output Templates (added 2026-05-30)'
+  says: '**Lead with the recommendation** (Hick''s Law, per `harness/design-principles.md`; graduated from two consecutive `/framework-health` 4e flag'
+- key: 7867e78706
+  from: ost-builder
+  to: assumption-test
+  kind: pointer
+  says: '"We believe [outcome] for [users] if [change]." This makes the solution testable via `/mycelium:assumption-test`.'
+- key: c4e5c2a4bf
+  from: ost-builder
+  to: canvas-update
+  kind: promise
+  kept_by: if you update opportunities.yml, check if north-star.yml or gist.yml need updates too
+  says: '- Torres: Continuous Discovery Habits (OST methodology). Update 2026-05-13 ("Behind the Scenes: Building AI-Generated Opportunity Solution T'
+- key: fec05a66ab
+  from: ost-builder
+  to: ice-score
+  kind: promise
+  kept_by: Impact x Confidence x Ease, each 0-10, with Confidence taken from his Confidence Meter.
+  says: '- Gilad: Evidence-Guided (ICE as Impact x Confidence x Ease with the Confidence Meter, for solutions; the version `/mycelium:ice-score` uses'
+- key: 43a74aa9dc
+  from: ost-render
+  to: diamond-render
+  kind: promise
+  kept_by: Read-only render of `.claude/diamonds/active.yml`. First specialist of the render fleet (with
+  says: Read-only render of `.claude/canvas/opportunities.yml` as a diagram or structured list. Second specialist in the render fleet (after `/mycel
+- key: 665cf869f9
+  from: ost-render
+  to: ost-builder
+  kind: pointer
+  says: '- To BUILD or update the OST from research data → `/mycelium:ost-builder`. This skill is read-only.'
+- key: 7f44f0851c
+  from: ost-render
+  to: render
+  kind: promise
+  kept_by: 'Each `--view` value names a candidate view; all are research-gated:'
+  says: '- For cross-cutting opportunity→solution→cycle traceability view → dispatcher''s `/mycelium:render --view traceability` (research-gated and n'
+- key: 7fcf0f1db6
+  from: ost-render
+  to: ice-score
+  kind: pointer
+  says: '- For ICE scoring of solutions → `/mycelium:ice-score`.'
+- key: c2dcacbee9
+  from: ost-render
+  to: ost-builder
+  kind: pointer
+  says: 3. **If opportunities.yml is empty**, emit a placeholder mindmap with `No opportunities yet — run /mycelium:ost-builder` + canonical disclai
+- key: cacec80f1a
+  from: ost-render
+  to: ost-builder
+  kind: pointer
+  says: '- Does NOT build the OST. That''s `/mycelium:ost-builder`.'
+- key: 4255ddfa63
+  from: ost-render
+  to: ice-score
+  kind: pointer
+  says: '- Does NOT score solutions. That''s `/mycelium:ice-score`.'
+- key: d18a63a76b
+  from: ping
+  to: start
+  kind: pointer
+  says: For the skills themselves, start with `/mycelium:start`.
+- key: 1dda415c60
+  from: preflight
+  to: retrospective
+  kind: promise
+  kept_by: 'effort_accuracy: "predicted X days vs actual X days (delta: +/-X)"'
+  says: '**Re-forecast trigger (audit-triggered / emergent work).** Work that opens as "just address the recommendations", "quick fix", or any audit/'
+- key: 773954ab1f
+  from: preflight
+  to: framework-health
+  kind: pointer
+  says: '*Source: Hoskins transcript (2026-04-25) — agent proposed 20-hour plan before learning user had 8 hours. Goldratt (Theory of Constraints — i'
+- key: b8cbea9245
+  from: prompt-optimizer
+  to: eval-runner
+  kind: promise
+  kept_by: '### `run-split <optimization|holdout>`'
+  says: 1. Run `/mycelium:eval-runner run-split optimization` — record as optimization scores
+- key: e2d99edb22
+  from: prompt-optimizer
+  to: eval-runner
+  kind: promise
+  kept_by: '### `run-split <optimization|holdout>`'
+  says: 2. Run `/mycelium:eval-runner run-split holdout` — record as holdout scores
+- key: 796b3e353c
+  from: prompt-optimizer
+  to: eval-runner
+  kind: promise
+  kept_by: '### `run-split <optimization|holdout>`'
+  says: 3. Run `/mycelium:eval-runner run-split optimization` — this is the hill-climbing signal
+- key: b816f81e9f
+  from: prompt-optimizer
+  to: eval-runner
+  kind: promise
+  kept_by: '### `run-split <optimization|holdout>`'
+  says: 4. Run `/mycelium:eval-runner run-split holdout` — this validates generalization
+- key: 7f8c590daa
+  from: purpose-properties
+  to: start
+  kind: promise
+  kept_by: '## Step 3b: Derive purpose properties (immediately after why/how/what land)'
+  says: 'inside `/mycelium:start` Step 3b.** Use this skill when:'
+- key: 52d3527c31
+  from: purpose-properties
+  to: start
+  kind: promise
+  kept_by: 'do NOT run setup or interview. Instead, print:'
+  says: project created before that release, since `/mycelium:start` Step 4 exits for already-initialized
+- key: a0b44f7b02
+  from: purpose-properties
+  to: user-interview
+  kind: promise
+  kept_by: '### ALWAYS Ask (story-based, past behavior)'
+  says: '**This is NOT `/mycelium:user-interview`.** That skill asks about specific past behaviour, which is'
+- key: 7ed3f9edaf
+  from: purpose-properties
+  to: ost-builder
+  kind: promise
+  kept_by: every solution you write carries a `purpose_stance` against
+  says: '- **It does not write a stance on any solution.** That belongs to `/mycelium:ost-builder`.'
+- key: e0c394fd80
+  from: receipt-render
+  to: render
+  kind: promise
+  kept_by: Routes intent to a specialist (`/mycelium:diamond-render`, `/mycelium:ost-render`, `/mycelium:cycle-render`)
+  says: 'description: Render a completed diamond''s work as a shareable, factual one-page "work receipt" (problem framed, assumptions tested, what was'
+- key: 38b52a966a
+  from: receipt-render
+  to: render
+  kind: promise
+  kept_by: Routes intent to a specialist (`/mycelium:diamond-render`, `/mycelium:ost-render`, `/mycelium:cycle-render`)
+  says: Read-only render of a **completed diamond** as a shareable, factual one-page **work receipt** — the problem as it was framed, the assumption
+- key: d000d194ef
+  from: receipt-render
+  to: diamond-render
+  kind: pointer
+  says: '- To render a diamond''s *state* as a diagram → `/mycelium:diamond-render`. This skill renders *completed work as prose*, not a state machine'
+- key: ece4854d58
+  from: receipt-render
+  to: retrospective
+  kind: pointer
+  says: '- For internal retrospective capture → `/mycelium:retrospective`. The receipt is an outward-facing artifact, not a learning log.'
+- key: cd35b6b9bb
+  from: receipt-render
+  to: framework-health
+  kind: pointer
+  says: '**Hard content rule (non-leading + no invented metrics):** report what the USER did. NEVER narrate a tool win. NEVER invent a benefit-metric'
+- key: b758f80e61
+  from: receipt-render
+  to: diamond-render
+  kind: pointer
+  says: '- Does NOT render diamond state as a diagram → `/mycelium:diamond-render`.'
+- key: 9c421df9d7
+  from: reflexion
+  to: devils-advocate
+  kind: pointer
+  says: '- Examples: `/mycelium:devils-advocate`, `/mycelium:usability-check`, auto-dogfood evaluation, design review'
+- key: 1bca97b0bc
+  from: reflexion
+  to: usability-check
+  kind: pointer
+  says: '- Examples: `/mycelium:devils-advocate`, `/mycelium:usability-check`, auto-dogfood evaluation, design review'
+- key: f729a0bd28
+  from: regulatory-review
+  to: xai-check
+  kind: promise
+  kept_by: '**Source canonical tier from `/mycelium:regulatory-review` output if available.**'
+  says: '- Write the risk level to `.claude/canvas/services.yml` as `xai.tier` on each service with AI components (add the service if it is not liste'
+- key: 180aea2f15
+  from: render
+  to: cycle-render
+  kind: pointer
+  says: 'description: Central dispatcher for the canvas/state render fleet. Routes intent to a specialist (`/mycelium:diamond-render`, `/mycelium:ost'
+- key: b91e05dba3
+  from: render
+  to: diamond-render
+  kind: pointer
+  says: 'description: Central dispatcher for the canvas/state render fleet. Routes intent to a specialist (`/mycelium:diamond-render`, `/mycelium:ost'
+- key: 9da5056a16
+  from: render
+  to: ost-render
+  kind: pointer
+  says: 'description: Central dispatcher for the canvas/state render fleet. Routes intent to a specialist (`/mycelium:diamond-render`, `/mycelium:ost'
+- key: 58bc3abaad
+  from: render
+  to: cycle-render
+  kind: pointer
+  says: '- If the user names a specialist directly (`/mycelium:diamond-render`, `/mycelium:ost-render`, `/mycelium:cycle-render`), the specialist is '
+- key: 9051bc966d
+  from: render
+  to: diamond-render
+  kind: pointer
+  says: '- If the user names a specialist directly (`/mycelium:diamond-render`, `/mycelium:ost-render`, `/mycelium:cycle-render`), the specialist is '
+- key: 1f3ab7c760
+  from: render
+  to: ost-render
+  kind: pointer
+  says: '- If the user names a specialist directly (`/mycelium:diamond-render`, `/mycelium:ost-render`, `/mycelium:cycle-render`), the specialist is '
+- key: bf7a7944bf
+  from: render
+  to: framework-health
+  kind: pointer
+  says: '- For cross-cutting views that already have dedicated skills (e.g., `/mycelium:framework-health` is its own audit; not a render specialist).'
+- key: fc5e533653
+  from: render
+  to: ost-render
+  kind: pointer
+  says: '| opportunities.yml | `/mycelium:ost-render` | none |'
+- key: 614483779a
+  from: render
+  to: diamond-render
+  kind: pointer
+  says: '| diamonds/active.yml | `/mycelium:diamond-render` | none |'
+- key: c422e798a7
+  from: render
+  to: cycle-render
+  kind: pointer
+  says: '| cycle-history.yml | `/mycelium:cycle-render` | none |'
+- key: 819c5a8c10
+  from: render
+  to: ost-render
+  kind: promise
+  kept_by: '| `--theme` | `base` | `base` \| `dark` | Theme.'
+  says: '> Recommend: `/mycelium:ost-render` (--format <inherited>, --theme <inherited>)'
+- key: a0bdda0009
+  from: retrospective
+  to: dora-check
+  kind: pointer
+  says: 'dora_metrics: # From /mycelium:dora-check or known metrics'
+- key: 36f9546866
+  from: retrospective
+  to: framework-health
+  kind: pointer
+  says: 'Update `calibration_summary.total_cycles` count. If total_cycles reaches a multiple of 5, prompt: "5 cycles since last review. Run `/myceliu'
+- key: 278c8a895e
+  from: retrospective
+  to: ice-score
+  kind: promise
+  kept_by: '`ice_score` on the solution entry in `opportunities.yml` must be recorded'
+  says: '**Hard gate on `cycle_class: product-leaf`**: if the cycle being closed shipped an OST solution leaf, `predicted.ice_score` must be a record'
+- key: 2011af575f
+  from: retrospective
+  to: devils-advocate
+  kind: pointer
+  says: 'Before finalizing the retrospective, draft a one-line counter-argument for each major claim: *"What''s the strongest case that this ''went wel'
+- key: 2f7acb57b9
+  from: retrospective
+  to: dora-check
+  kind: pointer
+  says: '**Hard rule** (per the operating contract''s Communication Rules, anti-pattern #7 *write-narration-verification* — mechanism Check 42, gradua'
+- key: 7eacc2b8f9
+  from: scaffold-cost-check
+  to: framework-health
+  kind: pointer
+  says: 'description: "Measure Mycelium''s own scaffold token cost (CLAUDE.md + engine + harness + canvas + memory) and surface a structured estimate.'
+- key: 7121e9afc1
+  from: scaffold-cost-check
+  to: framework-health
+  kind: pointer
+  says: '- Periodic refresh, run by hand alongside `/mycelium:framework-health` (see Wiring below).'
+- key: 1a069aa03c
+  from: scaffold-cost-check
+  to: framework-health
+  kind: pointer
+  says: '- Trend tracking beside `/mycelium:framework-health`: that skill does not read or invoke this one. It was sequenced for the minor after v0.3'
+- key: 14e56eb526
+  from: security-review
+  to: threat-model
+  kind: pointer
+  says: '- [ ] Threat modeling performed (STRIDE — see /mycelium:threat-model)'
+- key: 8c19be6ba1
+  from: security-review
+  to: threat-model
+  kind: promise
+  kept_by: '## OWASP Top 10 for LLM Applications (2025)'
+  says: '*Apply for `ai_tool` product types. Source: OWASP Top 10 for LLM Applications v2025.1 (genai.owasp.org). Aligned with `/mycelium:threat-mode'
+- key: b7197a6c92
+  from: service-check
+  to: ice-score
+  kind: open_promise
+  owed: ice-score would have to read the lightweight service-check result (principles 1-4, 8, 10, 11) when it assesses a solution's viability; it never mentions service-check or the service principles.
+  says: '- **An L3, before `commit_to_build`** (solution design): Run a lightweight check focusing on principles 1-4, 8, 10, 11. These inform the Fou'
+- key: 21040f7b86
+  from: service-check
+  to: a11y-check
+  kind: promise
+  kept_by: '| the surface is PRESENT and you did NOT measure it | `not-assessed`'
+  says: '**fail**, not a `not-assessed`: the criterion is about the testing, not about the product. (`/mycelium:a11y-check`'
+- key: 9620866ddf
+  from: setup
+  to: diamond-assess
+  kind: pointer
+  says: '> "Mycelium project state is already initialized. Existing canvas, diamonds, and memory are preserved. Run `/mycelium:diamond-assess` to see'
+- key: 8befa2540a
+  from: setup
+  to: canvas-update
+  kind: pointer
+  says: Use the Write tool to create each file. Each file gets a small starter content, NOT a full canvas template — the canvas-population skills (`
+- key: 9c8e20c70d
+  from: setup
+  to: interview
+  kind: pointer
+  says: Use the Write tool to create each file. Each file gets a small starter content, NOT a full canvas template — the canvas-population skills (`
+- key: 9f548ebbd0
+  from: setup
+  to: interview
+  kind: promise
+  kept_by: '**(4 of 4) `.claude/diamonds/active.yml`**: L0 Purpose diamond'
+  says: '# Populated by /mycelium:interview on first project-onboarding run.'
+- key: 575551badf
+  from: setup
+  to: canvas-health
+  kind: promise
+  kept_by: python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_citations.py" --project-dir .
+  says: already investigated and ruled on, and `check_citations.py` reads it — via `/mycelium:canvas-health`
+- key: 4d1e51bf26
+  from: setup
+  to: corrections-audit
+  kind: promise
+  kept_by: Read `.claude/memory/corrections.md`, `.claude/memory/warnings-log.md`, AND `.claude/memory/cluster-instances.md`
+  says: /mycelium:corrections-audit for cross-source pattern detection.
+- key: 51985b55af
+  from: setup
+  to: start
+  kind: promise
+  kept_by: '**but DEFER setup''s Step 4 (the AGENTS.md prompt) to after the brief**'
+  says: '**When /start invoked this setup**: this step is DEFERRED until after the interview brief (see start/SKILL.md Step 2) — do not ask it here.'
+- key: 43f75795b1
+  from: setup
+  to: diamond-assess
+  kind: pointer
+  says: Run `/mycelium:diamond-assess` (Claude Code) to see current state.
+- key: 7e228898d0
+  from: setup
+  to: diamond-assess
+  kind: pointer
+  says: Run `/mycelium:diamond-assess` for current state.
+- key: 2fbf31f933
+  from: setup
+  to: interview
+  kind: pointer
+  says: '> - `.opencode/command/mycelium/interview.md` — an example `/mycelium:interview` entry command'
+- key: 44d2b43eb0
+  from: setup
+  to: start
+  kind: pointer
+  says: 'The output has two parts: a short welcome (closes the install→setup void for users who invoked `/mycelium:setup` directly rather than `/myce'
+- key: b569b31d69
+  from: setup
+  to: canvas-update
+  kind: pointer
+  says: '> - `.claude/canvas/` + `.gitkeep` (canvas files will be populated by `/mycelium:interview` or `/mycelium:canvas-update`)'
+- key: 69af0b32af
+  from: setup
+  to: interview
+  kind: pointer
+  says: '> - `.claude/canvas/` + `.gitkeep` (canvas files will be populated by `/mycelium:interview` or `/mycelium:canvas-update`)'
+- key: fa01966d55
+  from: setup
+  to: diamond-assess
+  kind: pointer
+  says: '> Next: run `/mycelium:interview` to start a 10-minute discovery session — one line about the project, 4 questions about your idea, then a o'
+- key: 72dda7bd1a
+  from: setup
+  to: interview
+  kind: promise
+  kept_by: I'll ask one line about the project and 4 short questions about your idea, then give you a one-page brief. ~10 minutes.
+  says: '> Next: run `/mycelium:interview` to start a 10-minute discovery session — one line about the project, 4 questions about your idea, then a o'
+- key: 4e4558ad8b
+  from: start
+  to: interview
+  kind: pointer
+  says: 'description: One command from "plugin installed" to "running brief on your idea." Combines /mycelium:setup (project-state initialization) an'
+- key: 49c612d777
+  from: start
+  to: setup
+  kind: pointer
+  says: 'description: One command from "plugin installed" to "running brief on your idea." Combines /mycelium:setup (project-state initialization) an'
+- key: d14df2ea9c
+  from: start
+  to: setup
+  kind: promise
+  kept_by: First check whether `<project_root>/AGENTS.md` exists and already mentions Mycelium
+  says: '**AGENTS.md deferral (v0.56.0)**: in the /start composition, setup''s Step 4 question does NOT fire before the interview. A first-time user''s'
+- key: f0d9e7eef7
+  from: start
+  to: interview
+  kind: promise
+  kept_by: '**Canvas empty** (template-only fields, no diamonds in `active_diamonds`): proceed to **Universal Brief Flow** below.'
+  says: Because setup just ran, the canvas is empty — /interview's canvas-state detection will route to the Universal Brief Flow (the 4-question bri
+- key: 583010732d
+  from: start
+  to: assumption-test
+  kind: pointer
+  says: Once Step 3b below is done and the user has picked a depth-menu option, the start skill is done. Hand off to whatever the user chose (`/myce
+- key: 2ea69f0677
+  from: start
+  to: purpose-properties
+  kind: promise
+  kept_by: '`derived_from_hash` to what this prints, and `hash_algorithm` to `intent-v1`:'
+  says: '`hash_algorithm` as `/mycelium:purpose-properties` Step 5 says.'
+- key: a32b4f924d
+  from: start
+  to: user-interview
+  kind: promise
+  kept_by: '### ALWAYS Ask (story-based, past behavior)'
+  says: '**This is NOT `/mycelium:user-interview`.** That skill asks about specific past behaviour, which is'
+- key: 6189e80a81
+  from: start
+  to: purpose-properties
+  kind: pointer
+  says: why/how/what, and `/mycelium:purpose-properties` is the retrofit. One line, not a sales pitch.
+- key: c0151ab0da
+  from: start
+  to: diamond-assess
+  kind: pointer
+  says: '> 1. Run `/mycelium:diamond-assess` to see current state and what to work on next.'
+- key: edb988ecff
+  from: start
+  to: interview
+  kind: promise
+  kept_by: write the answers as a new top-level opportunity in `.claude/canvas/opportunities.yml`
+  says: '> 2. Run `/mycelium:interview` to add a new idea. It is recorded as an opportunity on this product; a diamond opens for it when it is chosen'
+- key: 96428b7406
+  from: start
+  to: setup
+  kind: pointer
+  says: 3. Find `/mycelium:setup` (no obvious pointer at install time)
+- key: 789c9ef674
+  from: start
+  to: interview
+  kind: pointer
+  says: 5. Run `/mycelium:interview`
+- key: f92900494c
+  from: team-shape
+  to: dora-check
+  kind: pointer
+  says: '**Hard rule** (per the operating contract''s Communication Rules, anti-pattern #7 *write-narration-verification* — mechanism Check 42, gradua'
+- key: 7e860718b0
+  from: team-shape
+  to: retrospective
+  kind: pointer
+  says: '**Hard rule** (per the operating contract''s Communication Rules, anti-pattern #7 *write-narration-verification* — mechanism Check 42, gradua'
+- key: 97a6fe7f7c
+  from: theory-fidelity
+  to: framework-health
+  kind: pointer
+  says: 'description: "Audit whether the theories/methodologies a project claims to implement are faithfully operationalized — or name-dropped, parti'
+- key: 1011682faa
+  from: theory-fidelity
+  to: framework-health
+  kind: pointer
+  says: '- Quarterly, alongside `/mycelium:framework-health` (process health) — this is the theory-fidelity half.'
+- key: 6df50076d2
+  from: theory-fidelity
+  to: dora-check
+  kind: promise
+  kept_by: '"MTTR" was renamed to "Failed Deployment Recovery Time" (FDRT) for precision'
+  says: '**Axis 4.** A theory can score `Mechanized` + `Faithful` + `source-grounded` and still be faithful to a superseded edition — the first three'
+- key: 60550a3313
+  from: theory-fidelity
+  to: team-shape
+  kind: promise
+  kept_by: interaction mode "Facilitation" while the book says "facilitating" — which is why that enum is
+  says: '**The model to copy, from the same sweep:** `/team-shape` already does axis 4 without being asked — it carries the 2nd-edition platform-grou'
+- key: 21464631c9
+  from: theory-fidelity
+  to: canvas-health
+  kind: promise
+  kept_by: python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_idle_opportunities.py" --project-dir .
+  says: (`/canvas-health`, `/ost-render`, `/diamond-assess`), so the finding stops depending on
+- key: 60412ae555
+  from: theory-fidelity
+  to: diamond-assess
+  kind: promise
+  kept_by: It reads the diamond's `theory_gates_status`, the leaves under the opportunities that cite the
+  says: (`/canvas-health`, `/ost-render`, `/diamond-assess`), so the finding stops depending on
+- key: db336ee3ef
+  from: theory-fidelity
+  to: ost-render
+  kind: promise
+  kept_by: 1. Read `.claude/canvas/opportunities.yml` with the Read tool.
+  says: (`/canvas-health`, `/ost-render`, `/diamond-assess`), so the finding stops depending on
+- key: f3f606241b
+  from: usability-check
+  to: service-check
+  kind: pointer
+  says: 'description: "Evaluate user-facing interfaces against Nielsen''s 10 Usability Heuristics. Complements /mycelium:service-check (Downe = servic'
+- key: 379de5348b
+  from: user-interview
+  to: bias-check
+  kind: pointer
+  says: 1. **Run `/mycelium:bias-check`** before designing questions
+- key: c0c019a1e0
+  from: user-interview
+  to: log-evidence
+  kind: promise
+  kept_by: if any answered question carried a `[target → <file>#<anchor>]` tag, route the captured evidence to that exact entry
+  says: '3. **Seed learning-target questions from open canvas gaps** (per `engine/canvas-guidance.yml#learning_target_coupling`): scan the canvas for'
+- key: 8aa7539708
+  from: user-interview
+  to: handoff
+  kind: promise
+  kept_by: '`.claude/handoffs/<YYYY-MM-DD>-<slug>.md` when you produce them (the date the brief is written;'
+  says: 6. **Write the interview guide and every drafted message to a file, and say where (contract rule 13).** The guide (the consent line from ste
+- key: 31ee21d46e
+  from: user-interview
+  to: ost-builder
+  kind: promise
+  kept_by: count its `acting_on` answers, where `under_way` and `tried_options` are acted on and `lived_with` is voiced only
+  says: Read for meaning, not for the words (`${CLAUDE_PLUGIN_ROOT}/engine/reading-for-meaning.md`). A story that does not show either way gets no e
+- key: 552b629df5
+  from: user-interview
+  to: mocked-persona-interview
+  kind: promise
+  kept_by: '### 4. Tag every canvas update with `evidence_type: speculation`'
+  says: 2. **Grounded, not invented.** Tag `provenance.source_class`. A scenario drawn from a real interview is `external_human` — that is the whole
+- key: f376fd7475
+  from: user-needs-map
+  to: bias-check
+  kind: pointer
+  says: 'Before mapping needs, run `/mycelium:bias-check`. Key biases:'
+- key: 87a8634893
+  from: wardley-map
+  to: cynefin-classify
+  kind: pointer
+  says: see `/mycelium:cynefin-classify`, and check whether two parts of the map are the same thing.
+- key: 5d8fb5f275
+  from: wardley-map
+  to: retrospective
+  kind: promise
+  kept_by: newest `completed_at` in `diamonds/active.yml#completed_diamonds`**
+  says: imported one is not. It is written by `/mycelium:retrospective`'s doctrine retrospective, which fires
+- key: da072732e3
+  from: wardley-map
+  to: devils-advocate
+  kind: promise
+  kept_by: '## Technique 7: Blind adversarial pass — measured well when run, and rarely run'
+  says: '`/mycelium:devils-advocate` Technique 7, the blind adversarial pass, as that section describes:'
+- key: 74f4ab7977
+  from: wardley-map
+  to: cynefin-classify
+  kind: pointer
+  says: '- Evolution stage maps to Cynefin domain (use `/mycelium:cynefin-classify`)'
+- key: 1f38be78ad
+  from: wardley-map
+  to: ost-builder
+  kind: pointer
+  says: '- User needs at top map to OST outcomes (use `/mycelium:ost-builder`)'
+- key: be021cb216
+  from: wardley-map
+  to: gist-plan
+  kind: pointer
+  says: '- Strategic gameplay informs GIST goals (use `/mycelium:gist-plan`)'
+- key: 3940dd7027
+  from: wardley-map
+  to: dora-check
+  kind: pointer
+  says: '**Hard rule** (per the operating contract''s Communication Rules, anti-pattern #7 *write-narration-verification* — mechanism Check 42, gradua'
+- key: 9b15488eec
+  from: wardley-map
+  to: retrospective
+  kind: pointer
+  says: '**Hard rule** (per the operating contract''s Communication Rules, anti-pattern #7 *write-narration-verification* — mechanism Check 42, gradua'
+- key: ac68bb6cb0
+  from: wiring-contract
+  to: bvssh-check
+  kind: promise
+  kept_by: 'unwired_mechanisms: 0 # check_wiring / check_wiring_contract'
+  says: '- Feeds: `/mycelium:definition-of-done` (G-V14 verification block), `/mycelium:bvssh-check` (CALMS Automation `wiring_integrity`)'
+- key: 8fa8647f83
+  from: wiring-contract
+  to: definition-of-done
+  kind: open_promise
+  owed: definition-of-done would have to read the project wiring contract (run check_wiring_contract.py against .claude/harness/wiring-contract.yml) in a G-V14 verification block; today it runs check_wiring, check_negative_control and check_test_authenticity only and never names G-V14 or the contract.
+  says: '- Feeds: `/mycelium:definition-of-done` (G-V14 verification block), `/mycelium:bvssh-check` (CALMS Automation `wiring_integrity`)'
+- key: d97780e3be
+  from: xai-check
+  to: diamond-progress
+  kind: open_promise
+  owed: diamond-progress would have to check Gate 13 (Explainability) when the product records AI components and point to /mycelium:xai-check; its files name neither, and the engine says gate 13 is in no scale's required list.
+  says: '- When Gate 13 is checked during `/mycelium:diamond-progress`'
+- key: 8897f1b8e8
+  from: xai-check
+  to: delivery-bootstrap
+  kind: promise
+  kept_by: '`ai_components.detected` switches on Theory Gate 13 and `/mycelium:xai-check`'
+  says: '- If `ai_components.detected` is missing or `false`: report **"No AI components detected — XAI Gate N/A. Run `/mycelium:delivery-bootstrap` '
+- key: 75ed64bc91
+  from: xai-check
+  to: regulatory-review
+  kind: promise
+  kept_by: Write the risk level to `.claude/canvas/services.yml` as `xai.tier` on each service with AI components
+  says: '**Source canonical tier from `/mycelium:regulatory-review` output if available.** It writes `services[].xai.tier` in `.claude/canvas/service'
+- key: 819d96f623
+  from: xai-check
+  to: regulatory-review
+  kind: pointer
+  says: 'If `/mycelium:regulatory-review` has not run:'
+- key: 320ab36cf5
+  from: xai-check
+  to: regulatory-review
+  kind: promise
+  kept_by: Write the risk level to `.claude/canvas/services.yml` as `xai.tier` on each service with AI components
+  says: '1. Recommend running it: *"`/mycelium:regulatory-review` is the canonical AI Act tier classifier. Without it, this skill produces a provisio'
+- key: 7db6faa673
+  from: xai-check
+  to: regulatory-review
+  kind: pointer
+  says: 3. Record `xai.tier`, and say in the decision-log entry that it is provisional until `/mycelium:regulatory-review` confirms.
+- key: b7ed1df603
+  from: xai-check
+  to: regulatory-review
+  kind: pointer
+  says: ✓ Stage 1 (tier classification) — pass (provisional, /mycelium:regulatory-review not run)
+- key: 779464f2eb
+  from: xai-check
+  to: regulatory-review
+  kind: pointer
+  says: Run /mycelium:regulatory-review to confirm the tier is canonical, then re-run /mycelium:xai-check after remediation.
+- key: f1467358f9
+  from: xai-check
+  to: regulatory-review
+  kind: promise
+  kept_by: This is where `/mycelium:xai-check` and the Explainability gate read it.
+  says: '- **Upstream:** `/mycelium:regulatory-review` is canonical for tier classification; this skill consumes its output. G-S7 (disclose AI) and G'
+- key: c9b71b7a7d
+  from: xai-check
+  to: security-review
+  kind: pointer
+  says: '- **Sibling:** `/mycelium:security-review` covers OWASP. Phase 2.3 will add explanation-attack threats to `threat-model.yml` — until then, e'
+- key: 8260df1a0c
+  from: xai-check
+  to: definition-of-done
+  kind: open_promise
+  owed: definition-of-done would have to read the Gate 13 (xai-check) verdict and make it a done criterion for AI features; its files mention neither Gate 13 nor xai-check.
+  says: '- **Downstream:** `/mycelium:definition-of-done` (AI-aware DoD, Phase 2.2) consumes Gate 13 verdicts.'

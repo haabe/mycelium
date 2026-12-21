@@ -5,7 +5,7 @@
 
 ## The Principle
 
-The framework does **not** know the user's language, purpose, dev-loop preferences, machine constraints, or pre-existing toolchain opinions. Therefore the framework **never auto-installs tools, never selects rulesets on the user's behalf, never prescribes a stack-default**. All adoption is per-tool, per-consent. See founder rationale in auto-memory `feedback-jit-nudge-not-push` (2026-05-26).
+The framework does **not** know the user's language, purpose, dev-loop preferences, machine constraints, or pre-existing toolchain opinions. Therefore the framework **never auto-installs tools, never selects rulesets on the user's behalf, never prescribes a stack-default**. All adoption is per-tool, per-consent. Founder principle, 2026-05-26.
 
 The framework's job is to make the right tool visible at the right moment, then ask.
 
