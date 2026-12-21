@@ -311,7 +311,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_citations.py" --project-dir .
      streaks at or past the mute threshold and the clear rate of anything that has fired more than
      five times; cite these numbers under Measurement in `/bvssh-check`, which rated that dimension
      amber three assessments running on advisories nobody counted. A muted advisory is a request for a
-     ruling: `advisory_ledger.py rule --id <id> --ruling keep|fix|drop --note "..."`. A `fix`
+     ruling: `advisory_ledger.py rule --id <id> --ruling keep|fix|drop --note "..."`. Put it to the person with what each ruling does, not as three words: **keep** shows it again from now and starts its count over; **fix** keeps it in front of them until what it reports is no longer true; **drop** means it is never shown again (the report still lists it as dropped). Say which you would choose and why. A `fix`
      ruling keeps the advisory in front of the person until its condition clears, its line then
      reading "you ruled fix on DATE; fix owed" instead of asking for a ruling. The ledger is
      `.claude/state/advisory-ledger.jsonl`, append-only. N/A with no ledger is a project that has not
