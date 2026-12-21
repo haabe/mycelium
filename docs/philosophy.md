@@ -92,7 +92,7 @@ If you read that log and find it thin or vague, the claim falls apart. That is t
 
 Jeff Patton and Marty Cagan separate building to learn from building to earn. Discovery work is built to learn, and you may throw the result away once you have the answer. Delivery work is built to earn, and it has to ship and keep running.
 
-In Mycelium these are two modes, and you never declare them. They are read off what a level has decided. Before it commits to build, it is learning. After, it is earning. Mix the two and you get the worst of both, a fragile prototype the team ends up depending on, or hardened infrastructure built before anyone knew it was the right thing.
+In Mycelium you never declare which one you are doing. It follows the level: the levels that work out what to build are learning, and the levels that build and release it are earning. Mix the two and you get the worst of both, a fragile prototype the team ends up depending on, or hardened infrastructure built before anyone knew it was the right thing.
 
 So the agent is not allowed to build to earn while a level is still learning.
 

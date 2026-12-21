@@ -153,15 +153,12 @@ This deletes your local legacy framework tree and preserves project state. Then 
 
 ### Failure: "no such file or directory" on bash .claude/scripts/upgrade.sh
 
-You don't have a local `upgrade.sh` at all — your install predates the script (very old) or you cloned a v0.20.x+ tree where upstream no longer ships it. Use the agent-driven path (Path A above) instead:
+You don't have a local `upgrade.sh` at all — your install predates the script (very old) or you cloned a v0.20.x+ tree where upstream no longer ships it. The agent-driven path (Path A) does not help here: the skill runs your local `upgrade.sh`, so it does not work without one. Use the manual steps (Path C above), then install the plugin:
 
 ```
 /plugin marketplace add haabe/mycelium
 /plugin install mycelium@haabe-mycelium
-/mycelium:migrate-from-legacy
 ```
-
-The skill detects the install state and walks the migration explicitly. It works without `upgrade.sh` being present locally.
 
 ### Failure: framework files missing after a successful refresh
 
@@ -181,4 +178,4 @@ The transition window closed at the canonical 0.20.0 bump. Fresh installs defaul
 - [`docs/receipts/cases/2026-05-08-bentes-install-model.md`](receipts/cases/2026-05-08-bentes-install-model.md) — the architectural finding that drove the plugin pivot
 - [`AGENTS.md`](../AGENTS.md) — cross-agent install guidance
 - [`/mycelium:migrate-from-legacy`](../plugins/mycelium/skills/migrate-from-legacy/SKILL.md) — the agent-driven migration skill
-- [`plugins/mycelium/scripts/upgrade.sh`](../plugins/mycelium/scripts/upgrade.sh) — the shell script with `--migrate-to-plugin` and `--check-migration` flags
+- [`plugins/mycelium/scripts/upgrade.sh`](../plugins/mycelium/scripts/upgrade.sh) — the legacy upgrade script as the plugin carries it. This copy does not have the `--migrate-to-plugin` and `--check-migration` flags: they are only in a `.claude/scripts/upgrade.sh` that a legacy install left in your project at v0.20.10 or later

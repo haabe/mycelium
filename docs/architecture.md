@@ -21,7 +21,7 @@ A **harness**, in Birgitta Böckeler's sense (`plugins/mycelium/harness/README.m
                                    │ constrained by            │ operates on
                                    ▼                           ▼
              ┌──────── harness (keeps it honest) ────┐   ┌──── canvas (state) ────┐
-             │ 38 guardrails, 3 tiers:               │   │ .claude/canvas/*.yml    │
+             │ guardrails, 3 tiers:                  │   │ .claude/canvas/*.yml    │
              │  BLOCK  → enforced by hooks (compute) │   │ source of truth,        │
              │  REVIEW → gate progression            │   │ committed to git,       │
              │  NUDGE  → advisory (inferential)      │   │ evidence not assumption │
@@ -36,7 +36,7 @@ A **harness**, in Birgitta Böckeler's sense (`plugins/mycelium/harness/README.m
 | Layer | Role | Lives in | Böckeler half |
 |---|---|---|---|
 | **Engine** | Decision logic: diamonds, scales, theory gates, confidence, routing | `plugins/mycelium/engine/` | — |
-| **Harness** | 38 guardrails in three tiers (BLOCK / REVIEW / NUDGE) that keep the agent honest | `plugins/mycelium/harness/` | both |
+| **Harness** | Guardrails in three tiers (BLOCK / REVIEW / NUDGE) that keep the agent honest | `plugins/mycelium/harness/` | both |
 | **Hooks** | Event-fired scripts; computational enforcement of BLOCK-tier guardrails + feedback loops | `plugins/mycelium/hooks/` (`hooks.json`) | computational |
 | **Skills** | 65 skills, invocable as `/mycelium:<name>`, auto-discovered from SKILL.md frontmatter | `plugins/mycelium/skills/` | inferential |
 | **Canvas** | Source-of-truth product **state** (YAML), committed to git | the user's `.claude/canvas/` | — |
@@ -65,7 +65,7 @@ The mechanics behind the "it learns from its own mistakes" claim in [philosophy]
 
 ## Single-team scope
 
-The data model and the orchestration model assume one author, one team, one flow at a time. Team Topologies is present as described content (`/mycelium:team-shape`, the L1 strategy table, `canvas/team-shape.yml`), and nothing else reads what `team-shape.yml` produces.
+The data model and the orchestration model assume one author, one team, one flow at a time. Team Topologies is present as described content (`/mycelium:team-shape`, the L1 strategy table, `canvas/team-shape.yml`), and the only thing that reads what `team-shape.yml` produces is gate 15 (Capacity), a nudge on `release` that never blocks.
 
 A dogfood run on 2026-05-09 had parallel subagents play stream-aligned and platform team members on a shared canvas. Two agents independently found four absences:
 
@@ -103,7 +103,7 @@ The design intent: the always-on surface stays **lean** (the turn-1-and-turn-30 
 
 ## Quality gates (what keeps it consistent)
 
-`tests/validate-template.sh` (structural integrity, 47 checks incl. G-V12 test-coverage of checks, plus ruff/shellcheck/pytest and the bash tests via `tests/bash/run.sh`), `scripts/validate_canvas.py` (schema + trace), `scripts/check_doc_references.py`, `scripts/check_legacy_paths.py`, `scripts/check_theory_fidelity.py`, and a per-file coverage floor. They run in CI (`validate.yml`) and at push-time (the `pre-push` hook). **Dogfood runs from a consumer repo** (mycelium-roadmap), because a framework-repo-only check cannot see delivery/packaging gaps — the lesson behind Check 47 and the consumer-delivery test.
+`tests/validate-template.sh` (structural integrity, numbered checks incl. G-V12 test-coverage of checks, plus ruff/shellcheck/pytest and the bash tests via `tests/bash/run.sh`), `scripts/validate_canvas.py` (schema + trace), `scripts/check_doc_references.py`, `scripts/check_legacy_paths.py`, `scripts/check_theory_fidelity.py`, and a per-file coverage floor. They run in CI (`validate.yml`) and at push-time (the `pre-push` hook). **Dogfood runs from a consumer repo** (mycelium-roadmap), because a framework-repo-only check cannot see delivery/packaging gaps — the lesson behind Check 47 and the consumer-delivery test.
 
 ## Where the canonical detail lives
 

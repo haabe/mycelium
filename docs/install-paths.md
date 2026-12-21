@@ -46,9 +46,9 @@ If you already installed Mycelium via `npx degit` and want to switch to plugin f
 
 The skill walks through detection, plugin verification, the explicit "what will and will not change" preview, the migration script, and verification. Migration is reversible via git (`git reset --hard HEAD` before committing).
 
-Or run the script directly: `bash .claude/scripts/upgrade.sh --migrate-to-plugin`. Use `--check-migration` to see which form your project is on without making changes. Full guide: [migration.md](migration.md).
+Or run the script directly: `bash .claude/scripts/upgrade.sh --migrate-to-plugin`. Use `--check-migration` to see which form your project is on without making changes. Both flags exist only in a `.claude/scripts/upgrade.sh` from v0.20.10 or later that the legacy install left in your project; the copy the plugin carries has neither. Full guide: [migration.md](migration.md).
 
-> **Heads-up if your install is older than v0.20.10**: the `--migrate-to-plugin` flag was added in v0.20.10. If your local `.claude/scripts/upgrade.sh` predates it, the script will treat the flag as a version arg and fail with "Failed to pull upstream. Check version/tag exists: --migrate-to-plugin". Fix: run `bash .claude/scripts/upgrade.sh` (no args) once first to refresh your `upgrade.sh` from upstream main, then re-invoke with the flag. Surfaced during the maintainer's own self-migration on 2026-05-09.
+> **Heads-up if your install is older than v0.20.10**: the `--migrate-to-plugin` flag was added in v0.20.10. If your local `.claude/scripts/upgrade.sh` predates it, the script will treat the flag as a version arg and fail with "Failed to pull upstream. Check version/tag exists: --migrate-to-plugin". Refreshing the script with `bash .claude/scripts/upgrade.sh` (no args) used to fix this and no longer does, because upstream stopped shipping the legacy files. Follow the manual steps instead: [migration.md, Path C](migration.md#path-c-manual). Surfaced during the maintainer's own self-migration on 2026-05-09.
 
 ## Upgrading
 

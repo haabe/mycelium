@@ -4,6 +4,56 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-21.
 
+## v0.339.3 - What the pages said and was not so is corrected, and four kinds of it now fail a test
+
+**2026-12-21.** Wording in 39 skill files and 33 other pages, one schema description, one new
+test file with three data files. No hook or script changes.
+
+- **Where it comes from.** Six reading passes over all 65 skills and the documentation, each told to
+  compare what a page says with the code, the schemas and the other pages. They reported about 150
+  statements that were untrue, stale or contradicted elsewhere. Eighteen were re-checked by hand
+  before anything was changed and all eighteen held.
+- **What was corrected.** Statements that were simply wrong, corrected to what the code and the
+  record show. Among them: the Cursor page said its hooks were equivalent with "no degraded
+  primitives" (they are registered and were never observed running); the opencode page and the setup
+  skill did not say that no gate runs there; three pages named migration flags the shipped
+  `upgrade.sh` does not have, and two recovery routes that no longer work; the migration skill said a
+  builder's own files under `.claude/` survive (ten folders are removed whole); the error-budget
+  formula in `dora-check` had its sign reversed; the plugin's skill index was titled "44" and listed
+  45 of 65 skills; `regulatory.md` said Mycelium is not a regulated AI system while the system card
+  puts it in the limited-risk tier; `PRIVACY.md` now lists Mistral Vibe and two files written outside
+  `.claude/`; three pages now say the secret scan runs at commit only and scans nothing without
+  gitleaks; `nobody-used-it.md` said the author asked people about a file viewer (he ran six made-up
+  users past it and asked no real one).
+- **What was left standing on purpose.** About sixty statements promise something that is not built:
+  a field nothing reads, a skill said to consume another's output, "enforced" where the enforcement
+  is a sentence. Rewording those to match would hide the gap, so they stand until each is built or
+  withdrawn. About forty figures and attributions have no source in this repository and were left as
+  they are; they are not confirmed.
+- **Four kinds now fail a test** (`tests/python/test_claims_resolve.py`):
+  - both skill indexes list exactly the skill folders;
+  - a `/mycelium:` name on a page is a skill, and a documented `MYCELIUM_*` variable is read by code
+    (`tests/fixtures/claims/names.yml` holds nine exemptions, each with its reason);
+  - 29 corrected sentences are recorded in `retired-claims.yml` and may not stand on any page again,
+    so a correction made in one file cannot survive in another;
+  - every line in a skill that names another skill (468 of them) is sorted in `skill-mentions.yml`
+    as a pointer, a promise with the words in the other skill that keep it, or an open promise. A new
+    or reworded line fails until it is sorted; a kept promise fails when the other skill loses the
+    words; the 20 open promises can only go down.
+- **For other builders.** The pages you read before installing are more accurate about what runs on
+  Cursor, Codex and opencode and about what leaves your machine. Nothing a gate does has changed. The
+  tests run in this repository only and add nothing to your project.
+- **Not shown.** That the remaining text is true: the readers were agents, 18 of about 150 findings
+  were re-checked by hand, and pages can be wrong in ways nobody reported. That the sorting of the
+  468 lines is right: four passes sorted them and not every sorting was re-read; a promise sorted as
+  a pointer gets past the test. The Cursor hooks were not run. No figure marked as needing a source
+  was looked up.
+- **Alternatives.** Rewording every unbuilt promise so the pages read true: rejected, because it
+  removes the only record that the thing was meant to exist. A check that every skill named by
+  another names it back: measured, 203 of 289 pairs fail it and nearly all are harmless pointers. A
+  word-matching detector for promise verbs: measured, it caught 3 of 10 known cases. Building the
+  missing mechanisms in this release: each is a design choice of its own.
+
 ## v0.339.2 - A choice put to you says what separates its options, and the harms check asks what a user believes
 
 **2026-12-21.** Wording in one harness page and seven skills, plus one test file. No hook or script changes.

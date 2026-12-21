@@ -63,7 +63,7 @@ Internal docs (`.claude/memory/cluster-instances.md`, `.claude/harness/decision-
 2. **Hedged confidence.** State evidence type behind any claim of effectiveness. "In one outside-user session..." beats "Mycelium reduces wrong-build risk."
 3. **Specifics over abstractions.** Name the project, the commit, the date. Anonymous "users have reported" fails.
 4. **No emojis** outside diagrams. README mermaid diagrams use them as visual hooks; prose does not.
-5. **Anti-promotional on evaluation surfaces.** `evaluate.md`, the README's "Who it's not for": disclose tradeoffs before benefits.
+5. **Anti-promotional on evaluation surfaces.** `evaluate.md`, the README's "When to use something else": disclose tradeoffs before benefits.
 6. **No marketing voice.** No "powerful", "comprehensive", "robust". Show the receipt; let the reader judge.
 7. **Cite the trigger.** When recommending a move, link to the source (decision-log entry, corrections.md row, theory gate, evidence in canvas) — same discipline as agent-side `(per: <source>)` citations in CLAUDE.md.
 

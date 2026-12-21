@@ -23,8 +23,7 @@ Pre-shipped catalogs would couple Mycelium to the assumptions of whatever was po
 Runs at the start of a delivery diamond. Auto-detects the stack:
 
 - Reads package manifests
-- Reads `language` field in `purpose.yml` if set
-- Falls back to git history (most-recent file types)
+- Reads config files and CI definitions
 - Asks the user only when it cannot disambiguate
 
 Generates:
@@ -60,7 +59,7 @@ The framework's L4–L5 work is product-type-aware:
 - **ai_tool**: APEX-shaped DORA + xai-check + system card requirements
 - **service_offering**: Downe's 15 service principles weight, service blueprint, customer journey
 
-The detector classifies once at L4 entry; the user can override. Subsequent L4–L5 gates check the right things for that type.
+`/interview` records the product type on the L0 diamond and child diamonds inherit it; the user can override. Subsequent L4–L5 gates check the right things for that type.
 
 ## Why this is non-negotiable for Mycelium
 

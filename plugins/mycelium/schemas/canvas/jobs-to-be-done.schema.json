@@ -43,7 +43,7 @@
           "social": {"type": "string"},
           "validation_status_per_dimension": {
             "type": "object",
-            "description": "Per-dimension backing audit per Christensen tripartite (functional/emotional/social each need backing). Optional but encouraged when provenance.confidence is heterogeneous across dimensions. Closes a known schema-discipline divergence (cluster instance 8, see engine/consistency-check-spec.md). Aggregate provenance.confidence remains the single number used by gates and threshold calculations; this block is for legibility, not gate computation.",
+            "description": "Per-dimension backing audit per Christensen's three dimensions (functional/emotional/social each need backing). Optional but encouraged when provenance.confidence is heterogeneous across dimensions. Closes a known schema-discipline divergence (cluster instance 8, see engine/consistency-check-spec.md). Aggregate provenance.confidence remains the single number used by gates and threshold calculations; this block is for legibility, not gate computation.",
             "properties": {
               "functional": {"$ref": "#/$defs/dimension_status"},
               "emotional": {"$ref": "#/$defs/dimension_status"},

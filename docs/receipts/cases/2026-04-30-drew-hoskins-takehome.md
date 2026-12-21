@@ -25,7 +25,7 @@ Apr 30 commits [`41d957c`](https://github.com/haabe/mycelium/commit/41d957c) + [
 
 | What the session surfaced | What now exists in Mycelium |
 |---|---|
-| `/interview` ceremony consumed the whole session before delivery began | `/interview` Phase 0 selects <8h inline / 8-48h sprint / 48h+ full path |
+| `/interview` ceremony consumed the whole session before delivery began | `/interview` Phase 0 selects <8h inline / 8-48h sprint / 48h+ full path (**since removed**, replaced by canvas-state detection) |
 | Mycelium structure abandoned for 75% of session after onboarding | Lightweight discovery-to-delivery continuation mode (partial fix; full lightweight-gates work still in progress) |
 | Agent over-scoped before learning user's time budget | Constraint-first preflight: ask time budget BEFORE proposing scope |
 | Documentation annotated to pass eval rather than fix the data | "Eval Overfitting" anti-pattern in `anti-patterns.md` |
