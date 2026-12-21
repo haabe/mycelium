@@ -2,7 +2,56 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-17.
+**Last updated**: 2026-12-21.
+
+## v0.339.2 - A choice put to you says what separates its options, and the harms check asks what a user believes
+
+**2026-12-21.** Wording in one harness page and seven skills, plus one test file. No hook or script changes.
+
+- **Where it comes from.** An NN/g podcast episode (Tanner Kohler with Therese Fessenden, "Find the
+  Sludge: Designing Easier Decisions", 2026-12-18) and Kohler's article "Clean the Sludge from
+  Decision-Making Workflows". Their point: a choice is hard because of how many options it has, and
+  also because of how alike the options look, how many choices come in a row, and whether the person
+  has met the decision before and has criteria for it. The 70-page report behind both was not read.
+- **What Mycelium had.** A rule on how many options to put (recommend one, at most three more). That
+  each option should say what it does was required in four skills (`setup`, `interview`, `ice-score`,
+  `assumption-test`) and nowhere in general. All skills, the engine, the harness and the hooks were read
+  against the episode's list before anything was changed.
+- **The general rule now covers it.** `harness/design-principles.md` has a bullet after Hick's Law:
+  say what separates the options, one line each in the person's words; a word of Mycelium's own in a
+  question carries its plain meaning beside it; help for a first-time reader goes after the question,
+  where a practised reader can skip it.
+- **A muted advisory is put with what each ruling does.** `canvas-health` told the agent to ask for
+  `keep`, `fix` or `drop` and explained one of the three. It now explains all three and asks the agent
+  to say which it would choose.
+- **Four prompts reworded.** `log-evidence` asked "which fits?" in a sentence about "the symmetric
+  drift of `8c(b)`"; `metrics-pull` asked about an inference that is "consistency-only per Technique
+  4"; `retrospective` told the person "this is a Check 38 violation"; `import` told the agent to ask
+  the person for `does_not_reproduce`, `decision_class` and `test_weight`. All four are now in plain
+  words. In `import` the agent drafts the three fields and the person confirms them, which is what
+  `assumption-test` already said about the same fields. Cancel-or-reschedule in `log-evidence` now says
+  what each does.
+- **The harms check no longer stops at the list.** Section 1 was eight named patterns and "any hit".
+  A design can mislead with none of them. It now also asks, for each step where a person commits
+  (pays, subscribes, consents, cancels): what would a first-time user believe happens here, and what
+  happens later that they would not expect? A gap that would leave them feeling tricked counts as a
+  hit. The skill says that this is the builder's reading and that only users can say what they believed.
+- **It has a reader.** `framework-health` step 4e, which already read skill templates for an option
+  list with no recommendation, now also reads them for options given as labels only.
+- **For other builders.** Someone building a booking app with a free trial gets asked what a customer
+  thinks "start free" means before the card is charged. Someone importing notes for a shift-swap tool
+  is shown a draft in plain words and is not asked for a `decision_class`.
+- **Not shown.** No session is on record where a builder chose wrongly because options were unclear,
+  and none where the harms check passed a design that later surprised someone. The change rests on the
+  source and on Mycelium's own plain-language rule, not on a measured failure.
+- **Alternatives.** Rewriting each of the thirty-odd questions in the skills that give options without
+  saying what they do was put off: the general rule and the audit reach them, and rewriting them all at
+  once could not be checked. Changing the lines the scripts print for a muted advisory and for the next
+  item was put off for the same reason, and because tests read those lines. A separate first-time mode
+  with longer explanations was rejected: the source says practised people do not want to be slowed
+  down, and one skippable line serves both. Counting how many questions are put to a person in one run,
+  and cutting the fourteen a diamond's close asks as written, was left out: it is a choice between
+  designs, and nothing yet measures whether the number is a problem.
 
 ## v0.339.1 - The plugin README says what is sent out, and that the agent can start it
 
