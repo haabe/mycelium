@@ -40,6 +40,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _state_dir
+import _yaml_load  # one loader for every YAML read (v0.339.5)
 
 #: Canvas files that carry `cynefin_domain` per the shipped schemas.
 CANVAS = ("opportunities.yml", "services.yml")
@@ -125,7 +126,7 @@ def collect(root: Path) -> list:
         if not path.exists():
             continue
         try:
-            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+            doc = _yaml_load.safe_load(path.read_text(encoding="utf-8"))
         except yaml.YAMLError:
             continue
         _walk(doc, name, found)

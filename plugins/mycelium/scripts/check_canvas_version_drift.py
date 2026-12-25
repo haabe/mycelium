@@ -36,8 +36,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
-    import yaml
+    import _yaml_load  # one loader for every YAML read (v0.339.5); it imports PyYAML
 except ImportError:  # pragma: no cover - environment guard
     print("SKIP:pyyaml unavailable", file=sys.stderr)
     sys.exit(3)
@@ -74,7 +75,7 @@ def scan(root: Path, installed: str) -> list[dict]:
     findings = []
     for f in sorted((root / ".claude" / "canvas").glob("*.yml")):
         try:
-            doc = yaml.safe_load(f.read_text()) or {}
+            doc = _yaml_load.safe_load(f.read_text()) or {}
         except Exception as exc:  # noqa: BLE001 — an unparseable canvas is another check's job
             # Not silent: say which file was skipped and why. A version check that
             # quietly skips files would report OK over a corpus it never read.

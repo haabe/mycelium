@@ -31,6 +31,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # one loader for every YAML read (v0.339.5)
+
 _TERMINAL = re.compile(
     r"^(shipped|launched|launch-validated|discarded|killed|archived|validated|rejected|not-built)",
     re.IGNORECASE)
@@ -40,7 +43,7 @@ _CLOSED_STATES = {"complete", "completed", "killed", "parked", "archived", "reta
 
 def _load(path: Path):
     try:
-        return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        return _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError):
         return {}
 

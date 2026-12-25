@@ -35,6 +35,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # one loader for every YAML read (v0.339.5)
+
 #: Depth ceiling walking a canvas. Finite so pathological nesting cannot hang the gate.
 _MAX_DEPTH = 12
 
@@ -137,7 +140,7 @@ def scan(canvas_dir: Path):
 
     for path in sorted(canvas_dir.glob("*.yml")):
         try:
-            walk(yaml.safe_load(path.read_text()), path.stem)
+            walk(_yaml_load.safe_load(path.read_text()), path.stem)
         except (yaml.YAMLError, OSError):
             continue  # parse failures belong to validate_canvas
     return measured, unmeasured, na
@@ -162,7 +165,7 @@ def scan_freshness(canvas_dir: Path, today: datetime.date, stale_days: int):
 
     for path in sorted(canvas_dir.glob("*.yml")):
         try:
-            walk(yaml.safe_load(path.read_text()), path.stem)
+            walk(_yaml_load.safe_load(path.read_text()), path.stem)
         except (yaml.YAMLError, OSError):
             continue
     return fresh, stale, undated
@@ -181,7 +184,7 @@ def overdue_root_reviews(canvas_dir: Path, today: datetime.date):
     if not path.exists():
         return overdue, pending
     try:
-        data = yaml.safe_load(path.read_text()) or {}
+        data = _yaml_load.safe_load(path.read_text()) or {}
     except (yaml.YAMLError, OSError):
         return overdue, pending
     for root in (data.get("desired_outcomes") or []) if isinstance(data, dict) else []:

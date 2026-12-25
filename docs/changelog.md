@@ -4,6 +4,51 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-25.
 
+## v0.339.5 - YAML is read one way everywhere in the plugin
+
+**2026-12-25.** 22 scripts, two hooks, the hook prelude and the inline-code runner changed; one
+test file widened from 5 tests to 18.
+
+- **Where it comes from.** 0.339.4 moved the scripts a hook runs onto `scripts/_yaml_load.py`
+  and stopped there. That left three ways to read YAML in one plugin: 31 scripts on the helper,
+  22 scripts with 30 direct calls of `yaml.safe_load`, and in `session-start.sh` and
+  `stop-check.sh` 11 inline copies of a third form, which had no second parse on an error, and
+  one direct call. The test held
+  only the scripts a hook reaches, so nothing kept the three from drifting apart.
+- **What changed.** Every script calls `_yaml_load.safe_load`. Inline Python in a hook does the
+  same with `import _yaml_load`: `scripts/_safe_c.py`, which runs every inline block, offers
+  that one module by name and loads it at the first call, so the scripts folder stays off the
+  import path and inline code that reads no YAML does not import PyYAML. The broken-diamonds
+  check at session start moved too; the helper parses a broken document a second time with the
+  Python parser, so the message it prints is the same.
+- **One table where there were two.** `session-start.sh` and `stop-check.sh` each carried the
+  same inline Python and the same case statement mapping a product type to its metrics canvas.
+  It is now `mycelium_metrics_canvas` in `scripts/_hook_prelude.sh`, which both hooks already
+  source. A new product type is added in one place.
+- **Found by the widened test.** `check_wiring_contract.py` imported a sibling module nine
+  lines above the line that puts its folder on the import path. Run by a person or a skill it
+  worked, because Python adds the folder itself; with `PYTHONSAFEPATH=1`, which is how a hook
+  runs Python, it stopped with `ModuleNotFoundError`. No hook runs it today. The path line now
+  stands first.
+- **Checked.** Session start (both parts) and the turn-end check were run from released 0.339.4
+  and from this change on fresh copies of one real project record: the printed text is
+  identical, and the two state files session start writes hold the same values. Time is
+  unchanged (2.5 s and 2.3 s waited on, 9.5 s and 9.3 s in the background; one run each).
+- **What keeps it so.** `test_hook_paths_read_yaml_with_the_fast_parser.py` now reads every
+  script and every shell file in the plugin: a direct call of PyYAML's loader fails, in any of
+  the three forms, with two named exceptions and their reasons. Every script that imports the
+  helper as it loads is loaded by path with its folder off the import path, which is the
+  mistake that opened the build gate twice during 0.339.4. Inline code gets the helper and
+  nothing else from the folder. Each product type gives its canvas, and the table may stand in
+  one shell file only. Each of five deliberate breaks made the test fail.
+- **What this does not do.** `autonomous_evidence_guard.py` still calls `yaml.safe_load_all`
+  for a file of several documents; the helper has no such function and one caller did not
+  earn one. The line that puts a script's folder on the import path is written in 77 scripts,
+  16 more than before: it is what makes a shared module reachable, so it cannot itself be
+  shared. The `_load`, `_walk` and `_git` helpers that several scripts each define were read
+  for 0.339.4 and left: their copies differ in what they do on an error. Inline Python is still started on 62 lines
+  of the shell hooks, and no large file is split.
+
 ## v0.339.4 - Session start no longer waits on the YAML parser, and a check that crashes refuses
 
 **2026-12-25.** One new helper script, 31 scripts and five hooks changed, four new test files.

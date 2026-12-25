@@ -39,7 +39,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import yaml
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # one loader for every YAML read (v0.339.5)
 
 #: Every gate name the framework defines, in the key form `required_theory_gates` uses.
 GATE_KEYS = {
@@ -103,7 +104,7 @@ def _gates_on(line: str) -> set[str]:
 
 def machinery(root: Path) -> dict[str, set[str]]:
     path = root / "plugins" / "mycelium" / "engine" / "confidence-thresholds.yml"
-    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    doc = _yaml_load.safe_load(path.read_text(encoding="utf-8"))
     return {s: set(v["required_theory_gates"]) for s, v in doc["scales"].items()}
 
 

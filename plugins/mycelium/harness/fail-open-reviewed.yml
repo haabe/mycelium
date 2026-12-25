@@ -136,12 +136,14 @@ reviewed:
     separately from open/shipped/LANDED/REGRESSED. Verified against the live registry:
     39 candidates, 11 unverifiable, reported in their own bucket.
 
-- id: check_climatic_predictions.py@ca3ae8feb3
+- id: check_climatic_predictions.py@df9216f860
   verdict: accepted
   reason: >-
     Returns `([], False, "PyYAML unavailable")`. The middle element is an explicit
     "did we actually look", and the string is the reason. An optional dependency being
-    absent is reported, not treated as a clean scan.
+    absent is reported, not treated as a clean scan. Re-keyed in v0.339.5 (was
+    @ca3ae8feb3): the import above it is now `_yaml_load`, which imports PyYAML, and the
+    line below it calls the helper; the handler and what it returns are unchanged.
 
 - id: check_climatic_predictions.py@186f76e55f
   verdict: accepted

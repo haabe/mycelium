@@ -47,6 +47,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _state_dir
+import _yaml_load  # one loader for every YAML read (v0.339.5)
 
 #: A field whose NAME asserts something the machine could check: a date, a bar, a gate, a
 #: state. Deliberately name-based — this runs over schemas, which carry no semantics.
@@ -160,7 +161,7 @@ def scan(root: Path) -> tuple[list[tuple[str, list[str], list[str]]], dict]:
     reg_path = root / "harness" / "field-consumers.yml"
     registry = {}
     if reg_path.exists():
-        doc = yaml.safe_load(reg_path.read_text()) or {}
+        doc = _yaml_load.safe_load(reg_path.read_text()) or {}
         for entry in doc.get("reviewed") or []:
             if isinstance(entry, dict) and entry.get("field"):
                 registry[entry["field"]] = entry
@@ -173,7 +174,7 @@ def _existing_names(root: Path, canvas_dir: str | None) -> set[str]:
     if canvas_dir:
         for path in sorted(Path(canvas_dir).glob("*.yml")):
             try:
-                _yaml_keys(yaml.safe_load(path.read_text()), names)
+                _yaml_keys(_yaml_load.safe_load(path.read_text()), names)
             except (yaml.YAMLError, OSError):
                 continue
     return names
@@ -239,7 +240,7 @@ def live_canvas_fields(canvas_dir: Path, root: Path) -> list[tuple[str, int, lis
     counts: Counter[str] = Counter()
     for path in sorted(canvas_dir.glob("*.yml")):
         try:
-            _count_keys(yaml.safe_load(path.read_text()), counts)
+            _count_keys(_yaml_load.safe_load(path.read_text()), counts)
         except (yaml.YAMLError, OSError):
             continue
     corpora = _corpora(root)
@@ -286,7 +287,7 @@ def _run_live(root: Path, canvas_dir: Path, write_baseline: bool, strict: bool) 
         return 0
     baseline = set()
     if base_path.exists():
-        doc = yaml.safe_load(base_path.read_text()) or {}
+        doc = _yaml_load.safe_load(base_path.read_text()) or {}
         baseline = set(doc.get("fields") or [])
     unwired = [(n, u) for n, u, kinds in rows if not kinds]
     new = [(n, u) for n, u in unwired if n not in baseline]

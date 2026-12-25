@@ -46,6 +46,8 @@ import datetime as _dt
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 # The five patterns the Climate step enumerates. Kept here so the coverage report
 # names a pattern that produced nothing — an unused pattern is one nobody applied,
 # not one that had nothing to say.
@@ -85,11 +87,12 @@ def _load_predictions(landscape: Path) -> tuple[list[dict], bool, str | None]:
     if not landscape.is_file():
         return [], False, f"no landscape.yml at {landscape} — nothing to check"
     try:
-        import yaml  # noqa: PLC0415 — optional dep; absence must not crash the check
+        # Raises ImportError without PyYAML, as `import yaml` did: the helper imports it.
+        import _yaml_load  # noqa: PLC0415 — optional dep; absence must not crash the check
     except ImportError:
         return [], False, "PyYAML unavailable"
     try:
-        data = yaml.safe_load(landscape.read_text()) or {}
+        data = _yaml_load.safe_load(landscape.read_text()) or {}
     except Exception as exc:  # noqa: BLE001 — any parse failure is UNKNOWN, not clean
         return [], False, f"could not parse {landscape.name}: {exc}"
     if not isinstance(data, dict):

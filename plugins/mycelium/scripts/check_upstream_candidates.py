@@ -39,7 +39,8 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # one loader for every YAML read (v0.339.5)
 
 LANDED = "LANDED"
 REGRESSED = "REGRESSED"
@@ -254,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
     if not reg_path.exists():
         print(f"ERROR: registry not found at {reg_path}", file=sys.stderr)
         return 2
-    registry = yaml.safe_load(reg_path.read_text()) or {}
+    registry = _yaml_load.safe_load(reg_path.read_text()) or {}
     entries = registry.get("candidates") or []
 
     # THE DIFFERENT-BUILDER TEST (engine/agent-operating-contract.md, founder ruling

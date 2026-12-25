@@ -67,7 +67,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
+    import _yaml_load  # one loader for every YAML read (v0.339.5)
     import yaml
 except ImportError:  # pragma: no cover - dependency is framework-wide
     print("check_surface_registry: PyYAML is required", file=sys.stderr)
@@ -82,7 +84,7 @@ def load_registry(plugin_root: Path):
     if not path.is_file():
         return None
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = _yaml_load.safe_load(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         raise RuntimeError(f"{REGISTRY_REL} is not parseable YAML: {exc}") from exc
     if not isinstance(data, dict):

@@ -34,6 +34,9 @@ import sys
 
 import yaml
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _yaml_load  # one loader for every YAML read (v0.339.5)
+
 ROOTS = [".claude/canvas", ".claude/diamonds", ".claude/harness"]
 # Consumer-relative by design: this runs in the USER's project, where canvas
 # state lives under .claude/. --root repoints the scan for a caller that runs
@@ -69,7 +72,7 @@ def walk(node, path, out):
 def check(path):
     problems = []
     try:
-        doc = yaml.safe_load(pathlib.Path(path).read_text())
+        doc = _yaml_load.safe_load(pathlib.Path(path).read_text())
     except yaml.YAMLError as e:
         return [f"{path}: unparseable ({e.__class__.__name__})"]
     logs = []
