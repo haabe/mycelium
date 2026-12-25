@@ -240,3 +240,60 @@ def test_the_product_type_table_lives_in_one_shell_file():
     assert holders == ["_hook_prelude.sh"], (
         f"{holders}: the product-type-to-canvas table is `mycelium_metrics_canvas` in "
         "scripts/_hook_prelude.sh. Call it; do not copy it into a hook.")
+
+
+# -- the runner itself, in this process, so the coverage floor measures it --------------------
+
+def _runner(monkeypatch):
+    """`_safe_c.py` loaded by path, with this process's path and module table put back after."""
+    import importlib.util
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    monkeypatch.setattr(sys, "argv", list(sys.argv))
+    for name in ("_yaml_load", "_safe_c_under_test"):
+        # setitem records what was there (or that nothing was), so whatever a test leaves
+        # under the name is undone afterwards; the pop then gives the test a clean start.
+        monkeypatch.setitem(sys.modules, name, None)
+        sys.modules.pop(name)
+    spec = importlib.util.spec_from_file_location("_safe_c_under_test", SCRIPTS / "_safe_c.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_offered_helper_loads_the_real_one_at_the_first_read(monkeypatch):
+    runner = _runner(monkeypatch)
+    runner._offer_yaml_loader()
+    offered = sys.modules["_yaml_load"]
+    assert not hasattr(offered, "__file__")  # the stand-in, not the file
+    first = offered.safe_load
+    assert offered.safe_load("a: [1, 2]\n") == {"a": [1, 2]}
+    assert offered.safe_load is not first  # replaced by the real function
+    assert offered.safe_load("b: 3\n") == {"b": 3}
+    with pytest.raises(yaml.YAMLError):
+        offered.safe_load('a: "unclosed\n')
+
+
+def test_a_helper_already_loaded_is_left_alone(monkeypatch):
+    runner = _runner(monkeypatch)
+    marker = object()
+    monkeypatch.setitem(sys.modules, "_yaml_load", marker)
+    runner._offer_yaml_loader()
+    assert sys.modules["_yaml_load"] is marker
+
+
+def test_the_runner_runs_the_code_with_the_helper_and_the_arguments(monkeypatch, tmp_path, capsys):
+    runner = _runner(monkeypatch)
+    doc = tmp_path / "d.yml"
+    doc.write_text("k: v\n", encoding="utf-8")
+    code = "import sys, _yaml_load\nprint(sys.argv[0], _yaml_load.safe_load(open(sys.argv[1])))\n"
+    monkeypatch.setattr(sys, "argv", ["_safe_c.py", code, str(doc)])
+    runner.main()
+    assert capsys.readouterr().out.strip() == "-c {'k': 'v'}"
+
+
+def test_the_runner_refuses_when_no_code_is_given(monkeypatch):
+    runner = _runner(monkeypatch)
+    monkeypatch.setattr(sys, "argv", ["_safe_c.py"])
+    with pytest.raises(SystemExit) as stop:
+        runner.main()
+    assert stop.value.code == 2

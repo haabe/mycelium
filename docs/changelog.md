@@ -7,7 +7,7 @@
 ## v0.339.5 - YAML is read one way everywhere in the plugin
 
 **2026-12-25.** 22 scripts, two hooks, the hook prelude and the inline-code runner changed; one
-test file widened from 5 tests to 18.
+test file widened from 5 tests to 22.
 
 - **Where it comes from.** 0.339.4 moved the scripts a hook runs onto `scripts/_yaml_load.py`
   and stopped there. That left three ways to read YAML in one plugin: 31 scripts on the helper,
