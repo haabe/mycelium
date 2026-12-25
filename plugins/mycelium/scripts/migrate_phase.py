@@ -36,6 +36,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
 import scale_locks as sl  # where a diamond is, and the lock that judges the result
 from safe_replace import write_checked  # parse-before-write for canvas text edits
 
@@ -198,7 +199,7 @@ def _as_recorded(text: str) -> str:
     against this, so what they check is that it moves nothing; against the file as read since the
     phase was retired, every unmigrated diamond is in discover and the migration would read as a
     set of forward moves."""
-    doc = yaml.safe_load(text) or {}
+    doc = _yaml_load.safe_load(text) or {}
     for key in _LISTS:
         for d in doc.get(key) or []:
             if isinstance(d, dict) and not sl.decisions_of(d):
@@ -229,7 +230,7 @@ def main(argv=None) -> int:
     path = root / ".claude" / "diamonds" / "active.yml"
     try:
         before = path.read_text(encoding="utf-8")
-        doc = yaml.safe_load(before) or {}
+        doc = _yaml_load.safe_load(before) or {}
     except (OSError, yaml.YAMLError) as e:
         print(f"migrate_phase: cannot read {path}: {e}")
         return 2

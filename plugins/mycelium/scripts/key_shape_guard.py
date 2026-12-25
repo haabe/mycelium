@@ -65,6 +65,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
 from absence_claim_guard import _log, _payload_text
 from check_key_shape import carries_date_or_id, stem_of
 
@@ -131,7 +132,7 @@ def keys_in(text: str) -> list[str]:
 def _file_spellings(path: str) -> dict[str, set[str]]:
     """stem -> spellings already in the target file; empty when unreadable or unparseable."""
     try:
-        doc = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        doc = _yaml_load.safe_load(Path(path).read_text(encoding="utf-8"))
     except Exception:                      # noqa: BLE001 — a missing/unparseable target has no collisions
         return {}
     out: dict[str, set[str]] = {}
@@ -262,11 +263,11 @@ def provenance_findings(before: str, after: str) -> list[str]:
     """One line per provenance block short of classes that `after` holds and `before` did not
     (as the same sources and classes). Empty when `after` does not parse."""
     try:
-        doc = yaml.safe_load(after)
+        doc = _yaml_load.safe_load(after)
     except yaml.YAMLError:
         return []  # the session-start sweep reads the file once it parses
     try:
-        had = {sig for _, sig, _, _ in _blocks(yaml.safe_load(before) if before else None)}
+        had = {sig for _, sig, _, _ in _blocks(_yaml_load.safe_load(before) if before else None)}
     except yaml.YAMLError:
         had = set()
     return [f"{ident}: {n_src} evidence_sources, {n_cls} source_classes"

@@ -47,6 +47,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _corrections_lib
 import _state_dir
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
 
 SCHEDULE = Path(__file__).resolve().parent.parent / "engine" / "review-schedule.yml"
 RUNS_REL = ".claude/harness/review-runs.jsonl"
@@ -66,7 +67,7 @@ def _date(text) -> _dt.date | None:
 
 def load_schedule(path: Path) -> tuple[list[dict], str | None]:
     try:
-        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        doc = _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError) as exc:
         return [], f"{path}: {exc}"
     reviews = doc.get("reviews") if isinstance(doc, dict) else None
@@ -141,7 +142,7 @@ def oldest_diamond(root: Path) -> tuple[_dt.date | None, str | None]:
     if not path.is_file():
         return None, None
     try:
-        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        doc = _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError) as exc:
         return None, f"{path}: {exc}"
     if not isinstance(doc, dict):

@@ -216,7 +216,7 @@ if [ -f "$BVSSH_CANVAS" ]; then
 import yaml, sys
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.safe_load(f) or {}
+    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
   last = data.get('last_assessed')
   print(last if last else 'never')
 except Exception: print('never')
@@ -841,7 +841,7 @@ PRODUCT_TYPE=$(python3 -c "
 import yaml, sys
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.safe_load(f) or {}
+    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
   pt = None
   for d in (data.get('active_diamonds') or []):
     if d.get('product_type'):
@@ -875,7 +875,7 @@ if [ -f "$METRICS_CANVAS" ]; then
 import yaml, sys
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.safe_load(f) or {}
+    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
   last = data.get('last_measured')
   print(last if last else 'never')
 except Exception: print('never')
@@ -962,7 +962,7 @@ def scan(obj):
 for f in glob.glob(os.path.join(canvas_dir, '*.yml')):
     try:
         with open(f) as fh:
-            data = yaml.safe_load(fh)
+            data = yaml.load(fh, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
             if data:
                 scan(data)
     except Exception:
@@ -988,7 +988,7 @@ import yaml, sys, re
 from datetime import date, datetime
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.safe_load(f) or {}
+    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
   pending = data.get('pending_tasks', [])
   # Count by status, not raw list length: completed/abandoned/stalled are terminal
   # and must not inflate the 'open work' signal (corrections.md 2026-05-28 canvas-drift).
@@ -1341,7 +1341,7 @@ if [ -f "$PROJECT_DIR/.claude/diamonds/active.yml" ]; then
 import yaml, sys, os
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.safe_load(f) or {}
+    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
   # A PARKED DIAMOND IS NOT MISSING ITS BAR (v0.328.6). This check kept its own two-state copy
   # ({archived, killed}) of the closed set scale_locks.CLOSED names, so a diamond parked to wait for
   # evidence was reported on every session start, and the agent put the founder a question he had
@@ -1404,13 +1404,15 @@ def lag_days(ca):
     n = int(m.group(1)); return n*7 if m.group(2)=='w' else n
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.safe_load(f) or {}
+    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
   overdue, no_measure, no_ts = [], [], []
   # Completed diamonds live in active_diamonds with a close decision, or in completed_diamonds
   # (v0.289.0: the dogfood project keeps them there, and this check never saw them).
   import os
   # Beside this hook, never a relative folder: with CLAUDE_PLUGIN_ROOT unset the old line put
-  # `scripts` in the PROJECT on the path and imported `scale_locks` from it (v0.322.4).
+  # the scripts folder in the PROJECT on the path and imported scale_locks from it (v0.322.4). No
+  # backticks in this comment: it sits in a double-quoted shell string, where the shell ran the
+  # two words as commands at every session start and turn end until 0.339.4.
   sys.path.insert(0, os.path.join(os.environ.get('_MYCELIUM_ROOT') or '/nonexistent', 'scripts'))
   try:
     from scale_locks import phase_of  # where a diamond is, from its decisions (v0.305.0)
@@ -1511,7 +1513,7 @@ if [ -d "$PROJECT_DIR/.claude/diamonds" ] && [ -f "$_HI_PY" ] \
    && ! python3 "$_HI_PY" --project-dir "$PROJECT_DIR" --purpose-state 2>/dev/null; then
   _INTERVIEW_WIP="$PROJECT_DIR/.claude/state/interview-in-progress.md"
   if [ -f "$_INTERVIEW_WIP" ] \
-     || python3 "$_HI_PY" --project-dir "$PROJECT_DIR" --discovery-state 2>/dev/null; then
+     || python3 "$_HI_PY" --project-dir "$PROJECT_DIR" --discovery-state >/dev/null 2>&1; then
     REMINDERS="${REMINDERS}
 UNFINISHED DISCOVERY: /mycelium:start was begun here but no purpose was written (purpose.yml has no statement)$( [ -f "$_INTERVIEW_WIP" ] && printf ', and the answers so far are saved in .claude/state/interview-in-progress.md' ). Work opened since then has no purpose to answer to.
 

@@ -115,6 +115,9 @@ except ImportError:  # pragma: no cover - dependency is framework-wide
     print("check_leaf_lifecycle: PyYAML is required", file=sys.stderr)
     sys.exit(2)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
+
 # Shipped-variants observed in the wild. Substring match on purpose: the canvas
 # carries `shipped`, `partially_shipped`, `shipped-in-a-different-form` and
 # `SHIPPED-BEFORE-SCORING`, and an exact-match list would silently miss the next
@@ -140,7 +143,7 @@ def _load_opportunities(project_dir: Path):
     if not path.is_file():
         return None
     try:
-        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        doc = _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
     except yaml.YAMLError as exc:
         raise RuntimeError(f"opportunities.yml is not parseable: {exc}") from exc
     if not isinstance(doc, dict):

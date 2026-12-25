@@ -59,6 +59,7 @@ _FORBIDDEN_VALUES = {
 }
 
 try:
+    import _yaml_load  # the C parser when PyYAML has one (0.339.4)
     import yaml as _yaml
 except ImportError:  # spoken below: the regex fallback names itself in the deny reason
     _yaml = None
@@ -71,7 +72,7 @@ def truthy(value):
 def _autonomous_in_text(text: str) -> bool:
     if _yaml is not None:
         try:
-            doc = _yaml.safe_load(text)
+            doc = _yaml_load.safe_load(text)
             if isinstance(doc, dict):
                 return truthy(doc.get("autonomous", False))
         except _yaml.YAMLError:

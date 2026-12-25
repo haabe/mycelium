@@ -43,12 +43,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
+    import _yaml_load  # the C parser when PyYAML has one (0.339.4)
     import yaml
 except ImportError:  # spoken by _fired_proposals: fired proposals are then reported as unread
     yaml = None
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _hook_input
 import _state_dir
 
@@ -337,7 +338,7 @@ def _fired_proposals(root: Path) -> tuple[list[dict], str]:
     if yaml is None:
         return [], "PyYAML unavailable; fired closing-path proposals unread"
     try:
-        doc = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        doc = _yaml_load.safe_load(p.read_text(encoding="utf-8")) or {}
     except (yaml.YAMLError, OSError) as e:
         return [], f"diamonds/active.yml unreadable ({type(e).__name__}); fired proposals unread"
     out = [
@@ -482,7 +483,7 @@ def _unassessed(root: Path, today: str) -> list[dict]:
     if yaml is None or not p.exists():
         return []
     try:
-        doc = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        doc = _yaml_load.safe_load(p.read_text(encoding="utf-8")) or {}
     except (yaml.YAMLError, OSError):
         return []  # SPEAKS: _fired_proposals reads the same file and reports it unreadable
     newest = _newest_evidence(root)
@@ -655,7 +656,7 @@ def _door_item(root: Path, today: str, st: dict) -> dict | None:
     if sl is None or yaml is None or not p.exists():
         return None
     try:
-        doc = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        doc = _yaml_load.safe_load(p.read_text(encoding="utf-8")) or {}
         active = [d for d in doc.get("active_diamonds") or []
                   if isinstance(d, dict) and d.get("id") and not _state_closed(d)]
         past = [d for k in ("completed_diamonds", "archived_diamonds") for d in doc.get(k) or []
@@ -813,7 +814,7 @@ def _front_matter(path: Path) -> dict:
     _, _, rest = text.partition("---")
     header, sep, _ = rest.partition("---")
     try:
-        data = yaml.safe_load(header) if sep else None
+        data = _yaml_load.safe_load(header) if sep else None
     except yaml.YAMLError:
         return {}
     return data if isinstance(data, dict) else {}
@@ -1238,7 +1239,7 @@ def _product_paths_item(root: Path, today: str, st: dict) -> dict | None:
     if yaml is None or not p.exists():
         return None
     try:
-        doc = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        doc = _yaml_load.safe_load(p.read_text(encoding="utf-8")) or {}
     except (yaml.YAMLError, OSError):
         return None  # SPEAKS: _fired_proposals reads the same file and reports it unreadable
     if not isinstance(doc, dict) or "product_paths" in doc:

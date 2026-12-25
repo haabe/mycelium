@@ -70,10 +70,13 @@ import sys
 from pathlib import Path
 
 try:
-    import yaml
+    import yaml  # noqa: F401 - only its absence matters here; _yaml_load does the reading
 except ImportError:  # pragma: no cover - environment guard
     print("SKIP:pyyaml unavailable", file=sys.stderr)
     sys.exit(3)
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
 
 #: Gilad's ladder, weakest first.
 LADDER = ["speculation", "anecdotal", "data-supported", "test-validated",
@@ -332,7 +335,7 @@ def scan(root: Path) -> dict:
         if not path.is_file():
             continue
         try:
-            data = yaml.safe_load(path.read_text()) or {}
+            data = _yaml_load.safe_load(path.read_text()) or {}
         except Exception as exc:  # noqa: BLE001 — corrupt must not read as empty
             unparseable.append(f"{name}: {exc}")
             continue

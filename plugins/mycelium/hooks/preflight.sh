@@ -216,6 +216,8 @@ if [ "$_PF_LOOKS_ENGAGED" -eq 0 ] && [ -f "$_PF_HI_LIB" ] && [ ! -f "$PROJECT_DI
   hi_discovery_engaged; _PF_ENGAGED=$?
   if [ "$_PF_ENGAGED" -eq 4 ]; then
     echo "MYCELIUM DIAMONDS FILE UNREADABLE: .claude/diamonds/active.yml cannot be read (git conflict markers, invalid YAML, or not the shape Mycelium writes). The build gate refuses new files and edits to product code until it is repaired. Tell the user before anything else; \`git diff -- .claude/diamonds/active.yml\` shows what changed."
+  elif [ "$_PF_ENGAGED" -eq 5 ]; then
+    echo "MYCELIUM CANNOT CHECK DISCOVERY STATE: the check that reads whether discovery has started stopped without an answer (a fault in the Mycelium install, not in the project). The build gate refuses new files and edits to product code until it runs. Tell the user before anything else."
   elif [ "$_PF_ENGAGED" -ne 0 ]; then
     echo "MYCELIUM DISCOVERY STATE: none in this project (no purpose, no active diamond). If this prompt asks you to design or build something, new source files WILL BE REFUSED by the discovery gate, so do not draft the design first: ask who it is for, what problem it solves and what evidence there is, or offer /mycelium:start. If the prompt is not a build request, ignore this line and answer it."
   fi

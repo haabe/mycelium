@@ -65,6 +65,7 @@ hi_discovery_engaged
 case $? in
   0) exit 0 ;;
   4) exit 0 ;;  # the diamonds file cannot be read: the build gate refuses and says why (v0.322.5)
+  5) exit 0 ;;  # the engagement check did not finish: the build gate refuses and says why (v0.339.4)
 esac
 
 SRC_COUNT=$(find "$PROJECT_DIR" \

@@ -34,6 +34,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
+
 _UNSCORED = {None, "", "unscored"}
 
 
@@ -42,7 +45,7 @@ def _load(path: Path) -> tuple[object, str | None]:
     if not path.is_file():
         return None, None
     try:
-        return yaml.safe_load(path.read_text(encoding="utf-8")), None
+        return _yaml_load.safe_load(path.read_text(encoding="utf-8")), None
     except (OSError, yaml.YAMLError) as exc:
         return None, f"{path.name}: {exc}"
 

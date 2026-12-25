@@ -50,6 +50,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
 import scale_locks as sl  # the transition matrix the gates are read against (0.278.0)
 from safe_replace import check_parses, write_checked  # parse-before-write (0.220.0)
 
@@ -117,7 +118,7 @@ def _gate_groups(r: dict) -> list[tuple[str, list[str]]]:
 
 def load_yaml(p: Path):
     try:
-        return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        return _yaml_load.safe_load(p.read_text(encoding="utf-8")) or {}
     except (yaml.YAMLError, OSError) as e:  # speaks
         print(f"closing-path: cannot parse {p.name}: {e}")
         return {}

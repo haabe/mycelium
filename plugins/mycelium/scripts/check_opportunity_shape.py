@@ -37,7 +37,8 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
 
 #: Torres need-language, matched against the NAME, case-insensitively.
 NEED_PATTERNS = [
@@ -88,7 +89,7 @@ def score(opp: dict) -> tuple[int, list[str]]:
 
 
 def by_root(path: Path) -> dict[str, list[tuple[str, str, int, list[str]]]]:
-    data = yaml.safe_load(path.read_text()) or {}
+    data = _yaml_load.safe_load(path.read_text()) or {}
     opps = data.get("opportunities") if isinstance(data, dict) else None
     out: dict[str, list] = {}
     for opp in opps or []:

@@ -51,6 +51,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _state_dir
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
 
 #: A date anywhere in a key name: 2026_08_27, 2026-08-27, 20260827, or a bare _2026 suffix.
 DATE_IN_KEY = re.compile(r"(19|20)\d{2}[_-]?\d{2}[_-]?\d{2}|_(19|20)\d{2}(_|$)")
@@ -109,14 +110,14 @@ def scan(canvas_dir: Path) -> list[tuple[str, str]]:
     found: list[tuple[str, str]] = []
     for path in sorted(canvas_dir.glob("*.yml")):
         try:
-            offending(yaml.safe_load(path.read_text()), path.stem, found)
+            offending(_yaml_load.safe_load(path.read_text()), path.stem, found)
         except (yaml.YAMLError, OSError):
             continue  # parse failures belong to validate_canvas, not here
     diamonds = canvas_dir.parent / "diamonds"
     if diamonds.is_dir():
         for path in sorted(diamonds.glob("*.yml")):
             try:
-                offending(yaml.safe_load(path.read_text()), f"diamonds/{path.stem}", found)
+                offending(_yaml_load.safe_load(path.read_text()), f"diamonds/{path.stem}", found)
             except (yaml.YAMLError, OSError):
                 continue
     return found
@@ -194,7 +195,7 @@ def stem_collisions(canvas_dir: Path) -> tuple[list[tuple[str, bool, list[str]]]
     state: dict = {"spellings": {}, "divergences": []}
     for path in sorted(canvas_dir.glob("*.yml")):
         try:
-            _collect_stems(yaml.safe_load(path.read_text()), path.stem, path.stem, state)
+            _collect_stems(_yaml_load.safe_load(path.read_text()), path.stem, path.stem, state)
         except (yaml.YAMLError, OSError):
             continue
     out = [(stem, stem in names, sorted(names))
@@ -255,7 +256,7 @@ def main() -> int:
 
     baseline = set()
     if base_path.exists():
-        doc = yaml.safe_load(base_path.read_text()) or {}
+        doc = _yaml_load.safe_load(base_path.read_text()) or {}
         baseline = set(doc.get("keys") or [])
     new = sorted({f"{c}:{k}" for c, k in found} - baseline)
 

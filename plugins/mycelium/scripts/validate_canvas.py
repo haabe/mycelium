@@ -68,6 +68,7 @@ try:
 except ImportError:
     print("ERROR: PyYAML not installed. Run: pip install PyYAML")
     sys.exit(2)
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
 
 try:
     from jsonschema import Draft202012Validator
@@ -136,7 +137,7 @@ def iso_dates(obj):
 def load_yaml(path: Path):
     """Load a YAML file, with dates as ISO strings. Returns the parsed object or raises."""
     with open(path) as f:
-        return iso_dates(yaml.safe_load(f))
+        return iso_dates(_yaml_load.safe_load(f))
 
 
 def load_schema(path: Path):
@@ -482,7 +483,7 @@ def validate_all_yaml_parses(canvas_dir: Path) -> list[str]:
     for canvas_path in sorted(canvas_dir.glob("*.yml")):
         try:
             text = canvas_path.read_text()
-            yaml.safe_load(text)
+            _yaml_load.safe_load(text)
             # Duplicate keys are a SEPARATE failure from a parse failure: the
             # file above parsed fine. Checked here rather than in a new script
             # so every consumer gets it from the validator they already run.
@@ -520,7 +521,7 @@ def validate_diamonds(canvas_dir: Path, registry: Registry) -> list[str]:
     for path in sorted(diamonds_dir.glob("*.yml")):
         try:
             with open(path) as f:
-                data = iso_dates(yaml.safe_load(f))
+                data = iso_dates(_yaml_load.safe_load(f))
         except yaml.YAMLError as exc:
             msg = str(exc).strip()
             errors.append(f"YAML parse error in diamonds/{path.name}: {msg}")
@@ -642,7 +643,7 @@ def ost_root_errors(canvas_dir: Path) -> list[str]:
         return []
     try:
         with open(path) as f:
-            data = yaml.safe_load(f)
+            data = _yaml_load.safe_load(f)
     except (yaml.YAMLError, OSError):
         return []  # parse failures are reported by validate_all_yaml_parses
     if not isinstance(data, dict):
@@ -1400,7 +1401,7 @@ def sub_opportunity_findings(canvas_dir):
     if not path.exists():
         return []
     try:
-        data = yaml.safe_load(path.read_text()) or {}
+        data = _yaml_load.safe_load(path.read_text()) or {}
     except (yaml.YAMLError, OSError):
         return []
     opps = data.get("opportunities") if isinstance(data, dict) else None
@@ -1431,7 +1432,7 @@ def _scenario_link_inputs(canvas_dir):
         if not path.exists():
             return [], [], ""
         try:
-            found[name] = yaml.safe_load(path.read_text()) or {}
+            found[name] = _yaml_load.safe_load(path.read_text()) or {}
         except (yaml.YAMLError, OSError) as exc:
             return [], [], (f"{name} could not be read ({type(exc).__name__}); "
                             "scenario links not checked")
@@ -1527,7 +1528,7 @@ def review_trigger_coverage(canvas_dir):
     if not path.exists():
         return None
     try:
-        doc = yaml.safe_load(path.read_text()) or {}
+        doc = _yaml_load.safe_load(path.read_text()) or {}
     except (yaml.YAMLError, OSError):
         return None  # SPEAKS elsewhere: validate_all_yaml_parses reports the parse failure
     rows = []
@@ -1577,7 +1578,7 @@ def acted_on_coverage(canvas_dir):
     if not path.exists():
         return None
     try:
-        doc = yaml.safe_load(path.read_text()) or {}
+        doc = _yaml_load.safe_load(path.read_text()) or {}
     except (yaml.YAMLError, OSError):
         return None  # SPEAKS elsewhere: validate_all_yaml_parses reports the parse failure
     opps = doc.get("opportunities") if isinstance(doc, dict) else None
@@ -1610,7 +1611,7 @@ def affects_entries_findings(canvas_dir):
     if not path.exists():
         return []
     try:
-        data = yaml.safe_load(path.read_text()) or {}
+        data = _yaml_load.safe_load(path.read_text()) or {}
     except (yaml.YAMLError, OSError):
         return []
     comps = data.get("components") if isinstance(data, dict) else None
@@ -1661,7 +1662,7 @@ def opportunity_mover_findings(canvas_dir):
     if not path.exists():
         return []
     try:
-        data = yaml.safe_load(path.read_text()) or {}
+        data = _yaml_load.safe_load(path.read_text()) or {}
     except (yaml.YAMLError, OSError):
         return []
     opps = data.get("opportunities") if isinstance(data, dict) else None
@@ -1727,7 +1728,7 @@ def unscanned_source_findings(canvas_dir):
         if not path.exists():
             continue
         try:
-            data = yaml.safe_load(path.read_text()) or {}
+            data = _yaml_load.safe_load(path.read_text()) or {}
         except (yaml.YAMLError, OSError):
             continue
         _unscanned_in(data, name, name.split(".")[0], out)
@@ -1753,7 +1754,7 @@ def stale_blocker_findings(canvas_dir):
     if not path.exists():
         return []
     try:
-        data = yaml.safe_load(path.read_text()) or {}
+        data = _yaml_load.safe_load(path.read_text()) or {}
     except (yaml.YAMLError, OSError):
         return []
     diamonds = data.get("active_diamonds") if isinstance(data, dict) else None
@@ -1836,7 +1837,7 @@ def stream_measure_findings(canvas_dir):
     if not path.exists():
         return []
     try:
-        data = yaml.safe_load(path.read_text()) or {}
+        data = _yaml_load.safe_load(path.read_text()) or {}
     except (yaml.YAMLError, OSError):
         return []
     diamonds = data.get("active_diamonds") if isinstance(data, dict) else None
@@ -1933,7 +1934,7 @@ def task_list_findings(canvas_dir):
     if not task_file.exists():
         return []
     try:
-        data = yaml.safe_load(task_file.read_text(encoding="utf-8")) or {}
+        data = _yaml_load.safe_load(task_file.read_text(encoding="utf-8")) or {}
     except (OSError, UnicodeDecodeError, yaml.YAMLError):
         return []
     if not isinstance(data, dict):
@@ -2122,7 +2123,7 @@ def id_prefix_section_warnings(canvas_dir):
     out = []
     for path in sorted(canvas_dir.glob("*.yml")):
         try:
-            data = yaml.safe_load(path.read_text())
+            data = _yaml_load.safe_load(path.read_text())
         except (yaml.YAMLError, OSError):
             continue  # reported by the fail-loud pass
         if not isinstance(data, dict):
@@ -2160,7 +2161,7 @@ def open_task_criterion_warnings(canvas_dir):
     if not tasks_path.exists():
         return []
     try:
-        data = yaml.safe_load(tasks_path.read_text()) or {}
+        data = _yaml_load.safe_load(tasks_path.read_text()) or {}
     except (yaml.YAMLError, OSError):
         return []  # parse and read failures are already reported by the fail-loud pass
     prefixes = (
@@ -2198,7 +2199,7 @@ def _xref_files(canvas_dir):
     for sub in _XREF_DIRS:
         for path in sorted((base / sub).glob("*.yml")):
             try:
-                out[path.name] = yaml.safe_load(path.read_text()) or {}
+                out[path.name] = _yaml_load.safe_load(path.read_text()) or {}
             except (yaml.YAMLError, OSError):
                 continue
     return out
@@ -2308,7 +2309,7 @@ def _plugin_engine_doc(name: str):
     registry, and was checked only against the project's harness file of the same name."""
     path = Path(__file__).resolve().parents[1] / "engine" / name
     try:
-        return yaml.safe_load(path.read_text()) or {} if path.is_file() else None
+        return _yaml_load.safe_load(path.read_text()) or {} if path.is_file() else None
     except (yaml.YAMLError, OSError):
         return None  # SPEAKS: the pointer is then reported as dangling, exactly as before
 
@@ -2392,7 +2393,7 @@ def off_north_star_root_findings(canvas_dir):
     if not path.exists():
         return []
     try:
-        data = yaml.safe_load(path.read_text()) or {}
+        data = _yaml_load.safe_load(path.read_text()) or {}
     except (yaml.YAMLError, OSError):
         return []
     roots = data.get("desired_outcomes") if isinstance(data, dict) else None
@@ -2447,7 +2448,7 @@ def hand_typed_metric_findings(canvas_dir):
     if not path.exists():
         return []
     try:
-        data = yaml.safe_load(path.read_text()) or {}
+        data = _yaml_load.safe_load(path.read_text()) or {}
     except (yaml.YAMLError, OSError):
         return []
     if not isinstance(data, dict):

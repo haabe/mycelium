@@ -76,6 +76,7 @@ import _hook_input
 import _secret_mask
 
 try:
+    import _yaml_load  # the C parser when PyYAML has one (0.339.4)
     import yaml
 except ImportError:  # SPEAKS: every entry point returns exit 3 with the reason, see _require_yaml
     yaml = None
@@ -361,7 +362,7 @@ def _require_yaml():
 def _parse(text: str, label: str):
     _require_yaml()
     try:
-        return yaml.safe_load(text)
+        return _yaml_load.safe_load(text)
     except yaml.YAMLError as exc:
         raise UnreadableError(f"{label} does not parse: {str(exc).splitlines()[0]}") from exc
 

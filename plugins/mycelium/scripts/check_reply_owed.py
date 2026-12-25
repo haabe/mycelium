@@ -54,6 +54,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
+
 CONTACT_DIRECTIONS = ("outbound", "inbound", "bidirectional")
 TERMINAL_STATUSES = ("completed", "abandoned", "stalled", "cancelled")
 DEFAULT_THRESHOLD_DAYS = 3
@@ -174,7 +177,7 @@ def load_tasks(path: Path) -> list | None:
     the third member makes the first two decorative.
     """
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        data = _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
     except (OSError, UnicodeDecodeError, yaml.YAMLError):
         return None
     return data.get("pending_tasks") or [] if isinstance(data, dict) else []

@@ -47,10 +47,9 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _state_dir
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
 
 READER_FILES = ("opportunities.yml", "purpose.yml", "scenarios.yml", "user-needs.yml",
                 "jobs-to-be-done.yml", "go-to-market.yml", "landscape.yml", "north-star.yml")
@@ -62,7 +61,7 @@ CLASSES = ("LANDED", "CLAIMED_NOT_LANDED", "ORPHAN", "NO_EVIDENCE", "REVIEWED")
 
 def load_yaml(p: Path):
     try:
-        return yaml.safe_load(p.read_text()) or {}
+        return _yaml_load.safe_load(p.read_text()) or {}
     except Exception as e:  # noqa: BLE001
         # speaks: an unreadable file is reported, never treated as empty-and-clean
         print(f"evidence-landing: cannot parse {p}: {e}")
@@ -117,7 +116,10 @@ class Landing:
                     continue
                 tid = str(t["id"])
                 pat = re.compile(r"\b" + re.escape(tid) + r"\b")
-                cited_in = [name for name, text in readers.items() if pat.search(text)]
+                # The substring test first: a regex with a leading \b walks megabytes of text
+                # to say no, a substring search does not, and no match lacks the substring.
+                cited_in = [name for name, text in readers.items()
+                            if tid in text and pat.search(text)]
                 claim = t.get("evidence_logged_to")
                 if tid in self.ledger:
                     cls = "REVIEWED"

@@ -51,6 +51,9 @@ except ImportError:  # pragma: no cover - dependency is framework-wide
     print("check_published_records: PyYAML is required", file=sys.stderr)
     sys.exit(2)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
+
 URLISH = re.compile(r"^[a-z][a-z0-9+.-]*://\S+$", re.IGNORECASE)
 
 
@@ -83,7 +86,7 @@ def audit(project_dir: Path):
     violations, records, skipped = [], 0, []
     for path in files:
         try:
-            doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+            doc = _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
         except yaml.YAMLError as exc:
             # NAMED, never silent: an unparseable canvas that reads as "no records"
             # is the fail-open shape this project audits everywhere else.

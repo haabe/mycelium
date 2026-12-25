@@ -62,7 +62,9 @@ import os
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
+    import _yaml_load  # the C parser when PyYAML has one (0.339.4)
     import yaml
 except ImportError:  # spoken by check_parses: YAML targets are then written unchecked
     yaml = None
@@ -92,7 +94,7 @@ def check_parses(path: Path, text: str) -> None:
             if yaml is None:
                 print(f"safe_replace: PyYAML missing, {path} written unchecked", file=sys.stderr)
                 return
-            yaml.safe_load(text)
+            _yaml_load.safe_load(text)
         elif suffix == ".json":
             json.loads(text)
     except Exception as exc:

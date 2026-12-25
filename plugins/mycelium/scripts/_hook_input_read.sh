@@ -81,5 +81,13 @@ hi_discovery_engaged() {  # exit 0 if a real purpose or an active diamond exists
   here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   helper="$here/_hook_input.py"
   [ -f "$helper" ] || helper="${CLAUDE_PLUGIN_ROOT:-}/scripts/_hook_input.py"
-  "$(mycelium_python)" "$helper" --project-dir "$PROJECT_DIR" --discovery-state 2>/dev/null
+  # 5 (v0.339.4): the check did not finish. Python exits 1 on an uncaught error, and 1 is also
+  # "not engaged", so until 0.339.4 a check that stopped half way (a helper file that does not
+  # load, an error in the reading code) read as a project where discovery has not started, and
+  # an edit to product code went through. The status counts only when the line the check prints
+  # confirms it; anything else is 5, and the gates refuse on 5 with that reason.
+  local out rc
+  out="$("$(mycelium_python)" "$helper" --project-dir "$PROJECT_DIR" --discovery-state 2>/dev/null)"; rc=$?
+  [ "$out" = "discovery-state:$rc" ] && return "$rc"
+  return 5
 }

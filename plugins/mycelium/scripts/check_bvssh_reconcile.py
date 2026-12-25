@@ -65,6 +65,9 @@ except ImportError:  # pragma: no cover - environment guard
     print("PyYAML required: pip install pyyaml", file=sys.stderr)
     sys.exit(2)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
+
 # `### BVSSH Assessment — 2026-07-25 (assessment #11; ...)` — the date is the
 # first ISO-ish date on the heading line. Accepts em dash, en dash, or hyphen.
 HEADING_RE = re.compile(
@@ -122,7 +125,7 @@ def collect_canvas_dates(canvas: Path) -> list[str] | None:
     if not canvas.is_file():
         return []
     try:
-        data = yaml.safe_load(canvas.read_text(encoding="utf-8")) or {}
+        data = _yaml_load.safe_load(canvas.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError):
         return None
     if not isinstance(data, dict):

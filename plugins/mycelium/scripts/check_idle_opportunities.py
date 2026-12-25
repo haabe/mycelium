@@ -48,6 +48,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
+
 TERMINAL_TASK = {"completed", "closed", "cancelled", "abandoned", "done", "scored", "withdrawn"}
 TERMINAL_LEAF_PREFIX = ("shipped", "archived", "discarded", "validated", "invalidated", "killed",
                         "not-built", "rejected", "tested", "partially_shipped", "resolved")
@@ -62,7 +65,7 @@ _DATE = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 
 def load_yaml(p: Path):
     try:
-        return yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        return _yaml_load.safe_load(p.read_text(encoding="utf-8")) or {}
     except (yaml.YAMLError, OSError) as e:  # speaks: the human sees which file could not be read
         print(f"idle-opportunities: cannot parse {p.name}: {e}")
         return {}

@@ -146,6 +146,15 @@ if [ "$HI_ENGAGED" -eq 3 ]; then
   mycelium_log_fire ".claude/state/discovery-gate-fires.jsonl" "blocked-cannot-check" 2>/dev/null || true
   exit 2
 fi
+if [ "$HI_ENGAGED" -eq 5 ]; then
+  # The engagement check did not finish (v0.339.4): refuse with the real reason. Until 0.339.4
+  # its crash exited 1, which is also "not engaged", and an edit went through on it.
+  mycelium_skip_ack build "${GATED_ALL[@]}" && exit 0  # dated, scoped, logged (v0.293.0)
+  printf 'Mycelium delivery gate: you are about to %s (%s), and the check that reads whether discovery has started stopped without an answer. Readiness cannot be checked, so this is refused rather than let through. To see the error, run: python3 "%s" --project-dir "%s" --discovery-state. Tell the user; this is a fault in the Mycelium install, not in the project.\n' "$ACT" "$BASENAME" "$NP_HELPER" "$PROJECT_DIR" >&2
+  . "${CLAUDE_PLUGIN_ROOT:-$(dirname "${BASH_SOURCE[0]}")/..}/scripts/_hook_fire_log.sh" 2>/dev/null || true
+  mycelium_log_fire ".claude/state/discovery-gate-fires.jsonl" "blocked-cannot-check" 2>/dev/null || true
+  exit 2
+fi
 if [ "$HI_ENGAGED" -eq 0 ]; then
   # SECOND STAGE (v0.245.0): discovery is under way, so the question is whether this build sits
   # inside a delivery cycle whose whole chain holds (scripts/scale_locks.py): an open L3, L4 or
