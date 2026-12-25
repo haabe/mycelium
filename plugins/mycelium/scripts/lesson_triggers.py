@@ -42,6 +42,8 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 ENV = "MYCELIUM_LESSON_TRIGGERS"
 TRIGGERS = Path(".claude/memory/lesson-triggers.yml")
 MAX_SHOWN = 3
@@ -71,8 +73,8 @@ def read_lessons(path: Path) -> tuple[list[dict], str | None]:
     if not path.is_file():
         return [], None
     try:
-        import yaml  # noqa: PLC0415 -- only needed when switched on
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        import _yaml_load  # noqa: PLC0415 -- only needed when switched on
+        data = _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
     except Exception as e:  # noqa: BLE001 -- reported to the agent by main(), never raised
         return [], f"{type(e).__name__}: {str(e).splitlines()[0] if str(e) else ''}"
     lessons = data.get("lessons") if isinstance(data, dict) else None

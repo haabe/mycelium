@@ -63,6 +63,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
+
 VERDICTS = ("preserves", "not_applicable", "contradicts")
 
 
@@ -238,7 +241,7 @@ def legacy_purpose_hash(purpose: dict) -> str:
 
 def _load(path: Path):
     try:
-        return yaml.safe_load(path.read_text()) or {}
+        return _yaml_load.safe_load(path.read_text()) or {}
     except (yaml.YAMLError, OSError):
         return None  # parse failures belong to the fail-loud pass, not here
 

@@ -49,11 +49,13 @@ except ImportError:
     content = open(path).read()
     print('yes' if 'L4' in content and ('deliver' in content.lower() or 'develop' in content.lower()) else 'no')
     sys.exit(0)
-doc = yaml.safe_load(open(path)) or {}
+doc = yaml.load(open(path), Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
 live = [d for d in (doc.get('active_diamonds') or []) if isinstance(d, dict)]
 import os
 # Beside this hook, never a relative folder: with CLAUDE_PLUGIN_ROOT unset the old line put
-# `scripts` in the PROJECT on the path and imported `scale_locks` from it (v0.322.4).
+# the scripts folder in the PROJECT on the path and imported scale_locks from it (v0.322.4). No
+# backticks in this comment: it sits in a double-quoted shell string, where the shell ran the
+# two words as commands at every session start and turn end until 0.339.4.
 sys.path.insert(0, os.path.join(os.environ.get('_MYCELIUM_ROOT') or '/nonexistent', 'scripts'))
 try:
     from scale_locks import phase_of  # where a diamond is, from its decisions (v0.305.0)
@@ -122,7 +124,7 @@ import yaml, sys
 from datetime import datetime, timezone
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.safe_load(f) or {}
+    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
   last = data.get('last_assessed')
   if not last or last in ('null', 'None', None):
     print('never')
@@ -144,7 +146,7 @@ PRODUCT_TYPE_STOP=$(python3 -c "
 import yaml, sys
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.safe_load(f) or {}
+    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
   pt = None
   for d in (data.get('active_diamonds') or []):
     if d.get('product_type'):
@@ -167,7 +169,7 @@ import yaml, sys
 from datetime import datetime, timezone
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.safe_load(f) or {}
+    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
   last = data.get('last_measured')
   if not last or last in ('null', 'None', None):
     print('ok')  # Don't nag if never measured -- SessionStart handles that

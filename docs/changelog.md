@@ -2,7 +2,59 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-21.
+**Last updated**: 2026-12-25.
+
+## v0.339.4 - Session start no longer waits on the YAML parser, and a check that crashes refuses
+
+**2026-12-25.** One new helper script, 31 scripts and five hooks changed, four new test files.
+
+- **Where it comes from.** An architecture read of the plugin proposed eight structural changes.
+  Before any of them was made, the hooks were timed against a copy of a real project record
+  (7.6 MB of canvas, a 676 KB diamonds file). The time was not in the structure. It was in
+  parsing: `yaml.safe_load` uses PyYAML's Python parser, and every script session start runs
+  loaded the canvas with it, several times each. The 27 loads `next_item.py` makes were 14.9 of
+  its 14.9 profiled seconds.
+- **What changed.** `scripts/_yaml_load.py` reads with the C parser PyYAML ships when it has
+  one, and is `yaml.safe_load` when it has none. Both parsers feed the same safe constructor. A
+  document that does not parse is parsed again by the Python parser, so the error and its text
+  are the ones callers and tests already knew. Every script a hook runs, or that such a script
+  imports, calls it; inline Python in `session-start.sh` and `stop-check.sh` selects the C
+  loader directly. `check_evidence_landing.py` also tests for a task id as a substring before
+  running its word-boundary regex over the readers.
+- **Measured, released 0.339.3 against this change, same record, fresh copies.** The part of
+  session start the person waits on: 9.7 s to 1.8 s. The background part: 42 s to 9 s.
+  `validate_canvas.py` over the whole canvas: 47 s to 14 s. The turn-end check: 1.1 s to 0.5 s.
+  The text session start prints is identical; the background reminders differ by one sentence,
+  the plugin's own notice that the background checks took 43 s. On a project with a few lines
+  of canvas, 0.85 s and 1.4 s before and after: nothing to gain there and nothing lost. One
+  machine, one record, each run made two or three times.
+- **Found on the way: a crashed check opened the build gate.** The first version of this change
+  imported the helper inside an `except ImportError`. Hooks run with PYTHONSAFEPATH=1, the
+  import failed, the failure read as "PyYAML is missing", and ten gate tests went red. A probe
+  then showed the wider fault, which predates this change: `--discovery-state` answers with its
+  exit status, Python exits 1 on any uncaught error, and 1 is also "not engaged", so an
+  engagement check that stopped half way let an edit to product code through. The check now
+  prints `discovery-state:<status>` as well; the shell reader takes the status only when that
+  line confirms it and returns 5 otherwise. `discovery-gate.sh` refuses on 5 and names the
+  command that shows the error, `brownfield-gate.sh` stands aside so there is one refusal, and
+  `preflight.sh` says the check did not run instead of "no discovery state". Not covered:
+  `exposure-gate.sh` and the scale-lock calls reach the diamonds file through other entry
+  points, with their own handling, and were not probed.
+- **Found on the way: the shell ran two words from a comment.** A Python comment inside a
+  double-quoted `python3 -c "..."` block put `scripts` and `scale_locks` in backticks, so the
+  shell ran both as commands at every session start and every turn end, and printed "command
+  not found" to a stream nobody read. A program of either name on the person's PATH would have
+  been run. The backticks are gone from both hooks.
+- **What keeps it so.** `test_yaml_load_matches_safe_load.py`: every YAML file the plugin
+  ships, the shapes where parsers could differ, and five broken documents load or fail the
+  same through both. `test_hook_paths_read_yaml_with_the_fast_parser.py`: a script reachable
+  from a hook that calls `yaml.safe_load` fails, with two named exceptions and their reasons.
+  `test_a_crashed_engagement_check_refuses.py`: a copy of the plugin with the check broken
+  three ways refuses the edit each time. `test_inline_python_runs_no_shell_command.py`: no
+  double-quoted inline Python in any hook holds a backtick or `$(`.
+- **What this does not do.** None of the eight structural proposals is in this release. Scripts
+  that only a skill or a person runs still use `yaml.safe_load`. `validate_canvas.py` still
+  loads the same files once per check; that is where its remaining 14 s are.
 
 ## v0.339.3 - What the pages said and was not so is corrected, and four kinds of it now fail a test
 

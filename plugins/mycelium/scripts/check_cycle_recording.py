@@ -112,6 +112,9 @@ except ImportError:  # pragma: no cover - dependency is declared framework-wide
     print("check_cycle_recording: PyYAML is required", file=sys.stderr)
     sys.exit(2)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
+
 DEFAULT_THRESHOLD = 5
 
 # Cap on release tokens printed inline. The full set is always available via
@@ -182,7 +185,7 @@ def _git(project_dir: Path, *args: str) -> str:
 def newest_cycle_completion(cycle_file: Path):
     """Return (iso_date_string, cycle_id) of the newest completed cycle, or None."""
     try:
-        data = yaml.safe_load(cycle_file.read_text(encoding="utf-8"))
+        data = _yaml_load.safe_load(cycle_file.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as exc:
         raise RuntimeError(f"could not parse {cycle_file.name}: {exc}") from exc
 
@@ -346,7 +349,7 @@ def _arc_entry(project_dir: Path):
     if not path.is_file():
         return None, "no thresholds.yml"
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        data = _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError):
         # A malformed thresholds file is a real problem, but it belongs to
         # validate_canvas.py. Fall back visibly rather than crashing here.
@@ -664,7 +667,7 @@ def cycle_field_coverage(cycle_file, today=None):
     that breaks the validator is worse than one with a gap.
     """
     try:
-        data = yaml.safe_load(cycle_file.read_text(encoding="utf-8")) or {}
+        data = _yaml_load.safe_load(cycle_file.read_text(encoding="utf-8")) or {}
     except (OSError, UnicodeDecodeError, yaml.YAMLError):
         return []
     cycles = data.get("cycles") if isinstance(data, dict) else None
@@ -773,7 +776,7 @@ def cycle_integrity_findings(cycle_file):
     `cycle_field_coverage` gives. Returns human-readable strings; empty when consistent.
     """
     try:
-        data = yaml.safe_load(cycle_file.read_text(encoding="utf-8")) or {}
+        data = _yaml_load.safe_load(cycle_file.read_text(encoding="utf-8")) or {}
     except (OSError, UnicodeDecodeError, yaml.YAMLError):
         return []
     if not isinstance(data, dict):
@@ -872,7 +875,7 @@ _LEAF_ID = re.compile(r"^sol-", re.IGNORECASE)
 
 def _load_yaml(path):
     try:
-        return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        return _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError):
         return {}
 

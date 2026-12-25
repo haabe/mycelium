@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import yaml
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
 from derive_closing_path import TERMINAL_TASK, reads_for
 
 
@@ -58,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     # returns {} on a parse error, and {} here would read as "nothing due" (the fail-open
     # shape the tests below refuse).
     try:
-        doc = yaml.safe_load(path.read_text())
+        doc = _yaml_load.safe_load(path.read_text())
     except Exception as exc:  # noqa: BLE001 - say it, do not read it as nothing due
         print(f"UNREADABLE: {path}: {exc}. Whether a read is due is UNKNOWN.")
         return 0

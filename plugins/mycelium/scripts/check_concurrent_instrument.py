@@ -83,8 +83,8 @@ def findings(project_dir: Path, text: str) -> list[str]:
     tasks_path = project_dir / ".claude" / "canvas" / "human-tasks.yml"
     if not tasks_path.is_file():
         return []
-    import yaml  # noqa: PLC0415 -- only once an instrument names a diamond
-    doc = yaml.safe_load(tasks_path.read_text()) or {}
+    import _yaml_load  # noqa: PLC0415 -- only once an instrument names a diamond
+    doc = _yaml_load.safe_load(tasks_path.read_text()) or {}
     out = []
     for t in in_flight_tasks(doc, diamonds):
         tid = str(t.get("id") or "")

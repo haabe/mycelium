@@ -87,6 +87,9 @@ except ImportError:  # pragma: no cover - environment guard
     print("check_source_class_fidelity: PyYAML not installed", file=sys.stderr)
     sys.exit(2)
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
+
 CANVAS_REL = ".claude/canvas"
 
 #: The class this check polices. Only this one inflates an evidence ledger.
@@ -219,7 +222,7 @@ def evaluate(root: Path) -> dict:
 
     for path in files:
         try:
-            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+            data = _yaml_load.safe_load(path.read_text(encoding="utf-8"))
         except (yaml.YAMLError, OSError, UnicodeDecodeError) as exc:
             # A canvas that will not parse is a FINDING, not a skip: a check that
             # silently ignores unreadable input reports success over a population it

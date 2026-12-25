@@ -640,6 +640,27 @@ def has_discovery_state(project_dir: str) -> bool:
     return False
 
 
+def _safe_load(text: str):
+    """`yaml.safe_load(text)`, by the C parser when PyYAML has one (v0.339.4, `_yaml_load.py`).
+
+    Raises ImportError when PyYAML is missing, as `import yaml` does, and yaml.YAMLError as
+    `yaml.safe_load` does. The helper is fetched with `_sibling`, because hooks run with
+    PYTHONSAFEPATH=1 and a plain import of it fails there: written first as a plain import
+    inside the callers' `except ImportError`, that failure read as "PyYAML is missing", the
+    engagement check answered "not engaged", and the build gate let an edit through
+    (test_control_the_edit_tool_is_stopped_as_before caught it before release)."""
+    import yaml  # noqa: PLC0415 - optional
+    try:
+        fast = _sibling("_yaml_load")
+    except Exception:  # noqa: BLE001 - SPEAKS: whatever is wrong with the helper file (absent,
+        # or it does not load), the text is read with PyYAML's own parser, which gives the same
+        # document, more slowly. A helper that only makes parsing faster must never be what
+        # decides a gate: a syntax error in it, during this change, opened the build gate until
+        # this handler was widened from ImportError.
+        return yaml.safe_load(text)
+    return fast.safe_load(text)
+
+
 def _yaml_or_none(text: str):
     """The parsed document, or None when PyYAML is missing or the text is not valid YAML.
 
@@ -651,7 +672,7 @@ def _yaml_or_none(text: str):
     except ImportError:
         return None
     try:
-        return yaml.safe_load(text)
+        return _safe_load(text)
     except yaml.YAMLError:
         # SPEAKS: purpose.yml falls back to a regex over the text (_purpose_has_words), and a
         # diamonds file that does not parse is reported by diamonds_unreadable_why().
@@ -712,7 +733,7 @@ def _diamonds_text_problem(text: str) -> str:
     except ImportError:
         return ""
     try:
-        doc = yaml.safe_load(text)
+        doc = _safe_load(text)
     except yaml.YAMLError as exc:
         mark = getattr(exc, "problem_mark", None)
         return "it is not valid YAML" + (f" (line {mark.line + 1})" if mark is not None else "")
@@ -723,6 +744,10 @@ def _diamonds_text_problem(text: str) -> str:
     if doc.get("active_diamonds") is not None and not isinstance(doc.get("active_diamonds"), list):
         return "`active_diamonds` in it is not a list"
     return ""
+
+
+#: What `--discovery-state` prints before its status, so a reader can tell an answer from a crash.
+STATE_PREFIX = "discovery-state:"
 
 
 def discovery_state_code(project_dir: str) -> int:
@@ -764,7 +789,7 @@ def product_paths(project_dir: str) -> list[str] | None:
     whatever their kind (v0.270.0). None when not declared; [] when declared as code only."""
     p = Path(project_dir) / ".claude" / "diamonds" / "active.yml"
     try:
-        doc = _yaml().safe_load(p.read_text(encoding="utf-8")) or {}
+        doc = _safe_load(p.read_text(encoding="utf-8")) or {}
     except Exception:  # noqa: BLE001 - SPEAKS: the scale lock reports an unreadable diamonds file
         return None
     paths = doc.get("product_paths") if isinstance(doc, dict) else None
@@ -786,7 +811,7 @@ def prototype_paths(project_dir: str) -> list[str]:
     write and edit without a decision to build. Releasing it is still gated, by the release gate."""
     p = Path(project_dir) / ".claude" / "diamonds" / "active.yml"
     try:
-        doc = _yaml().safe_load(p.read_text(encoding="utf-8")) or {}
+        doc = _safe_load(p.read_text(encoding="utf-8")) or {}
     except Exception:  # noqa: BLE001 - errs toward gating: with none declared, nothing is exempt
         return []
     paths = doc.get("prototype_paths") if isinstance(doc, dict) else None
@@ -848,7 +873,7 @@ def skip_ack_verdict(project_dir: str, kind: str, targets: list[str]) -> tuple[b
         return False, ""
     text = path.read_text(encoding="utf-8", errors="replace")
     try:
-        doc = _yaml().safe_load(text) if text.strip() else None
+        doc = _safe_load(text) if text.strip() else None
     except Exception:  # noqa: BLE001 - an unparseable ack is read as an old bare one, below
         doc = None
     today = _today_date()
@@ -930,12 +955,6 @@ def _path_query(args) -> int | None:
     if hit:
         print(hit)
     return 0 if hit else 1
-
-
-def _yaml():
-    """PyYAML, imported when a product path is asked about: the other hook modes need none."""
-    import yaml  # noqa: PLC0415 - optional dependency, only this mode reads YAML
-    return yaml
 
 
 #: Where only the lead agent writes (v0.330.0): the canvas and the diamonds file.
@@ -1035,7 +1054,13 @@ def cli() -> int:
     if answered is not None:
         return answered
     if args.discovery_state:
-        return discovery_state_code(args.project_dir)
+        # The answer is printed as well as returned (v0.339.4). Python exits 1 on an uncaught
+        # error, and 1 is also "not engaged", so a check that stopped half way read as a project
+        # where discovery has not started, and an edit went through. The shell reader
+        # (`hi_discovery_engaged`) takes the status only when this line confirms it.
+        code = discovery_state_code(args.project_dir)
+        print(f"{STATE_PREFIX}{code}")
+        return code
     data = read_input()
     tool = str(data.get("tool_name") or "")
     ti = data.get("tool_input") or {}

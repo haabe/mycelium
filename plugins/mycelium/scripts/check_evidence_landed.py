@@ -54,6 +54,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
+
 TERMINAL_STATUSES = ("completed", "abandoned", "stalled", "cancelled")
 # `abandoned` and `cancelled` are terminal but are NOT expected to produce landed
 # evidence — the point of abandoning is that nothing came of it. Only a task that
@@ -151,7 +154,7 @@ def main() -> int:
         return 2
 
     try:
-        data = yaml.safe_load(tasks_file.read_text(encoding="utf-8")) or {}
+        data = _yaml_load.safe_load(tasks_file.read_text(encoding="utf-8")) or {}
     except (OSError, UnicodeDecodeError, yaml.YAMLError):
         # Fail open on a broken file; a hook must not block a session.
         if args.json:

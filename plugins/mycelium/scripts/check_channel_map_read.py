@@ -33,6 +33,8 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 TASKS = "/.claude/canvas/human-tasks.yml"
 CHANNEL_MAP = "/.claude/canvas/go-to-market.yml"
 #: An outreach task in one of these has not been sent yet: the write is its start.
@@ -85,8 +87,8 @@ def findings(project: Path, session_id: str, written: str) -> list[str]:
         return []
     if not (project / CHANNEL_MAP.lstrip("/")).is_file() or channel_map_read(project, session_id):
         return []
-    import yaml  # noqa: PLC0415 -- only once every cheaper test has passed
-    doc = yaml.safe_load((project / TASKS.lstrip("/")).read_text()) or {}
+    import _yaml_load  # noqa: PLC0415 -- only once every cheaper test has passed
+    doc = _yaml_load.safe_load((project / TASKS.lstrip("/")).read_text()) or {}
     return starting_outreach(doc, written)
 
 

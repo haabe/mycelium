@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _state_dir
 
 try:
+    import _yaml_load  # the C parser when PyYAML has one (0.339.4)
     import yaml
 except ImportError:  # SPEAKS: next_item falls back to the typed date, which is today's behaviour
     yaml = None
@@ -76,7 +77,7 @@ def evidence_count(root: Path) -> int | None:
     n = sum(1 for f in (root / "research").glob("**/*") if f.is_file())
     for f in (root / ".claude" / "canvas").glob("*.yml"):
         try:
-            n += _sources(yaml.safe_load(f.read_text(encoding="utf-8")))
+            n += _sources(_yaml_load.safe_load(f.read_text(encoding="utf-8")))
         except (yaml.YAMLError, OSError, UnicodeDecodeError):
             continue  # an unreadable canvas file is the schema check's finding, not this count's
     return n
@@ -96,7 +97,7 @@ def record(root: Path, session: str, now: str | None = None) -> dict:
     if yaml is None or not active.exists():
         return {}
     try:
-        doc = yaml.safe_load(active.read_text(encoding="utf-8")) or {}
+        doc = _yaml_load.safe_load(active.read_text(encoding="utf-8")) or {}
     except (yaml.YAMLError, OSError):
         return {}  # an unparseable file is the schema check's finding, reported at the same write
     now = now or _dt.datetime.now(tz=_dt.timezone.utc).isoformat()

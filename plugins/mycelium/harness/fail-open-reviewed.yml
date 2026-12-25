@@ -401,7 +401,7 @@ reviewed:
     (dated and entity-scoped keys) still runs on the text. A new canvas file has no prior
     spellings to collide with; a broken one is the sweep's finding, not this guard's. Advisory
     hook, must never break a write.
-- id: key_shape_guard.py@3f16160219
+- id: key_shape_guard.py@5350f96f8c
   verdict: accepted
   reason: >-
     provenance_findings, the file this write would leave does not parse as YAML (0.336.0): no
@@ -409,7 +409,9 @@ reviewed:
     the PostToolUse schema check (`canvas-schema-check.sh`) tells the agent the written file does
     not parse, and once it parses `check_source_class_fidelity.py` reports unequal arrays at
     session start. Asserted by test_control_what_cannot_be_worked_out_says_nothing. Advisory
-    hook, must never break a write. Reviewed 2026-11-12.
+    hook, must never break a write. Reviewed 2026-11-12. Id re-keyed (was @3f16160219) in
+    v0.339.4, when the line below the handler changed to call the shared YAML loader; the handler
+    is unchanged.
 - id: validate_canvas.py@a7e642008d
   verdict: accepted
   reason: >-
@@ -1025,13 +1027,14 @@ reviewed:
     A missing or unreadable once-a-day stamp means the trim is due, so it runs: the failure leads
     to the job being done, not skipped. Asserted by test_it_runs_at_most_once_a_day_unless_forced.
     Reviewed 2026-10-10, v0.318.0.
-- id: _hook_input.py@2451391087
+- id: _hook_input.py@b286283739
   verdict: accepted
   reason: >-
     `_yaml_or_none` returns None when PyYAML is not installed. For purpose.yml the caller falls back
     to a regex over the text (`_purpose_has_words`). For the diamonds file `discovery_state_code`
     answers 3 ("cannot check") through `_diamonds_unread`, and the build gate refuses with the
     PyYAML remedy. Neither reads a missing parser as an empty project. Reviewed 2026-10-12, v0.322.5.
+    Id re-keyed (was @2451391087) in v0.339.4, when the line below the handler changed to call the shared YAML loader; the handler is unchanged.
 - id: _hook_input.py@49ca779a55
   verdict: accepted
   reason: >-
@@ -1048,13 +1051,14 @@ reviewed:
     diamonds file is not a project with an unreadable one: nothing has been declared yet, and the
     first-file stop and the brownfield question are what apply. Any other failure to open the file
     returns a reason and is refused. Reviewed 2026-10-12, v0.322.5.
-- id: _hook_input.py@28a2318952
+- id: _hook_input.py@501ad6fac5
   verdict: accepted
   reason: >-
     `_diamonds_text_problem` returns "" when PyYAML is not installed, because that case has its own
     answer: `discovery_state_code` returns 3 through `_diamonds_unread` and the gate refuses with
     the remedy for a missing parser. Reporting it here as "unreadable" would tell the builder to
     repair a file that is fine. Reviewed 2026-10-12, v0.322.5.
+    Id re-keyed (was @28a2318952) in v0.339.4, when the line below the handler changed to call the shared YAML loader; the handler is unchanged.
 - id: bash_state_guard.py@9aa13c0877
   verdict: accepted
   reason: >-

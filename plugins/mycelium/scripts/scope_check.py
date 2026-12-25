@@ -150,9 +150,10 @@ def _is_delivery_cycle(d: dict) -> bool:
 
 
 def _record(text: str) -> dict:
+    import _yaml_load  # noqa: PLC0415 - the C parser when PyYAML has one (0.339.4)
     import yaml  # noqa: PLC0415 - optional dependency, only needed once a record is read
     try:
-        doc = yaml.safe_load(text) if text.strip() else {}
+        doc = _yaml_load.safe_load(text) if text.strip() else {}
     except yaml.YAMLError as exc:
         raise RecordUnreadableError(type(exc).__name__) from exc
     if doc is None:

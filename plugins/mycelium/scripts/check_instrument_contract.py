@@ -85,6 +85,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # the C parser when PyYAML has one (0.339.4)
+
 #: Where instruments live. A single directory, because a checker needs somewhere to
 #: look and "wherever the session happened to be standing" is how a 102-day-old
 #: frozen prediction goes unnoticed in an untracked scratch repo.
@@ -731,7 +734,7 @@ def canvas_predictions(root: Path, today: _dt.date) -> dict[str, list]:
         return res
     for path in sorted(cdir.glob("*.yml")):
         try:
-            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+            doc = _yaml_load.safe_load(path.read_text(encoding="utf-8"))
         except (yaml.YAMLError, OSError):
             continue  # parse failures belong to validate_canvas
         _walk_canvas_predictions(doc, path.stem, today, res)
