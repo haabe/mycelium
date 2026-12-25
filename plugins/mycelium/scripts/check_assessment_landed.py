@@ -41,6 +41,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _assessment_lib as _assess
+import _yaml_load  # one loader for every YAML read (v0.339.5)
 
 
 #: (filename, human label, extractor) — extractor returns (assessed, total) over the
@@ -141,7 +142,7 @@ def classify_file(path: Path, extract) -> tuple[str, object]:
     stated in one place; main() only routes and prints. A verdict whose reason is
     computed inline three branches deep is one nobody re-reads."""
     try:
-        doc = yaml.safe_load(path.read_text()) or {}
+        doc = _yaml_load.safe_load(path.read_text()) or {}
     except yaml.YAMLError as exc:
         return "unparseable", exc
 

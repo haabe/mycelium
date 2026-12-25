@@ -44,26 +44,30 @@ import re
 import sys
 from pathlib import Path
 
-try:
-    from . import _text_lib
-except ImportError:  # pragma: no cover - flat import from tests / direct run
-    import _text_lib
-
 # These scripts are run three ways: as `python3 .../scripts/x.py` from any cwd,
 # imported as a package, and loaded by file path from tests. Only the first puts
 # this directory on sys.path, so put it there explicitly before the sibling
 # import — the alternative is a module that works until the way it is loaded
 # changes, which is how this landed as a test-collection error the first time.
+# It stands before the FIRST flat import since v0.339.5: with PYTHONSAFEPATH=1 (how a hook
+# runs Python) not even the first way puts the folder there, and `import _text_lib` failed.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    from . import _text_lib
+except ImportError:  # pragma: no cover - flat import from tests / direct run
+    import _text_lib
+
 try:
     from . import _scan_lib
 except ImportError:  # invoked as a script, or loaded by file path
     import _scan_lib
 
 try:
+    import _yaml_load  # one loader for every YAML read (v0.339.5)
     import yaml
 except ImportError:  # pragma: no cover
     yaml = None
+    _yaml_load = None
 
 CONTRACT_REL = ".claude/harness/wiring-contract.yml"
 
@@ -350,7 +354,7 @@ def _load_contract(path: Path) -> dict | None:
     if yaml is None:  # pragma: no cover
         print("ERROR: PyYAML required to read the contract", file=sys.stderr)
         return None
-    return yaml.safe_load(path.read_text()) or {}
+    return _yaml_load.safe_load(path.read_text()) or {}
 
 
 def _run_detect(root: Path, threshold: float) -> int:

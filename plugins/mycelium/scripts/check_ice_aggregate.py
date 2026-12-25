@@ -65,6 +65,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _state_dir
+import _yaml_load  # one loader for every YAML read (v0.339.5)
 
 #: Canvas files that carry ICE. Not every project has all of them.
 CANVAS = ("opportunities.yml", "gist.yml", "archived-solutions.yml")
@@ -152,7 +153,7 @@ def collect(root: Path):
         if not path.exists():
             continue
         try:
-            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+            doc = _yaml_load.safe_load(path.read_text(encoding="utf-8"))
         except yaml.YAMLError:
             continue
         blocks: list = []

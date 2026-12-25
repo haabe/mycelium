@@ -34,6 +34,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # one loader for every YAML read (v0.339.5)
+
 #: Deliberately conservative: a theory maps to a gate only where theory-gates.md cites it.
 THEORY_TO_GATE: dict[str, str | None] = {
     "torres": "evidence",
@@ -154,7 +157,8 @@ def main() -> int:
         return 2
     primary = parse_primary_theories(rules)
     try:
-        scales = (yaml.safe_load(thresholds.read_text(encoding="utf-8")) or {}).get("scales") or {}
+        doc = _yaml_load.safe_load(thresholds.read_text(encoding="utf-8")) or {}
+        scales = doc.get("scales") or {}
     except yaml.YAMLError as exc:
         print(f"primary-theory-gated: confidence-thresholds.yml unreadable: {exc}", file=sys.stderr)
         return 2

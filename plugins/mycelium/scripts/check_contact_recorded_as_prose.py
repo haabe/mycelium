@@ -54,10 +54,13 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 try:
+    import _yaml_load  # one loader for every YAML read (v0.339.5)
     import yaml
 except ImportError:  # pragma: no cover - reported, never silently skipped
     yaml = None
+    _yaml_load = None
 
 TASKS = pathlib.Path(".claude/canvas/human-tasks.yml")
 DATE_IN_NAME = re.compile(r"(20\d\d)[_-](\d\d)[_-](\d\d)")
@@ -121,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
               file=sys.stderr)
         return 2
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        data = _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
     except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
         print(f"UNKNOWN: could not read {path} ({exc}). Nothing was checked.",
               file=sys.stderr)

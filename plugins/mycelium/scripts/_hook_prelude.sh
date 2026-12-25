@@ -109,6 +109,43 @@ if [ -n "$_MYCELIUM_OWN_PY" ] && [ -x "$_MYCELIUM_OWN_PY" ] \
   _MYCELIUM_PY_IS_OWN=1  # read by contract-part.sh, which then names the interpreter to the agent
 fi
 
+# WHICH METRICS CANVAS THIS PROJECT MEASURES ON, SAID ONCE (v0.339.5). session-start.sh and
+# stop-check.sh each carried the same inline Python and the same case statement, so a new product
+# type had to be added in two hooks and nothing held them together. Sets _MYCELIUM_METRICS_CANVAS
+# (a path) and _MYCELIUM_METRICS_LABEL (what a reminder calls it). $1 = the project directory.
+# A diamonds file that is missing or does not parse reads as software, as both copies did.
+mycelium_metrics_canvas() {
+  local _pt
+  _pt=$(python3 -c "
+import sys
+try:
+  import _yaml_load
+  with open(sys.argv[1]) as f:
+    data = _yaml_load.safe_load(f) or {}
+  pt = None
+  for d in (data.get('active_diamonds') or []):
+    if d.get('product_type'):
+      pt = d['product_type']
+      break
+  print(pt or data.get('product_type') or 'software')
+except Exception: print('software')
+" "$1/.claude/diamonds/active.yml" 2>/dev/null || echo "software")
+  case "$_pt" in
+    content_course|content_publication|content_media)
+      _MYCELIUM_METRICS_CANVAS="$1/.claude/canvas/content-metrics.yml"
+      _MYCELIUM_METRICS_LABEL="Content delivery metrics" ;;
+    ai_tool)
+      _MYCELIUM_METRICS_CANVAS="$1/.claude/canvas/ai-tool-metrics.yml"
+      _MYCELIUM_METRICS_LABEL="AI tool metrics" ;;
+    service_offering)
+      _MYCELIUM_METRICS_CANVAS="$1/.claude/canvas/service-metrics.yml"
+      _MYCELIUM_METRICS_LABEL="Service delivery metrics" ;;
+    *)
+      _MYCELIUM_METRICS_CANVAS="$1/.claude/canvas/dora-metrics.yml"
+      _MYCELIUM_METRICS_LABEL="DORA metrics" ;;
+  esac
+}
+
 _MYCELIUM_STATE_IGNORE_TEMPLATE="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)/state-gitignore.txt"
 
 mycelium_state_ignore() {

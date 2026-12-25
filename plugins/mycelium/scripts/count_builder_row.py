@@ -39,6 +39,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # one loader for every YAML read (v0.339.5)
+
 _DATE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 _HEADING = re.compile(r"^#{2,3} ")
 _OUTSIDE = re.compile(r"https?://|source_class:\s*external_|\(per\b|\binterview|\breplied\b|"
@@ -93,7 +96,7 @@ def kills(project: Path, cutoff: date | None) -> int:
     n = 0
     canvas = project / ".claude" / "canvas"
     try:
-        cyc = yaml.safe_load((canvas / "cycle-history.yml").read_text(encoding="utf-8")) or {}
+        cyc = _yaml_load.safe_load((canvas / "cycle-history.yml").read_text(encoding="utf-8")) or {}
         for c in (cyc.get("cycles") or []) if isinstance(cyc, dict) else []:
             if not isinstance(c, dict) or c.get("terminal_state") not in _TERMINAL_KILL:
                 continue
@@ -103,7 +106,8 @@ def kills(project: Path, cutoff: date | None) -> int:
     except (OSError, yaml.YAMLError, ValueError):
         pass
     try:
-        arc = yaml.safe_load((canvas / "archived-solutions.yml").read_text(encoding="utf-8")) or {}
+        arc_text = (canvas / "archived-solutions.yml").read_text(encoding="utf-8")
+        arc = _yaml_load.safe_load(arc_text) or {}
         for a in (arc.get("archived") or []) if isinstance(arc, dict) else []:
             if not isinstance(a, dict):
                 continue

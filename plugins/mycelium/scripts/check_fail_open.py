@@ -36,6 +36,9 @@ import sys
 
 import yaml
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _yaml_load  # one loader for every YAML read (v0.339.5)
+
 DEFAULT_ROOTS = ["plugins/mycelium/scripts", "plugins/mycelium/hooks"]
 REVIEWED = pathlib.Path("plugins/mycelium/harness/fail-open-reviewed.yml")
 
@@ -93,7 +96,8 @@ def main(argv: list[str] | None = None) -> int:
     known = {}
     if rp.exists():
         try:
-            known = {e["id"]: e for e in (yaml.safe_load(rp.read_text()) or {}).get("reviewed", [])}
+            reviewed = (_yaml_load.safe_load(rp.read_text()) or {}).get("reviewed", [])
+            known = {e["id"]: e for e in reviewed}
         except (yaml.YAMLError, TypeError, KeyError) as e:
             # Reporting rather than defaulting to {} — an unreadable registry would
             # otherwise make every known site look new, which is the loud direction but

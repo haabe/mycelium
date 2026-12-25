@@ -44,12 +44,12 @@ if [ -f "$ACTIVE_FILE" ]; then
 import sys
 path = sys.argv[1]
 try:
-    import yaml
+    import yaml, _yaml_load
 except ImportError:
     content = open(path).read()
     print('yes' if 'L4' in content and ('deliver' in content.lower() or 'develop' in content.lower()) else 'no')
     sys.exit(0)
-doc = yaml.load(open(path), Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
+doc = _yaml_load.safe_load(open(path)) or {}
 live = [d for d in (doc.get('active_diamonds') or []) if isinstance(d, dict)]
 import os
 # Beside this hook, never a relative folder: with CLAUDE_PLUGIN_ROOT unset the old line put
@@ -120,11 +120,11 @@ fi
 # ============================================================
 if [ -f "$CANVAS_DIR/bvssh-health.yml" ]; then
   BVSSH_OVERDUE=$(python3 -c "
-import yaml, sys
+import yaml, sys, _yaml_load
 from datetime import datetime, timezone
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
+    data = _yaml_load.safe_load(f) or {}
   last = data.get('last_assessed')
   if not last or last in ('null', 'None', None):
     print('never')
@@ -142,34 +142,16 @@ fi
 
 # Delivery metrics check -- routes to product-type-appropriate canvas (v0.11.0)
 METRICS_CANVAS_STOP=""
-PRODUCT_TYPE_STOP=$(python3 -c "
-import yaml, sys
-try:
-  with open(sys.argv[1]) as f:
-    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
-  pt = None
-  for d in (data.get('active_diamonds') or []):
-    if d.get('product_type'):
-      pt = d['product_type']
-      break
-  print(pt or data.get('product_type') or 'software')
-except Exception: print('software')
-" "$PROJECT_DIR/.claude/diamonds/active.yml" 2>/dev/null || echo "software")
-
-case "$PRODUCT_TYPE_STOP" in
-  content_course|content_publication|content_media) METRICS_CANVAS_STOP="$CANVAS_DIR/content-metrics.yml" ;;
-  ai_tool) METRICS_CANVAS_STOP="$CANVAS_DIR/ai-tool-metrics.yml" ;;
-  service_offering) METRICS_CANVAS_STOP="$CANVAS_DIR/service-metrics.yml" ;;
-  *) METRICS_CANVAS_STOP="$CANVAS_DIR/dora-metrics.yml" ;;
-esac
+mycelium_metrics_canvas "$PROJECT_DIR"
+METRICS_CANVAS_STOP="$_MYCELIUM_METRICS_CANVAS"
 
 if [ -f "$METRICS_CANVAS_STOP" ]; then
   METRICS_OVERDUE=$(python3 -c "
-import yaml, sys
+import yaml, sys, _yaml_load
 from datetime import datetime, timezone
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
+    data = _yaml_load.safe_load(f) or {}
   last = data.get('last_measured')
   if not last or last in ('null', 'None', None):
     print('ok')  # Don't nag if never measured -- SessionStart handles that

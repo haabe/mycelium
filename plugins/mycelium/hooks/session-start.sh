@@ -185,10 +185,10 @@ fi
 
 if [ -f "$PROJECT_DIR/.claude/diamonds/active.yml" ]; then
   PARSE_ERR=$(python3 -c "
-import yaml, sys
+import yaml, sys, _yaml_load
 try:
     with open(sys.argv[1]) as f:
-        yaml.safe_load(f)
+        _yaml_load.safe_load(f)
 except yaml.YAMLError as e:
     msg = str(e).split(chr(10))[0]
     print(f'STATE-FILE BROKEN: .claude/diamonds/active.yml does not parse ({msg}). Every hook and skill reading diamond state is silently falling back to defaults until this is fixed. Run validate_canvas.py (validates diamonds/ as of v0.44.x) or inspect the file — common cause: unescaped double-quotes inside a quoted notes:/description: scalar.')
@@ -213,10 +213,10 @@ fi
 BVSSH_CANVAS="${MYCELIUM_BVSSH_CANVAS:-$PROJECT_DIR/.claude/canvas/bvssh-health.yml}"
 if [ -f "$BVSSH_CANVAS" ]; then
   LAST_BVSSH=$(python3 -c "
-import yaml, sys
+import yaml, sys, _yaml_load
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
+    data = _yaml_load.safe_load(f) or {}
   last = data.get('last_assessed')
   print(last if last else 'never')
 except Exception: print('never')
@@ -837,45 +837,16 @@ METRICS_LABEL="Delivery metrics"
 # extractor was broken identically in stop-check.sh. No loop + break, no
 # SystemExit to swallow; every bare except in this file is now `except Exception`
 # so the class cannot recur. Coverage: tests/bash/test_session_start_metrics_reminder.sh.
-PRODUCT_TYPE=$(python3 -c "
-import yaml, sys
-try:
-  with open(sys.argv[1]) as f:
-    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
-  pt = None
-  for d in (data.get('active_diamonds') or []):
-    if d.get('product_type'):
-      pt = d['product_type']
-      break
-  print(pt or data.get('product_type') or 'software')
-except Exception: print('software')
-" "$PROJECT_DIR/.claude/diamonds/active.yml" 2>/dev/null || echo "software")
-
-case "$PRODUCT_TYPE" in
-  content_course|content_publication|content_media)
-    METRICS_CANVAS="$PROJECT_DIR/.claude/canvas/content-metrics.yml"
-    METRICS_LABEL="Content delivery metrics"
-    ;;
-  ai_tool)
-    METRICS_CANVAS="$PROJECT_DIR/.claude/canvas/ai-tool-metrics.yml"
-    METRICS_LABEL="AI tool metrics"
-    ;;
-  service_offering)
-    METRICS_CANVAS="$PROJECT_DIR/.claude/canvas/service-metrics.yml"
-    METRICS_LABEL="Service delivery metrics"
-    ;;
-  *)
-    METRICS_CANVAS="$PROJECT_DIR/.claude/canvas/dora-metrics.yml"
-    METRICS_LABEL="DORA metrics"
-    ;;
-esac
+mycelium_metrics_canvas "$PROJECT_DIR"
+METRICS_CANVAS="$_MYCELIUM_METRICS_CANVAS"
+METRICS_LABEL="$_MYCELIUM_METRICS_LABEL"
 
 if [ -f "$METRICS_CANVAS" ]; then
   LAST_MEASURED=$(python3 -c "
-import yaml, sys
+import yaml, sys, _yaml_load
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
+    data = _yaml_load.safe_load(f) or {}
   last = data.get('last_measured')
   print(last if last else 'never')
 except Exception: print('never')
@@ -931,7 +902,7 @@ if { over_budget || [ "$_SS_HEAVY" = skip ]; }; then
   SKIPPED_FOR_TIME="${SKIPPED_FOR_TIME}external-evidence-ratio "
 else
 EVIDENCE_WARNING=$(python3 -c "
-import yaml, glob, sys, os
+import yaml, glob, sys, os, _yaml_load
 
 project_dir = sys.argv[1]
 canvas_dir = os.path.join(project_dir, '.claude', 'canvas')
@@ -962,7 +933,7 @@ def scan(obj):
 for f in glob.glob(os.path.join(canvas_dir, '*.yml')):
     try:
         with open(f) as fh:
-            data = yaml.load(fh, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader))
+            data = _yaml_load.safe_load(fh)
             if data:
                 scan(data)
     except Exception:
@@ -984,11 +955,11 @@ fi
 # ============================================================
 if [ -f "$PROJECT_DIR/.claude/canvas/human-tasks.yml" ]; then
   HUMAN_TASKS=$(python3 -c "
-import yaml, sys, re
+import yaml, sys, re, _yaml_load
 from datetime import date, datetime
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
+    data = _yaml_load.safe_load(f) or {}
   pending = data.get('pending_tasks', [])
   # Count by status, not raw list length: completed/abandoned/stalled are terminal
   # and must not inflate the 'open work' signal (corrections.md 2026-05-28 canvas-drift).
@@ -1338,10 +1309,10 @@ fi
 # detector for /mycelium:define-done. NUDGE tier, observability only.
 if [ -f "$PROJECT_DIR/.claude/diamonds/active.yml" ]; then
   DOD_WARNING=$(python3 -c "
-import yaml, sys, os
+import yaml, sys, os, _yaml_load
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
+    data = _yaml_load.safe_load(f) or {}
   # A PARKED DIAMOND IS NOT MISSING ITS BAR (v0.328.6). This check kept its own two-state copy
   # ({archived, killed}) of the closed set scale_locks.CLOSED names, so a diamond parked to wait for
   # evidence was reported on every session start, and the agent put the founder a question he had
@@ -1395,7 +1366,7 @@ fi
 # per-DoD tuning lives in measure.check_after, guidance-level). NUDGE tier.
 if [ -f "$PROJECT_DIR/.claude/diamonds/active.yml" ]; then
   OUTCOME_WARNING=$(python3 -c "
-import yaml, sys, re
+import yaml, sys, re, _yaml_load
 from datetime import datetime
 def lag_days(ca):
     if not ca: return 14
@@ -1404,7 +1375,7 @@ def lag_days(ca):
     n = int(m.group(1)); return n*7 if m.group(2)=='w' else n
 try:
   with open(sys.argv[1]) as f:
-    data = yaml.load(f, Loader=getattr(yaml, 'CSafeLoader', yaml.SafeLoader)) or {}
+    data = _yaml_load.safe_load(f) or {}
   overdue, no_measure, no_ts = [], [], []
   # Completed diamonds live in active_diamonds with a close decision, or in completed_diamonds
   # (v0.289.0: the dogfood project keeps them there, and this check never saw them).

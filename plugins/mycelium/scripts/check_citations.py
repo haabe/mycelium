@@ -26,7 +26,9 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 try:
+    import _yaml_load  # one loader for every YAML read (v0.339.5)
     import yaml
 except ImportError:
     sys.exit(0)   # no yaml, no opinion — the validator's own import guard owns that error
@@ -82,7 +84,7 @@ def load_register(project_dir):
     if not path.is_file():
         return None, path
     try:
-        doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        doc = _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
     except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
         # A MALFORMED REGISTER IS NOT AN ABSENT ONE, and swallowing the difference would mean a
         # typo silently disables every rule in the file while the check still reads green. The

@@ -46,6 +46,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # one loader for every YAML read (v0.339.5)
+
 BAR_KEYS = ("outcome", "signal", "threshold", "kill_criterion", "measure", "kind")
 LOG_KEY = "log"
 _DATED_KEY = re.compile(r"(?:^|_)20\d{2}_?\d{2}_?\d{2}(?:_|$)")
@@ -156,7 +159,7 @@ def measure(diamond: dict) -> dict | None:
 
 
 def load(path: Path) -> list[dict]:
-    doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    doc = _yaml_load.safe_load(path.read_text(encoding="utf-8"))
     diamonds = doc.get("active_diamonds") if isinstance(doc, dict) else None
     return [d for d in diamonds if isinstance(d, dict)] if isinstance(diamonds, list) else []
 

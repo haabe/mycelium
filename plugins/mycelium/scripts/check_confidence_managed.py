@@ -44,6 +44,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # one loader for every YAML read (v0.339.5)
+
 # NO TIME THRESHOLD. THE FIRST VERSION HAD ONE AND IT WAS BLIND (2026-09-04).
 # It used STALE_DAYS = 30, and the defect it was built for was a TWENTY-day gap, so the guard
 # passed the exact case that motivated it. A threshold picked without checking it against the known
@@ -81,7 +84,7 @@ def diamonds(root: Path):
     if not p.exists():
         return []
     try:
-        d = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        d = _yaml_load.safe_load(p.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError) as e:
         # SPEAKS, and this is the one that mattered. A silent [] here reaches the caller as
         # "no diamonds found", and the operator is told their project has no diamonds when the
@@ -143,7 +146,8 @@ _NOT_LIVE_STATES = {"archived", "parked", "killed", "discarded", "completed", "r
 def _inactive_ids(root: Path) -> set:
     """Ids filed under completed_diamonds or archived_diamonds, whatever their `state` says."""
     try:
-        d = yaml.safe_load((root / ".claude/diamonds/active.yml").read_text(encoding="utf-8")) or {}
+        active = root / ".claude/diamonds/active.yml"
+        d = _yaml_load.safe_load(active.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError):
         return set()  # diamonds() already reported the parse failure loudly
     return {x.get("id") for key in ("completed_diamonds", "archived_diamonds")
@@ -250,7 +254,7 @@ def main(argv=None) -> int:
         return 2
     if not diamonds(root):
         try:
-            raw = yaml.safe_load(dpath.read_text(encoding="utf-8"))
+            raw = _yaml_load.safe_load(dpath.read_text(encoding="utf-8"))
         except (OSError, yaml.YAMLError):
             return 2                       # `diamonds()` already named the error on stderr
         if raw is None:

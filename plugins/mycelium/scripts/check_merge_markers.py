@@ -43,6 +43,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # one loader for every YAML read (v0.339.5)
+
 NOVELTY = re.compile(
     r"\b(?:untested (?:anywhere|mechanism|idea)|original(?:,| and)? (?:cheap,? )?(?:untested )?"
     r"(?:mechanism|idea)|nobody has (?:built|tested|tried|shipped) (?:it|this|that|one|a)|"
@@ -100,7 +103,7 @@ def findings(canvas_dir: Path) -> tuple[list[tuple[str, str, str]], int]:
     state: dict = {"out": [], "marked": 0}
     for path in sorted(canvas_dir.glob("*.yml")):
         try:
-            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+            doc = _yaml_load.safe_load(path.read_text(encoding="utf-8"))
         except (yaml.YAMLError, OSError):
             continue  # parse failures belong to validate_canvas
         _walk(doc, path.stem, path.stem, state)

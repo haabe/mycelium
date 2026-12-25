@@ -25,10 +25,20 @@ path as well, so the code sees what `-c` gave it minus the working directory: a 
 one of Mycelium's modules adds that folder itself, as before. `PYTHONSAFEPATH=1`, which the
 prelude also exports, does the same for Python 3.11 and later; this file is what covers the
 Pythons before it (macOS ships 3.9).
+
+ONE MODULE IS OFFERED BY NAME (v0.339.5): `import _yaml_load` works in a hook's inline code, so the
+hooks read YAML through the same `_yaml_load.safe_load` the scripts use and no hook carries its own
+copy of the loader. Only that file is made importable, by its path; the folder stays off the
+import path. What the name gives until the first call is a stand-in with the one function: the
+file is loaded at the first `safe_load`, so inline code that reads no YAML does not import PyYAML,
+and on a machine without PyYAML the `ImportError` comes at that first call.
+(`importlib.util.LazyLoader` was tried first and loads the file at the `import` statement on
+Python 3.15.)
 """
 
 import os
 import sys
+import types
 
 
 def _clean_path() -> None:
@@ -36,6 +46,25 @@ def _clean_path() -> None:
     cwd = os.getcwd()
     sys.path[:] = [p for p in sys.path
                    if p not in ("", ".") and os.path.abspath(p) not in (here, cwd)]
+
+
+def _offer_yaml_loader() -> None:
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_yaml_load.py")
+    if "_yaml_load" in sys.modules or not os.path.isfile(path):
+        return
+    stand_in = types.ModuleType("_yaml_load")
+
+    def safe_load(stream):
+        import importlib.util  # noqa: PLC0415 - only when inline code reads YAML
+
+        spec = importlib.util.spec_from_file_location("_yaml_load", path)
+        real = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(real)
+        stand_in.safe_load = real.safe_load
+        return real.safe_load(stream)
+
+    stand_in.safe_load = safe_load
+    sys.modules["_yaml_load"] = stand_in
 
 
 def main() -> None:
@@ -48,6 +77,7 @@ def main() -> None:
     else:
         code, name, argv = args[0], "<string>", ["-c", *args[1:]]
     _clean_path()
+    _offer_yaml_loader()
     sys.argv = argv
     exec(compile(code, name, "exec"), {"__name__": "__main__", "__builtins__": __builtins__})  # noqa: S102
 

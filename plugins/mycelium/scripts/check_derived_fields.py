@@ -39,6 +39,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _yaml_load  # one loader for every YAML read (v0.339.5)
+
 _REF = re.compile(r"^(?P<file>[A-Za-z0-9_./-]+)#(?P<path>[^|]*)"
                   r"(?:\|(?P<op>count)(?:\s+(?P<k>[A-Za-z0-9_.-]+)=(?P<v>.*))?)?$")
 _MAX_DEPTH = 14
@@ -46,7 +49,7 @@ _DIRS = ("canvas", "diamonds", "harness")
 
 
 def _load(path: Path):
-    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
 
 
 def _is(item, seg: str) -> bool:
