@@ -100,3 +100,22 @@ def test_main_in_process(tmp_path, monkeypatch, capsys):
     assert m.main() == 0 and "mycelium row" in capsys.readouterr().out
     monkeypatch.setattr("sys.argv", ["x", "--project-dir", str(p), "--json"])
     assert m.main() == 0
+
+
+def test_a_canvas_file_that_does_not_parse_is_named_and_a_missing_one_is_not(tmp_path, capsys):
+    """RED BEFORE 0.339.6: `except (OSError, yaml.YAMLError, ValueError): pass`, so a row printed
+    fewer kills with nothing beside the number."""
+    m = _mod()
+    p = _project(tmp_path)
+    assert m.kills(p, date(2026, 6, 2)) == 2
+    assert capsys.readouterr().err == ""
+    (p / ".claude" / "canvas" / "cycle-history.yml").write_text('cycles: "unclosed\n')
+    (p / ".claude" / "canvas" / "archived-solutions.yml").unlink()
+    assert m.kills(p, date(2026, 6, 2)) == 0
+    assert capsys.readouterr().err == (
+        "count: cycle-history.yml could not be read (ScannerError); kills recorded in it are not "
+        "in the row.\n")
+    (p / ".claude" / "canvas" / "cycle-history.yml").write_text(
+        "cycles:\n  - {terminal_state: killed, completed_at: '2026-13-45'}\n")
+    assert m.kills(p, date(2026, 6, 2)) == 0
+    assert "cycle-history.yml could not be read (ValueError)" in capsys.readouterr().err

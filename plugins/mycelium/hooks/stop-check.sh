@@ -27,6 +27,9 @@ if [ -z "${CLAUDE_PLUGIN_ROOT:-}" ]; then
 fi
 
 PROJECT_DIR="${CLAUDE_PROJECT_DIR:-.}"
+# The Python this hook needs is in scripts/hook_parts.py (v0.339.6), one named part per step:
+# `python3 "$_HP" <part> [arguments]`. Add Python there, not here; session-start.sh says why.
+_HP="${_MYCELIUM_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd)}/scripts/hook_parts.py"
 CANVAS_DIR="$PROJECT_DIR/.claude/canvas"
 ACTIVE_FILE="$PROJECT_DIR/.claude/diamonds/active.yml"
 WARNINGS=""
@@ -40,31 +43,7 @@ if [ -f "$ACTIVE_FILE" ]; then
   # substrings "L4" and "deliver" anywhere in the file, so a note mentioning them fired it and an
   # L4 written as scale: 'L4' beside phase text elsewhere could be missed. Without PyYAML it falls
   # back to the old substring test, which errs toward the warning.
-  HAS_L4=$(python3 -c "
-import sys
-path = sys.argv[1]
-try:
-    import yaml, _yaml_load
-except ImportError:
-    content = open(path).read()
-    print('yes' if 'L4' in content and ('deliver' in content.lower() or 'develop' in content.lower()) else 'no')
-    sys.exit(0)
-doc = _yaml_load.safe_load(open(path)) or {}
-live = [d for d in (doc.get('active_diamonds') or []) if isinstance(d, dict)]
-import os
-# Beside this hook, never a relative folder: with CLAUDE_PLUGIN_ROOT unset the old line put
-# the scripts folder in the PROJECT on the path and imported scale_locks from it (v0.322.4). No
-# backticks in this comment: it sits in a double-quoted shell string, where the shell ran the
-# two words as commands at every session start and turn end until 0.339.4.
-sys.path.insert(0, os.path.join(os.environ.get('_MYCELIUM_ROOT') or '/nonexistent', 'scripts'))
-try:
-    from scale_locks import phase_of  # where a diamond is, from its decisions (v0.305.0)
-except ImportError:
-    phase_of = lambda d: str(d.get('phase'))  # noqa: E731
-has_l4 = any(str(d.get('scale')) == 'L4' and phase_of(d) in ('develop', 'deliver')
-             and str(d.get('state') or '') not in ('archived', 'parked', 'killed') for d in live)
-print('yes' if has_l4 else 'no')
-" "$ACTIVE_FILE" 2>/dev/null || echo "no")
+  HAS_L4=$(python3 "$_HP" has-l4 "$ACTIVE_FILE" 2>/dev/null || echo "no")
 
   if [ "$HAS_L4" = "yes" ]; then
     # Check required canvas files for delivery
@@ -119,21 +98,7 @@ fi
 # CHECK 4: Overdue feedback loops (Loop 3 cadence from feedback-loops.md)
 # ============================================================
 if [ -f "$CANVAS_DIR/bvssh-health.yml" ]; then
-  BVSSH_OVERDUE=$(python3 -c "
-import yaml, sys, _yaml_load
-from datetime import datetime, timezone
-try:
-  with open(sys.argv[1]) as f:
-    data = _yaml_load.safe_load(f) or {}
-  last = data.get('last_assessed')
-  if not last or last in ('null', 'None', None):
-    print('never')
-  else:
-    d = datetime.fromisoformat(str(last).replace('Z','+00:00'))
-    days = (datetime.now(timezone.utc) - d).days
-    print('overdue' if days > 30 else 'ok')
-except Exception: print('unknown')
-" "$CANVAS_DIR/bvssh-health.yml" 2>/dev/null || echo "unknown")
+  BVSSH_OVERDUE=$(python3 "$_HP" overdue last_assessed never "$CANVAS_DIR/bvssh-health.yml" 2>/dev/null || echo "unknown")
 
   if [ "$BVSSH_OVERDUE" = "overdue" ] || [ "$BVSSH_OVERDUE" = "never" ]; then
     WARNINGS="${WARNINGS}FEEDBACK LOOP: BVSSH health check overdue (monthly cadence). Run /bvssh-check.@@W@@"
@@ -146,21 +111,7 @@ mycelium_metrics_canvas "$PROJECT_DIR"
 METRICS_CANVAS_STOP="$_MYCELIUM_METRICS_CANVAS"
 
 if [ -f "$METRICS_CANVAS_STOP" ]; then
-  METRICS_OVERDUE=$(python3 -c "
-import yaml, sys, _yaml_load
-from datetime import datetime, timezone
-try:
-  with open(sys.argv[1]) as f:
-    data = _yaml_load.safe_load(f) or {}
-  last = data.get('last_measured')
-  if not last or last in ('null', 'None', None):
-    print('ok')  # Don't nag if never measured -- SessionStart handles that
-  else:
-    d = datetime.fromisoformat(str(last).replace('Z','+00:00'))
-    days = (datetime.now(timezone.utc) - d).days
-    print('overdue' if days > 30 else 'ok')
-except Exception: print('unknown')
-" "$METRICS_CANVAS_STOP" 2>/dev/null || echo "unknown")
+  METRICS_OVERDUE=$(python3 "$_HP" overdue last_measured ok "$METRICS_CANVAS_STOP" 2>/dev/null || echo "unknown")
 
   if [ "$METRICS_OVERDUE" = "overdue" ]; then
     WARNINGS="${WARNINGS}FEEDBACK LOOP: Delivery metrics overdue (monthly cadence). Review delivery health.@@W@@"
@@ -198,8 +149,12 @@ fi
 # at SessionStart) rather than gate a session end.
 RECONCILE="${CLAUDE_PLUGIN_ROOT}/scripts/reconcile_reflexions.py"
 if [ -f "$RECONCILE" ]; then
-  OUTSTANDING=$(python3 "$RECONCILE" --project-dir "$PROJECT_DIR" --json 2>/dev/null \
-    | python3 -c "import json,sys;print(json.load(sys.stdin).get('outstanding',0))" 2>/dev/null || echo 0)
+  # A report that cannot be read is said, not counted as 0 (v0.339.6; session-start.sh, _digest).
+  if ! OUTSTANDING=$(python3 "$RECONCILE" --project-dir "$PROJECT_DIR" --json 2>/dev/null \
+    | python3 "$_HP" outstanding 2>/dev/null); then
+    OUTSTANDING=0
+    WARNINGS="${WARNINGS}OBSERVABILITY: reconcile_reflexions.py printed no report that could be read, so whether a reflexion went unanswered this session is not known. To see the error: python3 \"$RECONCILE\" --project-dir . --json@@W@@"
+  fi
   if [ "${OUTSTANDING:-0}" -gt 0 ]; then
     WARNINGS="${WARNINGS}${OUTSTANDING} reflexion(s) fired this session and produced no recorded decision. Each needs a corrections.md entry OR 'reconcile_reflexions.py --dismiss \"why this was not a learning\"'. Run the script to see which commands.@@W@@"
   fi
@@ -229,11 +184,7 @@ fi
 COUNTS_SEEN="$PROJECT_DIR/.claude/state/stop-check-counts-shown"
 SAY_COUNTS=0
 _SC_SID=""
-[ -t 0 ] || _SC_SID="$(python3 -c 'import json,sys
-try:
-    print(json.load(sys.stdin).get("session_id") or "")
-except Exception:
-    print("")' 2>/dev/null)"
+[ -t 0 ] || _SC_SID="$(python3 "$_HP" payload-field session_id 2>/dev/null)"
 _COUNTS_NOW="${_SC_SID}|$(date -u +%Y-%m-%d)|${CORRECTIONS_COUNT}"
 if [ "$(cat "$COUNTS_SEEN" 2>/dev/null)" != "$_COUNTS_NOW" ]; then
   SAY_COUNTS=1
@@ -242,70 +193,7 @@ fi
 
 # ============================================================
 if [ -n "$WARNINGS" ]; then
-  python3 -c "
-import json, sys
-
-# GROUPED, NOT CONCATENATED (2026-09-01). This is the LAST thing a session says, and it was a
-# single run-on string: measured at 1272 characters and five findings on a real project, with two
-# chronic large-number warnings drowning the two actionable ones. Three laws apply and all three
-# are surface-independent, so they hold here exactly as they would in a GUI:
-#   Miller  — chunk into named groups of a few, so the reader can hold the list while deciding.
-#   Serial position — first and last are what survive; put the actionable first, the standing
-#             question last.
-#   Peak-end — a session is remembered by its worst moment and its LAST message. Ending on an
-#             undifferentiated wall with no next action is what gets remembered.
-# See auto-memory reference-laws-of-ux. NOTHING IS DROPPED: every warning still appears, and the
-# count is stated so a shorter message is never mistaken for fewer findings.
-
-warnings = [w.strip() for w in sys.argv[1].split('@@W@@') if w.strip()]
-corrections, decisions = sys.argv[2], sys.argv[3]
-
-def group_of(w):
-    if w.startswith('GUARDRAIL'):
-        return 'GUARDRAIL'
-    if w.startswith('FEEDBACK LOOP'):
-        return 'FEEDBACK LOOP'
-    if w.startswith('OBSERVABILITY'):
-        return 'OBSERVABILITY'
-    if 'reflexion' in w[:40]:
-        return 'UNRECORDED'
-    return 'BEFORE YOU STOP'
-
-# Session-specific findings before standing conditions: they are actionable now and they expire.
-# 'BEFORE YOU STOP' is the standing in-flight question, not a finding, so it goes last.
-ORDER = ['UNRECORDED', 'OBSERVABILITY', 'GUARDRAIL', 'FEEDBACK LOOP', 'BEFORE YOU STOP']
-grouped = {}
-for w in warnings:
-    grouped.setdefault(group_of(w), []).append(w)
-
-def strip_prefix(key, w):
-    # The group name is now the label, so repeating it in the body is pure interface-load.
-    # 'GUARDRAIL G-S2' keeps its code — that identifies WHICH guardrail and is problem-load.
-    if key == 'GUARDRAIL' and w.startswith('GUARDRAIL '):
-        return w[len('GUARDRAIL '):]
-    for lead in (key + ': ', key + ':'):
-        if w.startswith(lead):
-            return w[len(lead):]
-    return w
-
-findings = sum(len(v) for k, v in grouped.items() if k != 'BEFORE YOU STOP')
-names = [k for k in ORDER if k in grouped and k != 'BEFORE YOU STOP']
-lines = ['MYCELIUM SESSION CLOSE — %d finding(s) in %d group(s).' % (findings, len(names))]
-for key in ORDER:
-    items = grouped.get(key, [])
-    for i, w in enumerate(items):
-        head = '%s (%d):' % (key, len(items)) if i == 0 else '·'.rjust(len(key) + 1)
-        body = strip_prefix(key, w).rstrip().rstrip('|').rstrip()
-        lines.append('  %s %s' % (head, body))
-# 'in the plugin' is LOAD-BEARING and locked by tests/bash/test_stop_check.sh since v0.49.10:
-# a bare .claude/engine/ path is dead in plugin form. Do not shorten this phrase.
-lines.append('Address these or record why they do not apply for this project type '
-             '(check engine/canvas-guidance.yml in the plugin).')
-output = {'additionalContext': chr(10).join(lines)}
-if sys.argv[4] == '1':
-    output['systemMessage'] = f'Session: {corrections} corrections, {decisions} decisions logged.'
-print(json.dumps(output))
-" "$WARNINGS" "$CORRECTIONS_COUNT" "$DECISIONS_COUNT" "$SAY_COUNTS"
+  python3 "$_HP" emit-stop "$WARNINGS" "$CORRECTIONS_COUNT" "$DECISIONS_COUNT" "$SAY_COUNTS"
 elif { [ "$CORRECTIONS_COUNT" -gt 0 ] || [ "$DECISIONS_COUNT" -gt 0 ]; } && [ "$SAY_COUNTS" = 1 ]; then
   # Surface counts only when something was actually logged this session.
   # Silence is the correct output when nothing happened — emitting
@@ -313,10 +201,7 @@ elif { [ "$CORRECTIONS_COUNT" -gt 0 ] || [ "$DECISIONS_COUNT" -gt 0 ]; } && [ "$
   # reads as visual noise / error to first-run users (per opp-003).
   # Serialised, not interpolated: Claude Code 2.1.248 reports brace-led stdout
   # that is not valid JSON as a hook error instead of showing it as text.
-  python3 -c "
-import json, sys
-print(json.dumps({'systemMessage': 'Session: %s corrections, %s decisions logged.' % (sys.argv[1].strip(), sys.argv[2].strip())}))
-" "$CORRECTIONS_COUNT" "$DECISIONS_COUNT"
+  python3 "$_HP" emit-counts "$CORRECTIONS_COUNT" "$DECISIONS_COUNT"
 fi
 
 exit 0

@@ -286,16 +286,6 @@ reviewed:
 - id: read-log.sh@3fc500022a
   verdict: accepted
   reason: Same class. Logging never blocks a read.
-- id: session-start.sh@5d6233d106
-  verdict: accepted
-  reason: >-
-    Parses the published-violations checker's own --json output; unparseable means that
-    sub-check could not report, and session start continues. A SessionStart hook that
-    aborts on a sub-check's malformed output costs the user every other line of the
-    briefing.
-- id: session-start.sh@37934d049f
-  verdict: accepted
-  reason: Same class, for the theory-fidelity checker's --json output.
 
 # ---------------------------------------------------------------------------
 # accepted — cache and best-effort signal readers.
@@ -485,24 +475,6 @@ reviewed:
 - id: validate_mermaid.py@9dc36caa47
   verdict: accepted
   reason: Speaks — the parse failure becomes a reported diagram error.
-- id: session-start.sh@ec2739873e
-  verdict: accepted
-  reason: Speaks — prints the condition it caught into the session briefing.
-- id: session-start.sh@b2a1dd9843
-  verdict: accepted
-  reason: Speaks.
-- id: session-start.sh@20655d91c4
-  verdict: accepted
-  reason: Speaks.
-- id: session-start.sh@bea29ee755
-  verdict: accepted
-  reason: Speaks.
-- id: session-start.sh@5b94899e0a
-  verdict: accepted
-  reason: Speaks. Covers two byte-identical sites (lines 357 and 398).
-- id: session-start.sh@8c1831e510
-  verdict: accepted
-  reason: Speaks.
 
 # ---------------------------------------------------------------------------
 # The three the register missed on its first pass, by assuming an id was shared
@@ -611,14 +583,6 @@ reviewed:
     read, and the marker removed then. Until that third read the checks are late, not lost: the
     file is read again at every prompt. Asserted by tests/python/test_session_checks_delivery.py.
 
-- id: session-start.sh@75b167c29b
-  verdict: accepted
-  reason: >-
-    The canvas-fingerprint computation. A file that vanishes between glob and stat is skipped
-    (continue) and the digest still reflects every other file; if python itself fails, the bash
-    fallback substitutes a unique "unfingerprinted-<epoch>" value, which can match no cache, so the
-    hook takes the announced-background path rather than serving a stale block. Either way the
-    reader sees a BACKGROUND CHECKS line, not silence. Reviewed 2026-09-10, v0.186.0.
 
 - id: next-item-repeat.sh@39fb26d047
   verdict: accepted
@@ -948,12 +912,6 @@ reviewed:
     skips the version test and falls back to the ledger and record checks, which is exactly the
     0.288.0 behaviour: the failure errs toward offering a stored item that might be stale, never
     toward hiding one that is open. Reviewed 2026-09-30, v0.288.1.
-- id: stop-check.sh@0ab7c7edc7
-  verdict: accepted
-  reason: >-
-    CHECK 1's "an open L4 is building or delivering" falls back to the old substring test when PyYAML
-    cannot be imported. The fallback errs toward the G-S2 and G-V2 warnings (it matches more, not
-    less), and the hook is advisory: it never blocks. Reviewed 2026-09-30, v0.289.0.
 - id: scale_locks.py@9c772bd1aa
   verdict: accepted
   reason: >-
@@ -1273,3 +1231,113 @@ reviewed:
     does speak: `validate_all_yaml_parses` runs first in main() and reports every canvas file that
     does not parse, so a broken opportunities.yml fails validation loudly before this line is
     reached. Same judgement as `validate_canvas.py@1132725329` (review_trigger_coverage).
+
+# ---------------------------------------------------------------------------
+# 0.339.6: the Python of session-start.sh and stop-check.sh moved to scripts/hook_parts.py.
+# Ten entries keyed on those two shell files were removed with the code they judged (their
+# handlers are in hook_parts.py now, and an id is the file's name plus the handler's text).
+# The same release set the scan's `pass` pattern to match on any line (it had matched only when
+# `pass` was the whole window): 24 handlers on this tree then had no verdict. Eleven were
+# silences that now speak (a diamonds file that cannot be opened, a canvas file that does not
+# parse, a task list or a counter that cannot be read, a diamonds file that stops a check, a
+# reflexion that could not be logged, a count that leaves a file out) and are no longer sites.
+# Thirteen were read one by one on 2026-12-26 and stay as they are; they are the entries below,
+# with one for the helper that replaced two of the eleven.
+# ---------------------------------------------------------------------------
+- id: hook_parts.py@d78b81a266
+  verdict: accepted
+  reason: >-
+    `_as_date` returns None for text that is not a calendar date. Its one caller, `_latest_touch`,
+    drops None: a field that holds no date is not counted as activity on a human task. The task
+    is still counted and still named in the reminder. What can be lost is its STALE mark, and
+    only when no date on the task parses at all, which then reads like a task that carries no
+    date. Before 0.339.6 this was two `except Exception: pass` loops inline in session-start.sh.
+    Reviewed 2026-12-26, v0.339.6.
+- id: _hook_input.py@ad5986d577
+  verdict: accepted
+  reason: >-
+    `has_discovery_state`: a purpose file that cannot be opened or read falls through to the
+    diamonds file, and then to False, "discovery not engaged". That is the answer on which the
+    discovery gate refuses a new source file and says why, so the failure errs toward the stop
+    and the stop speaks. A diamonds file that is there and does not parse is caught before this
+    function is called (`discovery_state_code` returns 4). Reviewed 2026-12-26, v0.339.6.
+- id: _hook_input.py@5b235af8f9
+  verdict: accepted
+  reason: >-
+    The second read in `has_discovery_state`, of the diamonds file. Same judgement as
+    `_hook_input.py@ad5986d577`: the function returns False, the gate refuses and names its
+    reason. Reviewed 2026-12-26, v0.339.6.
+- id: _hook_input.py@c37c253c56
+  verdict: accepted
+  reason: >-
+    `_diamonds_unread`: `except ImportError: pass` is the case the function exists for. With
+    PyYAML missing it goes on to look at the diamonds file and returns True when the file holds
+    entries, which `discovery_state_code` turns into status 3, "cannot check", and the gate says
+    that. Not a default. Reviewed 2026-12-26, v0.339.6.
+- id: absence_claim_guard.py@7abecc6865
+  verdict: accepted
+  reason: >-
+    `_log` writes one line per firing to a fires log and gives up without a word when it cannot.
+    The guard's warning to the agent is printed by its caller either way. What is lost is the
+    count the guard is measured by, in a project whose `.claude/state` cannot be written.
+    Reviewed 2026-12-26, v0.339.6.
+- id: shell_safety_guard.py@7abecc6865
+  verdict: accepted
+  reason: >-
+    `_log`, byte-identical to the one in absence_claim_guard.py and judged the same: the warning
+    or the refusal is printed by the caller either way; only the fires count is lost. Reviewed
+    2026-12-26, v0.339.6.
+- id: discovery_trigger_guard.py@3fdb3b832e
+  verdict: accepted
+  reason: >-
+    `_log`, the fires log of the discovery-trigger advisory. Same judgement as the two above:
+    the advisory is printed either way; only the count is lost. Reviewed 2026-12-26, v0.339.6.
+- id: next-action-check.sh@ec560aca0a
+  verdict: accepted
+  reason: >-
+    The fires log of the Stop hook that asks for a `Next:` line. The block decision is printed
+    on the next line whether or not the log line was written. Reviewed 2026-12-26, v0.339.6.
+- id: next-item-repeat.sh@5c0c625a80
+  verdict: accepted
+  reason: >-
+    The advisory ledger cannot be opened, so "ruled since" is not known and the item is repeated
+    once: the conservative direction. The judgement `next-item-repeat.sh@39fb26d047` already
+    records for this hook. Reviewed 2026-12-26, v0.339.6.
+- id: autonomous_evidence_guard.py@e34ec6760d
+  verdict: accepted
+  reason: >-
+    `_autonomous_in_text`: a diamonds text that does not parse is searched with a pattern for
+    `autonomous: true` instead. The fallback finds the flag in more texts than the parser would,
+    so the guard is on in more cases, never fewer. Reviewed 2026-12-26, v0.339.6.
+- id: check_doc_references.py@3cce09b401
+  verdict: accepted
+  reason: >-
+    `candidate_paths`: `relative_to` raises ValueError for a file outside plugins/mycelium, which
+    is an ordinary answer and not a failure; such a file gets no runtime-layout candidate and its
+    link is still checked against the others. Reviewed 2026-12-26, v0.339.6.
+- id: check_hook_delivery.py@8406a01b85
+  verdict: accepted
+  reason: >-
+    `_retired_note`: a last-seen stamp that is not a date leaves out the clause saying when the
+    label leaves the window. The note is still printed and says "last seen ?". Reviewed
+    2026-12-26, v0.339.6.
+- id: check_source_authenticity.py@642b96cb3c
+  verdict: accepted
+  reason: >-
+    `_self_handles`: with no git, or no origin remote, the repository owner's name is not added
+    to the project's own handles. A mention of that handle is then reported as an account to
+    check, where it would have been left out: more findings, not fewer. The docstring states the
+    degradation. Reviewed 2026-12-26, v0.339.6.
+- id: check_upstream_candidates.py@8ae462c632
+  verdict: accepted
+  reason: >-
+    `framework_roots`: no readable upstream.json means one place fewer to look for the framework
+    tree. When no place holds it, `main` prints "framework tree not found" with every place it
+    looked, and reports no agreement. Reviewed 2026-12-26, v0.339.6.
+- id: count_builder_row.py@4dbea60b26
+  verdict: accepted
+  reason: >-
+    `_read` returns {} for a canvas file that is there and cannot be read or parsed, after
+    `_left_out` has printed on stderr that its kills are not in the row. Speaks; the scan does
+    not see it because the print is in the helper. New in 0.339.6, where this replaced
+    `except ...: pass`. Reviewed 2026-12-26, v0.339.6.

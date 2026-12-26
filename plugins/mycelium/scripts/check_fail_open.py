@@ -43,7 +43,13 @@ DEFAULT_ROOTS = ["plugins/mycelium/scripts", "plugins/mycelium/hooks"]
 REVIEWED = pathlib.Path("plugins/mycelium/harness/fail-open-reviewed.yml")
 
 EXCEPT = re.compile(r"^\s*except\b")
-BENIGN = re.compile(r"return\s+(OK|True|\{\}|\[\]|''|\"\")|sys\.exit\(0\)|^\s*pass\s*$|return None")
+# MULTILINE SINCE 0.339.6. Without it `^\s*pass\s*$` matched only when `pass` was the whole
+# five-line window, so `except ...: pass` with any code under it was found only when another
+# alternative happened to stand in those lines: on the 0.339.5 files, 150 handlers found where
+# there were 174 (24 unseen, in 14 files). Seen when ten sites in two shell hooks became two
+# after their code moved to hook_parts.py. Held by test_a_bare_pass_with_code_under_it_is_found.
+BENIGN = re.compile(
+    r"return\s+(OK|True|\{\}|\[\]|''|\"\")|sys\.exit\(0\)|^\s*pass\s*$|return None", re.MULTILINE)
 SPEAKS = re.compile(r"print\(|WARNING|warn|stderr|UNKNOWN|systemMessage|echo ")
 
 

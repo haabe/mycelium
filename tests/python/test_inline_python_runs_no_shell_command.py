@@ -6,6 +6,9 @@ shell run them as commands, at every session start (`session-start.sh`) and at e
 (`stop-check.sh`). Both words were ordinary names (`scripts`, `scale_locks`); a program of
 either name on the person's PATH would have been run. Seen as two "command not found" lines
 on stderr while session start was being timed.
+
+Since 0.339.6 those two hooks carry no inline Python: it is in scripts/hook_parts.py. This test
+still reads every shell file, because the other hooks carry such blocks.
 """
 
 from __future__ import annotations
@@ -46,9 +49,12 @@ def offending(text: str) -> list[tuple[int, str]]:
 
 
 def test_the_scan_finds_the_blocks_it_is_meant_to_read():
-    """An empty scan would pass every file. The two hooks that had the fault have such blocks."""
-    for name in ("session-start.sh", "stop-check.sh"):
+    """An empty scan would pass every file. The two hooks that had the fault carry no inline
+    Python since 0.339.6 (scripts/hook_parts.py, held by test_hook_parts.py); these two still
+    carry double-quoted blocks, and reflexion-gate.sh has more than one."""
+    for name in ("reflexion-gate.sh", "post-write-nudge.sh"):
         assert blocks((PLUGIN / "hooks" / name).read_text(encoding="utf-8")), name
+    assert len(blocks((PLUGIN / "hooks" / "reflexion-gate.sh").read_text(encoding="utf-8"))) > 1
 
 
 def test_the_scan_catches_the_line_that_was_shipped():

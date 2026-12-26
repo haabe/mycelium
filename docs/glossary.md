@@ -62,7 +62,7 @@ Two-to-four sentences per entry. No theory teaching here — entries link out to
 
 **Pre-ship protocol (G-P-pre)** — The mandatory pre-commit gap analysis the agent must surface visibly before substantive work ships. Defined in `plugins/mycelium/engine/agent-operating-contract.md`.
 
-**Process cliff** — The point in a session where Mycelium's structure starts feeling heavier than the value it adds. The Hoskins take-home surfaced this: Mycelium's structure was abandoned for 75% of the session, after onboarding. Lightweight discovery-to-delivery continuation mode is the ongoing fix.
+**Process cliff** — The agent dropping Mycelium's structure once onboarding is done and carrying on as a plain coding assistant. The Hoskins take-home surfaced this: after `/interview`, Mycelium's structure was abandoned for 75% of the session, with no diamond opened, no canvas updated and no gate checked. Two things answer it. Since 0.245.0 there is a build hold: once the brief exists, a hook keeps the agent from building the product until a delivery diamond is open with its reasons written down. It covers the files the agent writes itself, not the ones a command writes for it. And the interview's handoff tells the agent to open a diamond and keep the checks short and inline; that part is guidance, and the system card still lists it as partial.
 
 **Purpose stance** — A short verdict on whether a solution contradicts your own why, how or what, checked against the binding properties derived from them. If your *what* is "anonymous users post short strings of emoji", a solution that requires login contradicts it. See [purpose stance](purpose-stance.md).
 

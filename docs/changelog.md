@@ -2,7 +2,118 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-25.
+**Last updated**: 2026-12-26.
+
+## v0.339.6 - the Python of session start and the turn-end check is in one file, and what the two hooks could not read they now name
+
+**2026-12-26.** Three hooks and the hook prelude changed, one script added, four scripts changed,
+the fail-open register re-read, one glossary entry rewritten. The release has two halves, done in
+this order: a move that changes nothing a hook prints, and two fixes that do.
+
+### The move
+
+- **Where it comes from.** `session-start.sh`, `stop-check.sh` and `scripts/_hook_prelude.sh`
+  carried 38 blocks of Python as `python3 -c "..."` strings (30, 7 and 1). ruff reads `.py`
+  files, so no linter read them. A test could reach one only by running the whole hook. And the
+  shell reads a double-quoted block before Python does: twice a backtick in a comment inside one
+  was run as a command at every session start, most recently fixed in 0.339.4.
+- **What changed.** Each block is a named part of `scripts/hook_parts.py` (30 parts; blocks that
+  did the same thing share one), and the hooks call `python3 "$_HP" <part> [arguments]` and read
+  what it prints, as they read what the block printed. The two `python3 -c 'import yaml'` probes
+  stay where they are: they ask whether the interpreter has PyYAML and have nothing to test.
+- **Compared before anything else was touched.** Every old block was taken from 0.339.5 as the
+  shell hands it to Python and run beside its part on the same input: 570 cases (missing file,
+  empty file, YAML that does not parse, JSON that does not parse, a copy of a real project's
+  record), under Python 3.15 and under 3.9 without PyYAML. Output and exit status were the same
+  in all of them. That comparison describes the move, not the release: after the two fixes
+  below, 81 of the 570 differ, every one of them a case where the input was missing, broken or
+  not shaped as the part expects (a report that is not JSON now exits 3; `unread` where `never`
+  was printed; a sentence where nothing was printed).
+- **A part must keep** printing what its hook reads and nothing else, importing PyYAML only if
+  it reads YAML, and running on Python 3.9.
+
+### Fix 1: the fail-open scan did not see `except ...: pass` with code under it
+
+- **The fault.** `check_fail_open.py` looks at the five lines after each `except` for a silent
+  default. Its pattern for `pass` was `^\s*pass\s*$` compiled without `re.MULTILINE`, so it
+  matched only when `pass` was the whole window. A handler that was `pass` followed by more code
+  was found only if another alternative happened to stand in those lines. On the 0.339.5 files
+  the scan found 150 handlers where there were 174: 24 unseen, in 14 files. It showed when ten
+  reviewed handlers in the two shell hooks became two after the move.
+- **The fix** is the flag. `tests/python/test_check_fail_open.py` has the case that was missed
+  and a control (a handler that re-raises is not a site).
+- **What the 24 without a verdict on this tree were.** Eleven were silences, and now speak:
+  - a canvas file that does not parse was skipped by the evidence count and read as "never
+    assessed" by the BVSSH and metrics reminders. `last-field` now prints `unread` for it and
+    session start says `BVSSH CANVAS NOT READ` or `METRICS CANVAS NOT READ`; `evidence-ratio`,
+    which opens every canvas file, names the ones that do not parse (`CANVAS FILES NOT READ`);
+  - a human-task list that cannot be read as one printed nothing, as an empty list does
+    (`HUMAN TASKS NOT READ`); an assumption-test counter that cannot be read is named;
+  - a diamonds file that parses and is not shaped as the Definition-of-Done and outcome checks
+    expect stopped them without a word; each now says it stopped. A file that does not parse is
+    still said once, by `STATE-FILE BROKEN`, and one that cannot be opened by the new
+    `STATE-FILE UNREADABLE`;
+  - `reflexion_record.py` gave up silently when it could not write its row, and
+    `reflexion-gate.sh` threw its output away, so that firing could never come back as
+    unanswered. The recorder prints `unlogged` and the prompt says the firing is not on the log;
+  - `count_builder_row.py` (`/mycelium:count`) counted kills from two canvas files and left
+    out, silently, one that did not parse. It says so on stderr; a missing file is still no
+    kills and no message.
+  Thirteen were read one by one and stay as they are, each with its reason in
+  `harness/fail-open-reviewed.yml` (four fire logs whose warning is printed either way, five
+  that err toward the stop or toward more findings, four that are control flow or speak further
+  down), plus one entry
+  for the helper that replaced two of the eleven. `check_fail_open.py --strict` exits 0.
+
+### Fix 2: a session-start check that stopped on an error read as nothing to report
+
+- **The fault.** Ten places in session start, and one in the turn-end check, run a checking
+  script with `--json` and pipe the report to a few lines that pull one figure out of it. When
+  the script stopped on an error it printed nothing, the lines failed on the empty input, the
+  hook took the default, and the session saw no reminder. This was so in 0.339.5 and moved with
+  the code. Run on a project whose canvas files do not parse, two of the ten scripts stop this
+  way (`check_cycle_recording.py`, `check_leaf_lifecycle.py`).
+- **The fix.** A part that reads a report exits 3 when the report is not JSON. Session start
+  calls those through `_digest`, which keeps the default and remembers the script's name, and
+  prints one line: `CHECKS DID NOT REPORT: <names>`, with the command that shows the error.
+  The turn-end check adds an `OBSERVABILITY:` warning when `reconcile_reflexions.py` printed no
+  report. Neither is printed where PyYAML is missing, which is already said once.
+- **Not fixed here.** The two scripts still stop on YAML that does not parse where they should
+  report it. Session start now says they did; making them report is their own change.
+
+### Both halves
+
+- **On a project whose files parse, nothing changes.** Session start (`--fast`, `--async`, no
+  flag, a resumed session) and the turn-end check were run from installed 0.339.5 and from this
+  tree, after both fixes, on two copies of one real project: the output is the same once the
+  plugin's own path is set aside.
+- **Held by.** `tests/python/test_hook_parts.py`, 158 cases: the hooks carry no inline Python
+  again except the two probes; every part a hook names exists and every part is named by a
+  hook; each part's output for the ordinary input and the broken one; `_digest` run in bash
+  over a script that prints a report, one that stops and one that prints text; and the lines
+  the two hooks add. Seven more cases in the tests of the scan, the recorder and the count.
+- **Three older tests read the code where it now lives.** Two tests of the session-checks cache
+  cut the writer out of `session-start.sh` and ran it; they now run the `write-cache` part. The
+  test that no shell file has the shell run something from inside its Python proved its scan was
+  not empty on the two hooks that had the fault; it now proves it on two hooks that still carry
+  such blocks.
+- **The fail-open register.** Ten entries keyed on `session-start.sh` and `stop-check.sh` are
+  removed with the code they judged; one is added for `hook_parts.py` and fourteen from Fix 1.
+- **Glossary.** The process-cliff entry said the cliff is where the structure "starts feeling
+  heavier than the value it adds" and called the continuation mode the ongoing fix. The receipt
+  says the agent dropped the structure after onboarding. The entry now says that, names the
+  build hold (0.245.0) with what it does not cover, and says the handoff guidance is still
+  partial, as the system card does.
+- **Alternatives not taken.** One script per block (38 files, and the same path stanza 38 times);
+  a Python package with a module per hook (a second import root for hooks that run with the
+  scripts folder off the path); rewriting the two hooks in Python (changes what they print and
+  how they fail in one step, with no old-against-new comparison possible). For Fix 2: making
+  each of the ten scripts never stop (ten changes, and the next script added has the same
+  hole; the hook is the one place every report passes). For Fix 1: writing a verdict of
+  "accepted" on all 24 (the register would be complete and eleven silences would stay).
+- **Not in this release.** The other hooks still carry inline Python. `session-start.sh` still
+  resolves the plugin's folder in about twenty places, some with a fallback for Codex and Cursor
+  and some without; untouched here because changing it changes behaviour on those runtimes.
 
 ## v0.339.5 - YAML is read one way everywhere in the plugin
 
