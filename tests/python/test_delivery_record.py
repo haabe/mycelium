@@ -92,6 +92,6 @@ def test_the_running_exposure_is_read_before_an_ended_one():
 
 def test_next_item_reads_the_same_record(monkeypatch):
     assert next_item._ld(_l3(exposures=[EXPOSURE]))["means"] == "moderated session"
-    monkeypatch.setattr(next_item, "sl", None)
+    monkeypatch.setattr(sys.modules["next_item_delivery"], "sl", None)  # the part that holds _ld
     assert next_item._ld(_l3(learning_delivery={"audience": "five testers"})) == {}, \
         "without scale_locks: no delivery read, the old field included"

@@ -4,6 +4,7 @@ Per G-V12 (corrections.md 2026-05-04 — graduated from "validator passes on
 incomplete checks" recurring pattern): every validator ships with a test that
 fails on a known-bad input.
 """
+import importlib.util
 import json
 import sys
 import textwrap
@@ -2598,17 +2599,48 @@ def test_calibration_coverage_says_so_when_the_recording_check_cannot_run(
     not go silent (silence reads as "nothing to report"; fail-open review 2026-11-12)."""
     vc = _import_validator(scripts_path)
     canvas = _unfed_canvas(tmp_path, None)
-    real = vc.importlib.util.spec_from_file_location
+    real = importlib.util.spec_from_file_location
 
     def broken(name, location, *a, **k):
         if name == "_ccr":
             raise RuntimeError("simulated load failure")
         return real(name, location, *a, **k)
 
-    monkeypatch.setattr(vc.importlib.util, "spec_from_file_location", broken)
+    monkeypatch.setattr(importlib.util, "spec_from_file_location", broken)
     line = vc.calibration_coverage(canvas)
     assert line.startswith("not computed: check_cycle_recording.py could not run")
     assert "simulated load failure" in line
+    # 0.339.9: the findings from the same script say so too. Until then they were an empty
+    # list, which read as "the cycle record has nothing to report".
+    (canvas / "cycle-history.yml").touch()
+    assert vc.cycle_record_findings(canvas) == [
+        ("not checked: check_cycle_recording.py could not run "
+         "(RuntimeError: simulated load failure)")]
+
+
+def test_purpose_stance_findings_say_so_when_the_check_cannot_run(
+        tmp_path, scripts_path, monkeypatch):
+    """RED BEFORE 0.339.9 (an empty list): a failure inside check_purpose_stance.py printed
+    nothing and read as "no solution contradicts the purpose"."""
+    vc = _import_validator(scripts_path)
+    real = importlib.util.spec_from_file_location
+
+    def broken(name, location, *a, **k):
+        if name == "_cps":
+            raise RuntimeError("simulated load failure")
+        return real(name, location, *a, **k)
+
+    monkeypatch.setattr(importlib.util, "spec_from_file_location", broken)
+    assert vc.purpose_stance_findings(tmp_path) == [
+        ("not checked: check_purpose_stance.py could not run "
+         "(RuntimeError: simulated load failure)")]
+
+
+def test_control_the_two_findings_are_lists_of_text_when_their_checks_run(tmp_path, scripts_path):
+    """GREEN BEFORE 0.339.9 TOO: on an empty canvas folder both checks run and find nothing."""
+    vc = _import_validator(scripts_path)
+    assert vc.purpose_stance_findings(tmp_path) == []
+    assert vc.cycle_record_findings(tmp_path) == []
 
 
 def test_a_note_naming_only_the_field_or_no_note_is_not_called_stale(tmp_path, scripts_path):

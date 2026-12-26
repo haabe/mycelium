@@ -44,8 +44,10 @@ def test_the_engine_says_nothing_computes_the_signs():
 
 
 def test_the_code_still_matches_the_prose():
-    scripts = (PLUGIN / "scripts" / "next_item.py").read_text(encoding="utf-8")
+    # next_item.py proposes the item; since 0.339.9 the function's text is in its evidence part
+    scripts = (PLUGIN / "scripts" / "next_item_evidence.py").read_text(encoding="utf-8")
     assert "def _unassessed(" in scripts
+    assert "_unassessed," in (PLUGIN / "scripts" / "next_item.py").read_text(encoding="utf-8")
     readers = [p for d in ("scripts", "hooks") for p in (PLUGIN / d).rglob("*")
                if p.is_file() and p.suffix in (".py", ".sh")
                and "last_progressed" in p.read_text(encoding="utf-8", errors="replace")]

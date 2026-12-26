@@ -459,7 +459,7 @@ def test_an_unparseable_state_file_locks_and_says_why(tmp_path, capsys):
 
 
 def test_without_pyyaml_the_locks_say_they_are_unchecked(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(sl, "yaml", None)
+    monkeypatch.setattr(sys.modules["scale_locks_rules"], "yaml", None)
     assert sl.main(["--project-dir", str(tmp_path), "--delivery-state"]) == 3
     assert "not checked" in capsys.readouterr().out
 
@@ -805,7 +805,7 @@ def test_without_pyyaml_a_project_with_no_diamonds_file_may_still_release(tmp_pa
     publish, in projects that never used Mycelium, because it needed PyYAML before it looked for
     Mycelium state. 0.317.5 exits 3 here (refused by the hook); 0.318.0 answers "not in use"
     first."""
-    monkeypatch.setattr(sl, "yaml", None)
+    monkeypatch.setattr(sys.modules["scale_locks_rules"], "yaml", None)
     monkeypatch.setattr(sys, "stdin", __import__("io").StringIO(json.dumps(_bash("npm publish"))))
     assert sl.main(["--project-dir", str(tmp_path), "--exposure-hook"]) == 0
 
@@ -823,7 +823,7 @@ def test_without_pyyaml_a_project_with_diamonds_still_cannot_be_checked(tmp_path
     cannot be checked is still refused (exit 3, which the hook turns into a refusal with the fix)."""
     (tmp_path / ".claude" / "diamonds").mkdir(parents=True)
     (tmp_path / ".claude" / "diamonds" / "active.yml").write_text("active_diamonds: []\n")
-    monkeypatch.setattr(sl, "yaml", None)
+    monkeypatch.setattr(sys.modules["scale_locks_rules"], "yaml", None)
     monkeypatch.setattr(sys, "stdin", __import__("io").StringIO(json.dumps(_bash("npm publish"))))
     assert sl.main(["--project-dir", str(tmp_path), "--exposure-hook"]) == 3
 
