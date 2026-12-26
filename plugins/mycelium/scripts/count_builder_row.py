@@ -92,30 +92,50 @@ def decisions(project: Path) -> list[tuple[date, str]]:
     return out
 
 
+def _left_out(name: str, error: Exception) -> None:
+    """A canvas file that is there and cannot be used: say its kills are not in the row.
+
+    Until 0.339.6 this was `except ...: pass`, and the row printed a lower number with nothing
+    beside it. On stderr, so `--json` still prints one JSON object.
+    """
+    print(f"count: {name} could not be read ({type(error).__name__}); kills recorded in it are "
+          "not in the row.", file=sys.stderr)
+
+
+def _read(path: Path) -> dict:
+    """The canvas file as a mapping; {} when the project has no such file (it records no kills)."""
+    if not path.is_file():
+        return {}
+    try:
+        return _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError) as e:
+        _left_out(path.name, e)
+        return {}
+
+
 def kills(project: Path, cutoff: date | None) -> int:
     n = 0
     canvas = project / ".claude" / "canvas"
     try:
-        cyc = _yaml_load.safe_load((canvas / "cycle-history.yml").read_text(encoding="utf-8")) or {}
+        cyc = _read(canvas / "cycle-history.yml")
         for c in (cyc.get("cycles") or []) if isinstance(cyc, dict) else []:
             if not isinstance(c, dict) or c.get("terminal_state") not in _TERMINAL_KILL:
                 continue
             m = _DATE.search(str(c.get("completed_at") or ""))
             if m and (cutoff is None or date.fromisoformat(m.group(1)) <= cutoff):
                 n += 1
-    except (OSError, yaml.YAMLError, ValueError):
-        pass
+    except ValueError as e:
+        _left_out("cycle-history.yml", e)
     try:
-        arc_text = (canvas / "archived-solutions.yml").read_text(encoding="utf-8")
-        arc = _yaml_load.safe_load(arc_text) or {}
+        arc = _read(canvas / "archived-solutions.yml")
         for a in (arc.get("archived") or []) if isinstance(arc, dict) else []:
             if not isinstance(a, dict):
                 continue
             m = _DATE.search(str(a.get("archived_at") or a.get("date") or ""))
             if m and (cutoff is None or date.fromisoformat(m.group(1)) <= cutoff):
                 n += 1
-    except (OSError, yaml.YAMLError, ValueError):
-        pass
+    except ValueError as e:
+        _left_out("archived-solutions.yml", e)
     return n
 
 

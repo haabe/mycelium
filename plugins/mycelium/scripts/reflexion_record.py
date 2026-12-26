@@ -83,6 +83,9 @@ def build_row(payload: dict, suppressed: str = "", environ=os.environ) -> dict:
     return row
 
 
+UNLOGGED = "unlogged"
+
+
 def record(state_dir: Path, payload: dict, suppressed: str = "", environ=os.environ) -> dict:
     row = build_row(payload, suppressed, environ)
     try:
@@ -90,7 +93,9 @@ def record(state_dir: Path, payload: dict, suppressed: str = "", environ=os.envi
         with (state_dir / LOG_NAME).open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(row) + "\n")
     except OSError:
-        pass
+        # The one word reflexion-gate.sh reads (v0.339.6): the prompt then says this firing is
+        # not on the log, so reconcile_reflexions.py will not bring it back as unanswered.
+        print(UNLOGGED)
     return row
 
 
@@ -138,8 +143,8 @@ def main(argv: list[str] | None = None, stdin=None) -> int:
         except ValueError:
             payload = {}
         record(args.state_dir, payload if isinstance(payload, dict) else {}, args.suppressed)
-    except Exception:  # noqa: BLE001, S110 — never break a tool call over telemetry
-        pass
+    except Exception:  # noqa: BLE001 — never break a tool call over telemetry; say it was lost
+        print(UNLOGGED)
     return 0
 
 

@@ -144,8 +144,11 @@ fi
 # holds the time, exit code and program name; the masked command only with
 # MYCELIUM_LEDGER_TRIGGER=on. The payload goes on stdin, never as an argument `ps` would show.
 STATE_DIR="$PROJECT_DIR/.claude/state"
-printf '%s' "$INPUT" | python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/reflexion_record.py" \
-  record --state-dir "$STATE_DIR" --suppressed "$NON_EVENT" >/dev/null 2>&1 || true
+# The recorder prints one word, `unlogged`, when it could not write the row (v0.339.6). Until
+# then its output was discarded, and a firing that never reached the log could never come back
+# as unanswered. The prompt below says so.
+RX_LOGGED=$(printf '%s' "$INPUT" | python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/reflexion_record.py" \
+  record --state-dir "$STATE_DIR" --suppressed "$NON_EVENT" 2>/dev/null) || RX_LOGGED="unlogged"
 
 # A documented non-failure is recorded and then dropped: no prompt, no learning debt.
 if [ -n "$NON_EVENT" ]; then
@@ -172,6 +175,8 @@ After fixing: if this is a PROJECT-relevant mistake, draft a corrections.md entr
 If this is an AGENT-USER learning (preference, communication style, tooling quirk), it belongs in your own memory if your runtime gives you one, not in project corrections.md.
 
 If this is an ENVIRONMENT failure (hardware, network, missing tools), it is not a learning — just fix and move on.'''
+if sys.argv[1:] == ['unlogged']:
+    prompt += '\n\nThis firing could not be written to .claude/state/reflexion-log.jsonl, so it will not be raised again as unanswered. Record the decision now.'
 
 output = {
     'hookSpecificOutput': {
@@ -180,7 +185,7 @@ output = {
     }
 }
 print(json.dumps(output))
-"
+" "$RX_LOGGED"
 
 # FIRE RECORD, added v0.236.0. This line is reached ONLY on the emit path -- the two
 # no-fire branches above return at their own `exit 0`, so reaching here means the prompt

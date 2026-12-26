@@ -134,3 +134,39 @@ def test_the_hook_writes_the_new_row_shape(tmp_path):
     assert SECRET not in (state / rr.LOG_NAME).read_text()
     assert _rows(state)[0]["program"] == "mysql"
     assert (state / ".gitignore").is_file()
+
+
+def test_a_row_that_cannot_be_written_is_said_in_one_word(tmp_path, capsys):
+    """RED BEFORE 0.339.6: `except OSError: pass`. reconcile_reflexions.py counts fired minus
+    reconciled from this log, so a firing that never reached it could never come back."""
+    blocked = tmp_path / "state"
+    blocked.write_text("a file where the folder should be")
+    assert rr.main(["record", "--state-dir", str(blocked)],
+                   stdin=io.StringIO(json.dumps(_payload("make test")))) == 0
+    assert capsys.readouterr().out.strip() == rr.UNLOGGED
+    written = tmp_path / ".claude" / "state"
+    assert rr.main(["record", "--state-dir", str(written)],
+                   stdin=io.StringIO(json.dumps(_payload("make test")))) == 0
+    assert capsys.readouterr().out == ""
+
+
+def _hook_prompt(root: Path) -> str:
+    payload = _payload("make test")
+    payload["cwd"] = str(root)
+    env = {k: v for k, v in os.environ.items() if k != "MYCELIUM_LEDGER_TRIGGER"}
+    env.update(CLAUDE_PROJECT_DIR=str(root), CLAUDE_PLUGIN_ROOT=str(SCRIPTS.parent))
+    done = subprocess.run(["bash", str(HOOK)], input=json.dumps(payload), capture_output=True,
+                          text=True, env=env, timeout=30, check=False)
+    return json.loads(done.stdout)["hookSpecificOutput"]["additionalContext"]
+
+
+def test_the_hook_says_when_the_firing_did_not_reach_the_log(tmp_path):
+    logged, unlogged = tmp_path / "a", tmp_path / "b"
+    (logged / ".claude" / "canvas").mkdir(parents=True)
+    (unlogged / ".claude" / "canvas").mkdir(parents=True)
+    (unlogged / ".claude" / "state").write_text("a file where the folder should be")
+    lost = "This firing could not be written to .claude/state/reflexion-log.jsonl"
+    assert lost not in _hook_prompt(logged)
+    said = _hook_prompt(unlogged)
+    assert said.startswith("REFLEXION REQUIRED: A command failed.")
+    assert lost in said

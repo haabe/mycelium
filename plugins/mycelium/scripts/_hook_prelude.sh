@@ -116,20 +116,7 @@ fi
 # A diamonds file that is missing or does not parse reads as software, as both copies did.
 mycelium_metrics_canvas() {
   local _pt
-  _pt=$(python3 -c "
-import sys
-try:
-  import _yaml_load
-  with open(sys.argv[1]) as f:
-    data = _yaml_load.safe_load(f) or {}
-  pt = None
-  for d in (data.get('active_diamonds') or []):
-    if d.get('product_type'):
-      pt = d['product_type']
-      break
-  print(pt or data.get('product_type') or 'software')
-except Exception: print('software')
-" "$1/.claude/diamonds/active.yml" 2>/dev/null || echo "software")
+  _pt=$(python3 "$_MYCELIUM_ROOT/scripts/hook_parts.py" product-type "$1/.claude/diamonds/active.yml" 2>/dev/null || echo "software")
   case "$_pt" in
     content_course|content_publication|content_media)
       _MYCELIUM_METRICS_CANVAS="$1/.claude/canvas/content-metrics.yml"

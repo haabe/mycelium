@@ -24,6 +24,9 @@ from pathlib import Path
 PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "mycelium"
 SESSION_START = PLUGIN / "hooks" / "session-start.sh"
 PREFLIGHT = PLUGIN / "hooks" / "preflight.sh"
+#: What session-start.sh runs to write the cache (scripts/hook_parts.py since 0.339.6; before
+#: that an inline block of the hook, which these tests cut out of it).
+SESSION_START_WRITER = [sys.executable, str(PLUGIN / "scripts" / "hook_parts.py"), "write-cache"]
 LOST = "background session-start checks could not be delivered"
 DELIVERED = "MYCELIUM FEEDBACK LOOPS (background run, delivered now)"
 
@@ -122,8 +125,8 @@ def test_both_writers_replace_the_file_rather_than_rewrite_it(tmp_path):
     cache = state / "session-checks.json"
     cache.write_text(_cache())
     before = cache.stat().st_ino
-    subprocess.run([sys.executable, "-c", _snippet(SESSION_START, '"delivered_to": None'),
-                    "fp", "s1", str(cache), "reminders"], check=True, timeout=60)
+    subprocess.run([*SESSION_START_WRITER, "fp", "s1", str(cache), "reminders"],
+                   check=True, timeout=60)
     after_start = cache.stat().st_ino
     assert after_start != before
     assert json.loads(cache.read_text())["session"] == "s1"
@@ -139,7 +142,6 @@ def test_a_reader_looping_during_rewrites_always_parses(tmp_path):
     state = _project(tmp_path)
     cache = state / "session-checks.json"
     cache.write_text(_cache())
-    writer = _snippet(SESSION_START, '"delivered_to": None')
     reminders = "OPEN human task: ht-1 is waiting. " * 200
     failures: list[str] = []
     stop = threading.Event()
@@ -155,7 +157,7 @@ def test_a_reader_looping_during_rewrites_always_parses(tmp_path):
     reader.start()
     try:
         for _ in range(40):
-            subprocess.run([sys.executable, "-c", writer, "fp", "s1", str(cache), reminders],
+            subprocess.run([*SESSION_START_WRITER, "fp", "s1", str(cache), reminders],
                            check=True, timeout=60)
     finally:
         stop.set()

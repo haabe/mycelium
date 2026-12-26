@@ -42,6 +42,35 @@ def test_silent_fail_open_is_flagged_and_strict_exits_1(scripts_path, tmp_path, 
     assert "SILENT" in out
 
 
+HANDLER_OVER_MORE_CODE = """
+def count(paths):
+    n = 0
+    for p in paths:
+        try:
+            n += len(open(p).read())
+        except OSError:
+            pass
+        n += 1
+    return n
+"""
+
+
+def test_a_bare_pass_with_code_under_it_is_found(scripts_path, tmp_path):
+    """RED BEFORE 0.339.6: the `pass` alternative was compiled without re.MULTILINE, so it matched
+    only when `pass` was the whole five-line window. On the 0.339.5 files that hid 24 of 174
+    handlers, among them a canvas file that does not parse being counted as holding nothing."""
+    mod = _import(scripts_path)
+    (tmp_path / "mod.py").write_text(HANDLER_OVER_MORE_CODE)
+    found = mod.sites([str(tmp_path)])
+    assert [(s["line"], s["speaks"]) for s in found] == [(7, False)]
+
+
+def test_control_a_handler_that_re_raises_is_not_a_site(scripts_path, tmp_path):
+    mod = _import(scripts_path)
+    (tmp_path / "mod.py").write_text(HANDLER_OVER_MORE_CODE.replace("pass", "raise"))
+    assert mod.sites([str(tmp_path)]) == []
+
+
 def test_a_handler_that_speaks_is_reported_as_speaking(scripts_path, tmp_path, capsys):
     """The point is not 'no except clauses'. It is 'the last layer that could speak, spoke'."""
     mod = _import(scripts_path)
