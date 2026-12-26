@@ -83,20 +83,7 @@ mycelium_log_fire() {  # $1 relative path, $2 outcome, $3 optional detail
 
   MYC_HOOK="$(basename "${BASH_SOURCE[1]:-unknown}")" \
   MYC_OUTCOME="$outcome" MYC_DETAIL="$detail" MYC_SID="${MYCELIUM_SESSION_ID:-}" \
-  _mycelium_py "$py" - >> "$target" 2>/dev/null <<'PY' || true
-import datetime, json, os
-ts = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
-row = {"ts": ts, "hook": os.environ.get("MYC_HOOK", ""),
-       "outcome": os.environ.get("MYC_OUTCOME", "")}
-d = os.environ.get("MYC_DETAIL") or ""
-if d:
-    # Truncated on purpose: a detail field is a label, not a transcript.
-    row["detail"] = d[:200]
-s = os.environ.get("MYC_SID") or ""
-if s:
-    row["session_id"] = s
-print(json.dumps(row))
-PY
+  _mycelium_py "$py" "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/part.py" fire-row >> "$target" 2>/dev/null || true
   return 0
 }
 
@@ -140,22 +127,7 @@ mycelium_record_denial() {  # reads $INPUT, the hook's raw stdin JSON
   # bash was started with. The input goes on stdin: a Write's content can exceed an env var.
   local row
   row=$(printf '%s' "$INPUT" | MYC_HOOK="$(basename "$0")" MYC_SID="${MYCELIUM_SESSION_ID:-}" \
-    _mycelium_py "$py" -c '
-import datetime, json, os, sys
-try:
-    data = json.load(sys.stdin)
-except Exception:
-    sys.exit(0)
-tid = data.get("tool_use_id") if isinstance(data, dict) else None
-if not isinstance(tid, str) or not tid or len(tid) > 128:
-    sys.exit(0)
-row = {"ts": datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z"),
-       "tool_use_id": tid, "hook": os.environ.get("MYC_HOOK", "")}
-sid = os.environ.get("MYC_SID") or data.get("session_id") or ""
-if isinstance(sid, str) and sid:
-    row["session_id"] = sid
-print(json.dumps(row))
-' 2>/dev/null) || return 0
+    _mycelium_py "$py" "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/part.py" denial-row 2>/dev/null) || return 0
   # Appended only when there is a row, so a call with no id never creates an empty ledger.
   [ -n "$row" ] && printf '%s\n' "$row" >> "$root/$_MYC_DENIAL_LEDGER" 2>/dev/null
   return 0
@@ -173,18 +145,7 @@ mycelium_denied_by() {  # $1 tool_use_id; prints the hooks that refused that cal
   local ledger="$root/$_MYC_DENIAL_LEDGER"
   [ -n "$id" ] && [ -f "$ledger" ] || return 0
   # The tail is enough: a call runs within seconds of its refusal, and the ledger only grows.
-  tail -n 2000 "$ledger" 2>/dev/null | grep -F "\"$id\"" | MYC_ID="$id" python3 -c '
-import json, os, sys
-want, hooks = os.environ["MYC_ID"], []
-for line in sys.stdin:
-    try:
-        row = json.loads(line)
-    except Exception:
-        continue
-    if row.get("tool_use_id") == want and row.get("hook") and row["hook"] not in hooks:
-        hooks.append(row["hook"])
-print(" ".join(hooks))
-' 2>/dev/null || true
+  tail -n 2000 "$ledger" 2>/dev/null | grep -F "\"$id\"" | MYC_ID="$id" python3 "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/part.py" denied-by 2>/dev/null || true
 }
 
 mycelium_denial_ledger() {  # prints the ledger's absolute path (callers keep the literal out of their source)

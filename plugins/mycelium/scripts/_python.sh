@@ -37,7 +37,7 @@ mycelium_skip_ack() {
   helper="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_hook_input.py"
   out="$("$(mycelium_python)" "$helper" --project-dir "${PROJECT_DIR:-.}" --skip-ack "$@" 2>/dev/null)"; rc=$?
   if [ -n "$out" ]; then
-    python3 -c 'import json,sys; print(json.dumps({"systemMessage": "Mycelium: " + sys.argv[1]}))' "$out"
+    python3 "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/part.py" system-message "$out"
   fi
   return $rc
 }

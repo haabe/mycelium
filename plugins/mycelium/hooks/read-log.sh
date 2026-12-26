@@ -47,102 +47,11 @@ mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || exit 0
 # Read hook input from stdin
 INPUT=$(cat)
 
-# Delegate to Python stdlib for JSON handling
-printf '%s' "$INPUT" | python3 -c "
-import json
-import os
-import re
-import sys
-from datetime import datetime, timezone
-from pathlib import Path
-
-LOG_FILE = '$LOG_FILE'
-PROJECT_DIR = '$PROJECT_DIR'
-
-# Parse hook input
-try:
-    data = json.load(sys.stdin)
-except Exception:
-    sys.exit(0)
-
-if not isinstance(data, dict):
-    sys.exit(0)
-
-tool_name = data.get('tool_name', 'unknown')
-tool_input = data.get('tool_input', {}) if isinstance(data.get('tool_input'), dict) else {}
-session_id = data.get('session_id', '')
-
-# Commands that READ. A path named by rm, git add or mkdir is not a
-# consultation, and logging it would inflate the very record this exists to make
-# trustworthy -- it would let an agent 'prove' it read what it only deleted.
-READ_VERBS = ('cat', 'head', 'tail', 'sed', 'grep', 'rg', 'egrep', 'awk',
-              'less', 'more', 'diff', 'wc', 'jq', 'yq', 'python3', 'python')
-
-
-def _bash_paths(command, project_dir):
-    # Existing project files that a read-shaped command names.
-    # Conservative on three axes, because a log that over-reports is worse than
-    # one that under-reports:
-    #   * a READ VERB must appear, so rm/git-add/mkdir are excluded;
-    #   * the path must EXIST on disk, which drops globs, typos and prose;
-    #   * it must resolve INSIDE the project, which drops /tmp scratch.
-    # Redirect targets are stripped first: '> out.txt' is a write, not a read.
-    if not any(re.search(r'(?:^|[\s;|&(])' + v + r'\b', command)
-               for v in READ_VERBS):
-        return []
-    stripped = re.sub(r'[12]?>>?\s*\S+', ' ', command)
-    try:
-        root = Path(project_dir).resolve()
-    except OSError:
-        return []
-    out, seen = [], set()
-    for tok in re.findall(r'[\w./~-]*[\w-]\.[A-Za-z][\w]{0,7}', stripped):
-        try:
-            cand = Path(os.path.expanduser(tok))
-            full = (cand if cand.is_absolute() else root / cand).resolve()
-            if not full.is_file():
-                continue
-            full.relative_to(root)
-        except (OSError, ValueError):
-            continue
-        s = str(full)
-        if s not in seen:
-            seen.add(s)
-            out.append(s)
-    return out
-
-
-if tool_name == 'Bash':
-    paths = _bash_paths(tool_input.get('command', '') or '', PROJECT_DIR)
-    inferred = True
-else:
-    fp = tool_input.get('file_path', '')
-    paths = [fp] if fp else []
-    inferred = False
-
-if not paths:
-    sys.exit(0)
-
-
-# Append as JSONL, one line per distinct path (newline-terminated)
-try:
-    with open(LOG_FILE, 'a') as f:
-        for file_path in paths:
-            entry = {
-                'ts': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-                'tool': tool_name,
-                'file_path': file_path,
-                'session_id': session_id,
-            }
-            if inferred:
-                entry['inferred'] = True
-            f.write(json.dumps(entry) + '\n')
-except Exception:
-    # Fail-open: logging failure never blocks reads
-    pass
-
-sys.exit(0)
-" 2>/dev/null
+# One row per file read (scripts/tool_hook_parts.py, part log-read). The two paths are
+# arguments: until 0.339.8 the shell pasted them into the Python source between quotes, and a
+# project folder with an apostrophe in its name stopped the log without a word. gate.sh asks
+# this log whether corrections.md was read, so there the gate could not see a read.
+printf '%s' "$INPUT" | python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" log-read "$LOG_FILE" "$PROJECT_DIR" 2>/dev/null
 
 # Hook always exits 0 (observability-only, never blocks)
 exit 0

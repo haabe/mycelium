@@ -130,6 +130,19 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(f"  {len(found)} default-on-exception sites, {len(known)} reviewed, {len(new)} NEW")
 
+    # An id is the file's name plus the handler's text, so an entry stops matching when its
+    # handler is edited, moved or deleted. Until 0.339.8 nothing said so: nine entries were found
+    # that day judging handlers that had gone in earlier releases. Named, not failed: the entry
+    # to remove is a record, and whoever moved the handler is the one who knows where it went.
+    here = {s["id"] for s in found}
+    gone = sorted(i for i in known if i not in here)
+    if gone:
+        print(f"\n  {len(gone)} reviewed entr{'y judges' if len(gone) == 1 else 'ies judge'} a "
+              "handler that is not in the scanned files any more (edited, moved or deleted).\n"
+              "  Remove each, or re-review the handler where it is now:")
+        for i in gone:
+            print(f"    {i}")
+
     if new:
         print("\nNEW — each needs one judgement: when this handler fires, does ANYTHING\n"
               "downstream tell a human the check could not look? If yes, review it as\n"

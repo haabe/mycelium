@@ -4,6 +4,81 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-26.
 
+## v0.339.8 - no hook carries Python of its own, and three logs are written in a folder with an apostrophe in its name
+
+**2026-12-26.** Fourteen hooks and four shell libraries changed, three scripts and one test file
+added. This is the item 0.339.6 listed as not in that release.
+
+- **Where it comes from.** 0.339.6 moved the Python of `session-start.sh` and `stop-check.sh`
+  into `scripts/hook_parts.py`. Fourteen other hooks still held 24 blocks as `python3 -c "..."`
+  strings or here-documents, and three shell libraries the hooks load (`_hook_fire_log.sh`,
+  `_hook_input_read.sh`, `_python.sh`) held 6 more. No linter read them, and a test reached one
+  only by running the whole hook.
+- **What changed.** 28 of the 30 are named parts of `scripts/tool_hook_parts.py` (27 parts; the
+  `deny` and the `ask` of `_hook_input_read.sh` share one). The 20 shell files that changed went
+  from 3885 lines to 3327. The other 2 are the refusals `framework-guard.sh` and `scope-gate.sh`
+  print when their helper script is missing: they are plain shell now, because a part lives in
+  the folder the helper is missing from. The plugin path goes into that JSON by hand, so a
+  quote and a backslash in it are escaped and control characters are taken out.
+- **A fault the move fixed.** `change-log.sh`, `diamond-state-audit.sh` and `read-log.sh` had the
+  shell paste the project path into the Python source between single quotes. In a project
+  folder with an apostrophe in its name the code did not parse, stderr was discarded, and the
+  three logs got no row. `gate.sh` asks the read log whether `corrections.md` was read since it
+  changed, so there a read could not be seen. Run on released 0.339.7 in a folder named
+  `it's mine`: no log file was created. On this release: five rows. The paths are arguments now.
+- **One change made on purpose.** `next-action-check.sh` given input that is JSON but not an
+  object ended in a traceback on stderr and printed nothing, which reads the same as "looked
+  and found the line". It now prints "Mycelium next-action check did not run this turn: hook
+  input was not JSON", as it already did for input that is not JSON at all. Its input is on
+  stdin now; it was a command-line argument, which has a size limit.
+- **How the hooks start a part.** `python3 "<plugin>/scripts/part.py" <part> [arguments]`, for
+  the parts of both files. Python compiles the file it is started with on every run and keeps
+  the compiled form only of files it imports. Started directly, a part took about 3.7 ms
+  longer than the block it replaced, and a Write runs about six. Through `part.py`, measured
+  against released 0.339.7 on a copy of a real project (median of 15 runs, twice): nine
+  tool-call hooks are within 0 to 5 ms each, `stop-check.sh` is about 25 ms faster and
+  `session-start.sh --fast` about 66 ms faster. Where the plugin folder cannot be written the
+  compiled form is not kept and the 3.7 ms comes back.
+- **Moved, not rewritten.** 31 of the 34 hook files were run from released 0.339.7 and from this
+  tree on the same 1,295 inputs in the same order, on a copy of a real project and on one whose
+  canvas and diamonds files do not parse: 40 inputs for each hook (writes, edits, shell
+  commands, failed commands, reads, a call a gate had refused, prompts, twelve turn ends, input
+  that is not JSON, a JSON list, null fields, nothing), then the corrections gate through two
+  rounds of change, refusal, read and pass. The three left out are unchanged (`ci-signal.sh`,
+  `contract-part.sh`, `install-runtime-hooks.sh`). Output, stderr and exit status were the same in all but the
+  case above, and so was every file left under `.claude/state/` and the preflight stamp, once
+  times and the two plugin paths were set aside. Session start was compared the same way with
+  no flag and with `--async`.
+- **The brownfield gate stays silent on a diamonds file it cannot read.** That was asked and
+  checked: on such a project with existing code, `discovery-gate.sh` refuses a new source file,
+  an edit and a shell write, and names the file and the line. A second message would be the
+  same refusal twice. `test_the_brownfield_gate_leaves_the_refusal_to_the_build_gate` holds it.
+- **The fail-open register.** Sixteen entries keyed on the shell files were removed with the
+  code they judged, and seven judge the same handlers in `tool_hook_parts.py`. Nine more
+  entries judged handlers that earlier releases had removed, and nothing had said so; they are
+  removed, and `check_fail_open.py` now names any entry whose handler is not in the scanned
+  files. It names them and does not fail: the entry is a record, and whoever moved the handler
+  knows where it went. 147 sites, 144 entries, none new.
+- **Held by.** `tests/python/test_tool_hook_parts.py`, 102 cases: no shell file under `hooks/`
+  or `scripts/` carries inline Python except the six module probes, each listed; no shell file
+  starts a file of parts directly; every part named exists and every part is named; each
+  part's output for the ordinary input and the broken one; the three logs written through
+  their hooks in a folder with an apostrophe in its name; both plain-shell refusals with the
+  helper and the parts files removed, and with a quote, a backslash, a tab and a line break in
+  the plugin path. `test_refusal_without_python.py` gains two cases: `hi_deny` and `hi_ask`
+  still refuse, on stderr with status 2, when `part.py` is missing from the install.
+  Three existing tests changed with the decision: the list of what
+  `hook_parts.py` loads at start gains the shared registry; the control of
+  `test_inline_python_runs_no_shell_command.py` pointed at two hooks that carried blocks and
+  now says that no shell file carries one; `test_session_checks_delivery.py` cut code out of
+  `preflight.sh` and now starts the part.
+- **Alternatives not taken.** More parts in `hook_parts.py` (one file of 1,700 lines loaded on
+  every tool call); a `python3 -m` package (hooks run with the scripts folder off the import
+  path); leaving the two missing-helper refusals as parts (a refusal that needs the folder
+  whose absence it reports); making the brownfield gate speak.
+- **Not in this release.** `scale_locks.py`, `validate_canvas.py`, `next_item.py` and
+  `session-start.sh` are still the largest files and are not split.
+
 ## v0.339.7 - two session-start checks say which file they could not read, and the turn-end check no longer crashes on a diamonds file that does not parse
 
 **2026-12-26.** Three scripts and one hook changed. This is the item 0.339.6 listed as not fixed.

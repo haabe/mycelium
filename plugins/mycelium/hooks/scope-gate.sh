@@ -107,15 +107,11 @@ fi
 
 # Helper missing in BOTH plugin and legacy paths → fail-closed.
 mycelium_record_denial 2>/dev/null || true
-python3 -c "
-import json, os
-plugin_root = os.environ.get('CLAUDE_PLUGIN_ROOT', '<CLAUDE_PLUGIN_ROOT not set>')
-print(json.dumps({
-    'hookSpecificOutput': {
-        'hookEventName': 'PreToolUse',
-        'permissionDecision': 'deny',
-        'permissionDecisionReason': f'Mycelium scope-gate: scope_check.py not found at {plugin_root}/scripts/scope_check.py NOR at .claude/scripts/scope_check.py. Reinstall the plugin (/plugin update mycelium). Until then this write is refused, because without that script Mycelium cannot tell whether a delivery cycle holds it.'
-    }
-}))
-"
+# Plain shell, no Python (0.339.8): this branch runs when the scripts folder is missing or
+# incomplete, so a refusal that needed a script from that folder could be missing with it.
+_SG_ROOT=${CLAUDE_PLUGIN_ROOT-<CLAUDE_PLUGIN_ROOT not set>}
+_SG_ROOT=${_SG_ROOT//[[:cntrl:]]/}  # a line break or tab in the path would make the JSON unreadable
+_SG_ROOT=${_SG_ROOT//\\/\\\\}
+_SG_ROOT=${_SG_ROOT//\"/\\\"}
+printf '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Mycelium scope-gate: scope_check.py not found at %s/scripts/scope_check.py NOR at .claude/scripts/scope_check.py. Reinstall the plugin (/plugin update mycelium). Until then this write is refused, because without that script Mycelium cannot tell whether a delivery cycle holds it."}}\n' "$_SG_ROOT"
 exit 0

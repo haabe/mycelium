@@ -85,3 +85,33 @@ def test_unreadable_registry_refuses_rather_than_guessing(scripts_path, tmp_path
     bad = tmp_path / "reviewed.yml"
     bad.write_text("reviewed: [oops\n")
     assert mod.main(["--roots", str(tmp_path), "--reviewed", str(bad)]) == 2
+
+
+def test_an_entry_whose_handler_is_gone_is_named_and_does_not_fail_the_scan(
+        scripts_path, tmp_path, capsys):
+    """Found 2026-12-26: nine entries judged handlers that earlier releases had removed."""
+    mod = _import(scripts_path)
+    (tmp_path / "mod.py").write_text(SILENT)
+    site = mod.sites([str(tmp_path)])[0]["id"]
+    reviewed = tmp_path / "reviewed.yml"
+    reviewed.write_text(
+        "reviewed:\n"
+        f"- {{id: '{site}', verdict: accepted, reason: r}}\n"
+        "- {id: 'mod.py@0000000000', verdict: accepted, reason: r}\n")
+    rc = mod.main(["--roots", str(tmp_path), "--reviewed", str(reviewed), "--strict"])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "1 reviewed entry judges a handler that is not in the scanned files any more" in out
+    assert "    mod.py@0000000000\n" in out
+    assert f"    {site}\n" not in out
+
+
+def test_control_a_register_that_matches_the_handlers_names_no_gone_entry(
+        scripts_path, tmp_path, capsys):
+    mod = _import(scripts_path)
+    (tmp_path / "mod.py").write_text(SILENT)
+    site = mod.sites([str(tmp_path)])[0]["id"]
+    reviewed = tmp_path / "reviewed.yml"
+    reviewed.write_text(f"reviewed:\n- {{id: '{site}', verdict: accepted, reason: r}}\n")
+    assert mod.main(["--roots", str(tmp_path), "--reviewed", str(reviewed), "--strict"]) == 0
+    assert "not in the scanned files any more" not in capsys.readouterr().out

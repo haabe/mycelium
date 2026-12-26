@@ -19,20 +19,7 @@ INPUT=$(cat)
 # Detect failure: Codex stdin payload includes `tool_response` for PostToolUse;
 # on error, exit_code != 0, OR `error` is set, OR `success` is false.
 # Field shape varies by tool — best-effort parse with python3 fallback to 0.
-IS_FAILURE=$(printf '%s' "$INPUT" | python3 -c '
-import json, sys
-try:
-    d = json.load(sys.stdin)
-    r = d.get("tool_response", {}) or {}
-    if isinstance(r, dict):
-        if r.get("success") is False: print("1"); sys.exit(0)
-        if r.get("error"): print("1"); sys.exit(0)
-        if r.get("exit_code") not in (None, 0): print("1"); sys.exit(0)
-        if r.get("is_error"): print("1"); sys.exit(0)
-    print("0")
-except Exception:
-    print("0")
-' 2>/dev/null || echo "0")
+IS_FAILURE=$(printf '%s' "$INPUT" | python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" codex-is-failure 2>/dev/null || echo "0")
 
 if [ "$IS_FAILURE" != "1" ]; then
   exit 0

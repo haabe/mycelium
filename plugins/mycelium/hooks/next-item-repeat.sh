@@ -27,36 +27,5 @@ if [ -f "$NI" ] && [ "$(python3 "$NI" --project-dir "$PROJECT_DIR" --settled 2>/
   exit 0
 fi
 
-python3 - "$STATE" "$LEDGER" <<'PY'
-import json, sys
-state_path, ledger_path = sys.argv[1], sys.argv[2]
-try:
-    st = json.load(open(state_path, encoding="utf-8"))
-except Exception as e:  # SPEAKS
-    print(json.dumps({"systemMessage": f"Mycelium next-item repeat could not read {state_path} ({type(e).__name__}); the item from session start stands."}))
-    sys.exit(0)
-if st.get("repeated_at_stop"):
-    sys.exit(0)
-ruled = False
-try:
-    for line in open(ledger_path, encoding="utf-8"):
-        try:
-            ev = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if ev.get("kind") == "ruled" and ev.get("id") == st.get("id") and str(ev.get("date", "")) >= str(st.get("emitted_at", "")):
-            ruled = True
-            break
-except OSError:
-    pass
-st["repeated_at_stop"] = True
-try:
-    json.dump(st, open(state_path, "w", encoding="utf-8"), ensure_ascii=False)
-except OSError:
-    pass
-if ruled:
-    sys.exit(0)
-# text_human is the plain, bounded form (0.193.0); older state files carry only "text".
-print(json.dumps({"systemMessage": "Still open from session start. " + str(st.get("text_human") or st.get("text", ""))}))
-PY
+python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" next-item-repeat "$STATE" "$LEDGER"
 exit 0
