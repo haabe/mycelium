@@ -462,3 +462,34 @@ def test_no_framework_tree_is_said_not_passed(scripts_path, tmp_path, capsys, mo
     mod._report_leaf_probes(rep)
     out = capsys.readouterr().out
     assert "leaf probes NOT run" in out and "sol-001b" in out
+
+
+# --- 0.339.7: a tree that cannot be read is a status, not an empty report ------
+
+@pytest.mark.parametrize(("raw", "needle"), [
+    (b'a: "unclosed\n', "line 1"),              # does not parse
+    (b"opportunities: \xff\xfe\n", "could not read"),  # does not decode (a traceback until 0.339.7)
+    (b"- just\n- a list\n", "mapping"),         # parses, wrong shape
+])
+def test_an_unreadable_tree_is_a_status_not_silence(scripts_path, tmp_path, capsys, raw, needle):
+    """session-start reads --json with stderr discarded. Until 0.339.7 this branch
+    printed nothing on stdout, so the hook knew only that the check 'did not report'."""
+    mod = _import(scripts_path)
+    _canvas(tmp_path, "").write_bytes(raw)
+
+    assert _run(mod, "--project-dir", str(tmp_path), "--json") == 2
+    captured = capsys.readouterr()
+    payload = json.loads(captured.out)
+    assert payload["status"] == "could-not-read"
+    assert "opportunities.yml" in payload["detail"]
+    assert needle in payload["detail"]
+    assert "\n" not in payload["detail"]
+    assert "ERROR" in captured.err
+
+
+def test_a_readable_tree_does_not_report_could_not_read(scripts_path, tmp_path, capsys):
+    """Control."""
+    mod = _import(scripts_path)
+    _canvas(tmp_path, SHIPPED_NO_ICE)
+    _run(mod, "--project-dir", str(tmp_path), "--json")
+    assert "could-not-read" not in capsys.readouterr().out

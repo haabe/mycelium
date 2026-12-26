@@ -296,7 +296,9 @@ VIOLATIONS = json.dumps({
     ("cycle-state", '{"status": "never-recorded", "releases": 9}', "baseline:9"),
     ("cycle-state", '{"status": "no-releases-matched", "detail": "why"}', "cannotmeasure:why"),
     ("cycle-state", '{"status": "release-repo-missing"}', "norepo:"),
+    ("cycle-state", '{"status": "could-not-read", "detail": "why"}', "unread:why"),
     ("cycle-state", '{"status": "ok"}', None),
+    ("unscored-leaves", '{"status": "could-not-read", "detail": "why"}', "unread:why"),
     ("unreconciled-count", '{"status": "unreconciled", "unreconciled_count": 5}', "5"),
     ("unreconciled-count", '{"status": "ok", "unreconciled_count": 5}', None),
     ("unscored-leaves", VIOLATIONS, "6:1"),
@@ -679,6 +681,18 @@ def test_has_l4_without_pyyaml_falls_back_to_the_words(tmp_path, capsys, monkeyp
     monkeypatch.setitem(sys.modules, "_yaml_load", None)
     assert out(capsys, monkeypatch, "has-l4", _diamonds(tmp_path, "notes: an L4 will deliver\n")) == "yes"
     assert out(capsys, monkeypatch, "has-l4", _diamonds(tmp_path, "notes: an L3\n")) == "no"
+
+
+@pytest.mark.parametrize(("diamonds", "expected"), [
+    ('a: "unclosed, and an L4 that will deliver\n', "yes"),   # does not parse
+    ("- an L4\n- that will deliver\n", "yes"),                # parses, not a mapping
+    ('a: "unclosed, an L3\n', "no"),                          # control: the words are not there
+])
+def test_has_l4_falls_back_to_the_words_when_the_file_cannot_be_read_as_yaml(
+        tmp_path, capsys, monkeypatch, diamonds, expected):
+    """Until 0.339.7 the part stopped with a traceback on such a file, the hook's
+    `|| echo "no"` answered for it, and the delivery warnings were skipped."""
+    assert out(capsys, monkeypatch, "has-l4", _diamonds(tmp_path, diamonds)) == expected
 
 
 def test_the_fallbacks_for_a_missing_scale_locks_are_the_ones_the_hooks_had(monkeypatch):

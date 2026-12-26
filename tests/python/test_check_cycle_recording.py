@@ -18,6 +18,7 @@ import subprocess
 import sys
 
 import _scratch_git
+import pytest
 
 
 def _import(scripts_path):
@@ -631,3 +632,40 @@ def test_a_forced_pattern_keeps_no_releases_matched_on_patch_subjects(scripts_pa
     code, payload = _json_run(mod, capsys, "--project-dir", str(project),
                               "--release-pattern", r"^release (\d+)\.(\d+)$")
     assert payload["status"] == "no-releases-matched"
+
+
+# --- 0.339.7: a ledger that cannot be read is a status, not an empty report ----
+
+@pytest.mark.parametrize(("raw", "needle"), [
+    (b'a: "unclosed\n', "line 1"),          # does not parse
+    (b"cycles: \xff\xfe\n", "could not read"),  # does not decode
+    (b"- just\n- a list\n", "mapping"),     # parses, wrong shape
+])
+def test_an_unreadable_ledger_is_a_status_not_silence(scripts_path, tmp_path, capsys, raw, needle):
+    """session-start reads --json with stderr discarded. Until 0.339.7 this branch
+    printed nothing on stdout, so the hook knew only that the check 'did not report';
+    a file that did not decode ended the script with a traceback."""
+    import json as _json
+    mod = _import(scripts_path)
+    project = _repo(tmp_path / "p", ["v0.90.0: a"])
+    path = project / ".claude" / "canvas" / "cycle-history.yml"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+
+    assert _run(mod, "--project-dir", str(project), "--json") == 2
+    captured = capsys.readouterr()
+    payload = _json.loads(captured.out)
+    assert payload["status"] == "could-not-read"
+    assert "cycle-history.yml" in payload["detail"]
+    assert needle in payload["detail"]
+    assert "\n" not in payload["detail"]      # one line: the file's text stays on stderr
+    assert "ERROR" in captured.err
+
+
+def test_a_readable_ledger_does_not_report_could_not_read(scripts_path, tmp_path, capsys):
+    """Control: the status above is not printed for a ledger that reads."""
+    mod = _import(scripts_path)
+    project = _repo(tmp_path / "p", ["v0.90.0: a"])
+    _cycles(project, "2000-01-01T00:00:00Z")
+    _run(mod, "--project-dir", str(project), "--json")
+    assert "could-not-read" not in capsys.readouterr().out
