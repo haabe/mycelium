@@ -15,7 +15,8 @@
 PROJECT_DIR="${CLAUDE_PROJECT_DIR:-.}"
 INPUT=$(cat)
 
-FILE_PATH=$(echo "$INPUT" | python3 -c 'import sys,json;d=json.load(sys.stdin);ti=d.get("tool_input",{});print(ti.get("file_path",ti.get("file","")))' 2>/dev/null || echo "")
+_THP="$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py"
+FILE_PATH=$(echo "$INPUT" | python3 "$_THP" input-file-path 2>/dev/null || echo "")
 
 # Normalize path: ensure leading / so patterns match consistently
 case "$FILE_PATH" in
@@ -141,15 +142,7 @@ if [ -n "$LANDED_KIND" ]; then
 fi
 
 _emit() {
-  python3 -c "
-import json, sys
-print(json.dumps({
-    'hookSpecificOutput': {
-        'hookEventName': 'PostToolUse',
-        'additionalContext': sys.argv[1]
-    }
-}))
-" "$1"
+  python3 "$_THP" post-tool-context "$1"
 }
 
 # v0.11.1: Canvas schema validation nudge (dogfood G5)
@@ -235,15 +228,7 @@ fi
 # an unwritable ledger never suppresses a nudge.
 if [ -n "$NUDGE" ]; then
   SEEN_FILE="$PROJECT_DIR/.claude/state/nudge-seen.jsonl"
-  NUDGE_KEY=$(printf '%s' "$INPUT" | python3 -c '
-import json, sys, os
-try:
-    d = json.load(sys.stdin)
-except Exception:
-    d = {}
-sid = str(d.get("session_id") or "")
-print(sid + "|" + os.path.basename(sys.argv[1]) if sid else "")
-' "$FILE_PATH" 2>/dev/null)
+  NUDGE_KEY=$(printf '%s' "$INPUT" | python3 "$_THP" nudge-key "$FILE_PATH" 2>/dev/null)
   if [ -n "$NUDGE_KEY" ] && [ -f "$SEEN_FILE" ] && grep -qxF "$NUDGE_KEY" "$SEEN_FILE" 2>/dev/null; then
     [ -n "$RETRO" ] && _emit "$RETRO"
     exit 0

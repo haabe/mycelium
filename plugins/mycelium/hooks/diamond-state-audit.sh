@@ -27,55 +27,10 @@ mkdir -p "$(dirname "$AUDIT_LOG")" 2>/dev/null || exit 0
 
 INPUT=$(cat)
 
-printf '%s' "$INPUT" | python3 -c "
-import json
-import sys
-from datetime import datetime, timezone
-
-AUDIT_LOG = '$AUDIT_LOG'
-
-try:
-    data = json.load(sys.stdin)
-except Exception:
-    sys.exit(0)
-
-if not isinstance(data, dict):
-    sys.exit(0)
-
-tool_input = data.get('tool_input', {}) if isinstance(data.get('tool_input'), dict) else {}
-file_path = tool_input.get('file_path', '')
-
-# Only fire on diamond state files
-if not file_path:
-    sys.exit(0)
-
-# Normalize: ensure leading / so patterns match relative paths too
-if not file_path.startswith('/'):
-    file_path = '/' + file_path
-
-if '/.claude/diamonds/' not in file_path:
-    sys.exit(0)
-
-tool_name = data.get('tool_name', 'unknown')
-session_id = data.get('session_id', '')
-
-entry = {
-    'ts': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-    'event': 'direct_diamond_state_edit',
-    'tool': tool_name,
-    'file_path': file_path,
-    'session_id': session_id,
-    'note': 'Direct edit to diamond state file outside /diamond-progress. Verify this was intentional.',
-}
-
-try:
-    with open(AUDIT_LOG, 'a') as f:
-        f.write(json.dumps(entry) + '\n')
-except Exception:
-    pass
-
-sys.exit(0)
-" 2>/dev/null
+# One row when the edited file is a diamond state file (scripts/tool_hook_parts.py, part
+# audit-diamond-edit). The log's path is an argument: until 0.339.8 the shell pasted it into the
+# Python source between quotes, and an apostrophe in the project's path stopped the log.
+printf '%s' "$INPUT" | python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" audit-diamond-edit "$AUDIT_LOG" 2>/dev/null
 
 # v0.250.0: record, on the machine's clock, when a diamond's phase or ruling changed, so next_item
 # can tell whether evidence landed after the assessment (scripts/diamond_rulings.py).

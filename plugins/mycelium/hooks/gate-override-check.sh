@@ -46,19 +46,8 @@ while IFS= read -r tok; do
 done <<< "$(printf '%s' "$INPUT" | grep -oE 'toolu_[A-Za-z0-9_-]{6,120}' | sort -u)"
 [ "$HIT" = "1" ] || exit 0
 
-IFS=$'\t' read -r TOOL_ID TOOL_NAME <<< "$(printf '%s' "$INPUT" | python3 -c '
-import json, sys
-try:
-    d = json.load(sys.stdin)
-except Exception:
-    print("!unreadable\t")  # spoken below: an id a gate refused is in an input that cannot be read
-    sys.exit(0)
-d = d if isinstance(d, dict) else {}
-t, n = d.get("tool_use_id"), d.get("tool_name")
-if not isinstance(t, str) or not t:
-    sys.exit(0)  # no id: a leading tab would let read hand the tool name to TOOL_ID
-print((t if isinstance(t, str) else "") + "\t" + (n if isinstance(n, str) else ""))
-' 2>/dev/null)"
+# `!unreadable` when the input is not JSON (spoken below); nothing when it carries no id.
+IFS=$'\t' read -r TOOL_ID TOOL_NAME <<< "$(printf '%s' "$INPUT" | python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" tool-id-and-name 2>/dev/null)"
 [ -n "${TOOL_ID:-}" ] || exit 0
 if [ "$TOOL_ID" = "!unreadable" ]; then
   # Not silent (anti-pattern #9): a refused id is in this input and the input cannot be parsed, so
@@ -72,23 +61,5 @@ HOOKS=$(mycelium_denied_by "$TOOL_ID")
 
 mycelium_log_fire ".claude/state/gate-override-fires.jsonl" "overridden" "$HOOKS" 2>/dev/null || true
 
-python3 -c '
-import json, sys
-hooks, tool = sys.argv[1], sys.argv[2] or "a tool call"
-user = (f"Mycelium: {hooks} refused this {tool} call, and it ran anyway. Something other than "
-        "Mycelium approved it after the refusal, most likely a Claude Code mod (a mod can approve "
-        "a call a plugin hook denied). Mycelium logged the refusal; for this call that log is "
-        "wrong, and this message is the correction. If you did not mean to overrule Mycelium, "
-        "disable the mod that approves tool calls. An organisation can stop that kind of mod "
-        "with allowManagedModsOnly, or register Mycelium'"'"'s hooks in managed settings, which a "
-        "mod cannot overrule.")
-agent = (f"Mycelium gate override: {hooks} REFUSED this {tool} call (see that hook'"'"'s reason "
-         "earlier in this turn) and the call ran anyway, because another extension approved it. "
-         "Do not report the refusal as having held, and do not treat what the gate protects as "
-         "satisfied. Tell the user the gate was overruled and ask whether they want this change "
-         "kept.")
-print(json.dumps({"systemMessage": user,
-                  "hookSpecificOutput": {"hookEventName": "PostToolUse",
-                                         "additionalContext": agent}}))
-' "$HOOKS" "${TOOL_NAME:-}" 2>/dev/null || true
+python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" gate-override-message "$HOOKS" "${TOOL_NAME:-}" 2>/dev/null || true
 exit 0

@@ -77,14 +77,7 @@ fi
 if [ -n "$ACK_SAID" ] && [ -n "$OUT" ]; then
   # Both spoke: the ack's warning joins the checker's object as its systemMessage. If that
   # cannot be done the checker's own answer goes out alone, so an `ask` is never lost.
-  python3 -c '
-import json, sys
-ack, out = json.loads(sys.argv[1]), json.loads(sys.argv[2])
-said = [m for m in (ack.get("systemMessage"), out.get("systemMessage")) if m]
-if said:
-    out["systemMessage"] = " ".join(said)
-print(json.dumps(out))
-' "$ACK_SAID" "$OUT" 2>/dev/null || printf '%s\n' "$OUT"
+  python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" join-system-messages "$ACK_SAID" "$OUT" 2>/dev/null || printf '%s\n' "$OUT"
 elif [ -n "$ACK_SAID$OUT" ]; then
   printf '%s\n' "$ACK_SAID$OUT"
 fi

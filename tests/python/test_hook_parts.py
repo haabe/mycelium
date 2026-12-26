@@ -43,7 +43,7 @@ sys.path.insert(0, str(SCRIPTS))
 import hook_parts  # noqa: E402
 
 #: A part is called by name, or handed to session start's `_digest` as its third word.
-CALL = re.compile(r'python3 "(?:\$_HP|\$_MYCELIUM_ROOT/scripts/hook_parts\.py)" ([a-z0-9-]+)'
+CALL = re.compile(r'python3 "(?:\$_HP|\$_MYCELIUM_ROOT/scripts/part\.py)" ([a-z0-9-]+)'
                   r'|^ *_digest [A-Z_]+ "\$[A-Z]+" ([a-z0-9-]+)', re.MULTILINE)
 INLINE = re.compile(r"python3 -c ")
 
@@ -95,10 +95,13 @@ def test_every_part_a_hook_names_exists_and_every_part_is_named():
 
 
 def test_each_hook_finds_the_script_and_the_file_is_there():
+    """Since 0.339.8 the hooks start scripts/part.py, which imports this file's parts: a file
+    Python is started with is compiled on every run, an imported one is cached."""
     assert (SCRIPTS / "hook_parts.py").is_file()
+    assert (SCRIPTS / "part.py").is_file()
     for hook in CALLERS[:2]:
         text = "\n".join(code_lines(hook)) + "\n"
-        assert text.count('}/scripts/hook_parts.py"\n') == 1, hook.name
+        assert text.count('}/scripts/part.py"\n') == 1, hook.name
         assert text.index('_HP="') < text.index('python3 "$_HP"'), hook.name
 
 
@@ -117,7 +120,9 @@ def test_the_module_loads_no_yaml_until_a_part_needs_it():
             top |= {a.name for a in node.names}
         elif isinstance(node, ast.ImportFrom):
             top.add(node.module)
-    assert top == {"__future__", "json", "os", "sys"}
+    # _part_registry (0.339.8) is the registry shared with tool_hook_parts.py; it loads only sys
+    # (tests/python/test_tool_hook_parts.py).
+    assert top == {"__future__", "json", "os", "sys", "_part_registry"}
 
 
 def test_run_as_a_hook_runs_it_a_part_finds_its_sibling_modules(tmp_path):

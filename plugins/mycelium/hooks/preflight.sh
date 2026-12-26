@@ -125,17 +125,10 @@ _PF_PENDING="$PROJECT_DIR/.claude/state/session-checks.pending"
 _PF_MAX_TRIES=3
 if [ -f "$_PF_PENDING" ] && [ -f "$_PF_CACHE" ]; then
   _PF_SID="$(head -n 1 "$_PF_PENDING" 2>/dev/null || echo "")"
-  _PF_BLOCK="$(python3 -c '
-import json, sys
-sid, path = sys.argv[1], sys.argv[2]
-try:
-    d = json.load(open(path))
-except Exception as e:  # SPEAKS: an unreadable cache is an undelivered heavy tier, and says so below
-    print("__UNREADABLE__ " + type(e).__name__ + ": " + str(e)[:120], end="")
-    sys.exit(0)
-if d.get("session") == sid and d.get("delivered_to") != sid and d.get("reminders"):
-    print(d["reminders"], end="")
-' "$_PF_SID" "$_PF_CACHE" 2>/dev/null || true)"
+  _THP="$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py"
+  # The reminders when this session has not had them; `__UNREADABLE__ <why>` when the cache
+  # cannot be read, which is an undelivered heavy tier and is said below.
+  _PF_BLOCK="$(python3 "$_THP" undelivered-reminders "$_PF_SID" "$_PF_CACHE" 2>/dev/null || true)"
   case "$_PF_BLOCK" in
     __UNREADABLE__*)
       _PF_TRIES="$(sed -n 2p "$_PF_PENDING" 2>/dev/null)"
@@ -155,27 +148,13 @@ if d.get("session") == sid and d.get("delivered_to") != sid and d.get("reminders
     if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && [ -f "$_PF_LEDGER" ] && [ "${MYCELIUM_ADVISORY_LEDGER:-on}" != "off" ]; then
       # Keyed on the start that produced the block (session id + the cache's own epoch), so a
       # resumed session with the same id still settles; see session-start.sh for the reason.
-      _PF_EPOCH="$(python3 -c 'import json,sys; print(int(float(json.load(open(sys.argv[1])).get("generated_epoch") or 0)))' "$_PF_CACHE" 2>/dev/null || date +%s)"
+      _PF_EPOCH="$(python3 "$_THP" cache-epoch "$_PF_CACHE" 2>/dev/null || date +%s)"
       _PF_SETTLED="$(printf '%s' "$_PF_BLOCK" | python3 "$_PF_LEDGER" settle --project-dir "$PROJECT_DIR" --session "${_PF_SID}@${_PF_EPOCH}" 2>&1)"
       [ -n "$_PF_SETTLED" ] && _PF_BLOCK="$_PF_SETTLED"
     fi
     echo "MYCELIUM FEEDBACK LOOPS (background run, delivered now): ${_PF_BLOCK}"
     # Replaced in one step, like the writer in session-start.sh, so no reader sees half a file.
-    python3 -c '
-import json, os, sys, tempfile
-sid, path = sys.argv[1], sys.argv[2]
-with open(path) as fh:
-    d = json.load(fh)
-d["delivered_to"] = sid
-fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".session-checks.", suffix=".tmp")
-try:
-    with os.fdopen(fd, "w") as fh:
-        json.dump(d, fh)
-    os.replace(tmp, path)
-finally:
-    if os.path.exists(tmp):
-        os.unlink(tmp)
-' "$_PF_SID" "$_PF_CACHE" 2>/dev/null || true
+    python3 "$_THP" mark-delivered "$_PF_SID" "$_PF_CACHE" 2>/dev/null || true
     rm -f "$_PF_PENDING"
   fi
 fi

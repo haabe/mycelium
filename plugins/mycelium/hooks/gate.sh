@@ -173,16 +173,7 @@ fi
 _gate_block_log() {  # $1 reason
   local dir="$PROJECT_DIR/.claude/state"
   mkdir -p "$dir" 2>/dev/null || return 0
-  printf '%s' "$INPUT" | python3 -c '
-import json, sys, datetime
-reason = sys.argv[1]
-try:
-    sid = (json.load(sys.stdin) or {}).get("session_id", "")
-except Exception:
-    sid = ""
-ts = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
-print(json.dumps({"ts": ts, "hook": "gate.sh", "reason": reason, "session_id": sid}))
-' "$1" >> "$dir/gate-block-log.jsonl" 2>/dev/null || true
+  printf '%s' "$INPUT" | python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" gate-block-row "$1" >> "$dir/gate-block-log.jsonl" 2>/dev/null || true
   # Every caller exits 2 next, so this is a refusal: it goes to the denial ledger (0.316.0).
   # shellcheck source=/dev/null
   . "$(dirname "${BASH_SOURCE[0]}")/../scripts/_hook_fire_log.sh" 2>/dev/null && mycelium_record_denial
@@ -226,7 +217,7 @@ if [ -f "$CORRECTIONS_FILE" ] && [ -f "$STAMP_FILE" ]; then
     CURRENT_HASH="unknown"
   fi
 
-  STAMP_HASH=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["corrections_hash"])' "$STAMP_FILE" 2>/dev/null || echo "")
+  STAMP_HASH=$(python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" stamp-hash "$STAMP_FILE" 2>/dev/null || echo "")
 
   # WHAT CLEARS THIS IS A READ OF THE FILE (after 0.334.1). Until then a mismatch refused the call,
   # told the agent to "re-read corrections and re-run preflight", and deleted the stamp, so the
@@ -240,45 +231,8 @@ if [ -f "$CORRECTIONS_FILE" ] && [ -f "$STAMP_FILE" ]; then
   # preflight also re-stamps, as before. A project with no read log, or a check that cannot run,
   # keeps the old behaviour, and the message says that the read could not be seen.
   if [ "$CURRENT_HASH" != "unknown" ] && [ -n "$STAMP_HASH" ] && [ "$CURRENT_HASH" != "$STAMP_HASH" ]; then
-    _G3_SEEN="$(python3 -c '
-import datetime, json, os, sys, tempfile
-project, cfile, stamp, new_hash = sys.argv[1:5]
-log = os.path.join(project, ".claude", "state", "read-log.jsonl")
-if not os.path.isfile(log):
-    print("nolog")
-    sys.exit(0)
-changed = os.stat(cfile).st_mtime
-target = os.path.realpath(cfile)
-with open(log, "rb") as fh:
-    fh.seek(0, 2)
-    fh.seek(max(0, fh.tell() - 262144))
-    tail = fh.read().decode("utf-8", "replace").splitlines()
-seen = False
-for line in reversed(tail):
-    try:
-        row = json.loads(line)
-        fp = str(row.get("file_path") or "")
-        ts = datetime.datetime.fromisoformat(str(row.get("ts") or "").replace("Z", "+00:00"))
-    except (ValueError, AttributeError):
-        continue
-    full = fp if os.path.isabs(fp) else os.path.join(project, fp)
-    if fp and os.path.realpath(full) == target and ts.timestamp() >= changed:
-        seen = True
-        break
-if not seen:
-    print("unread")
-    sys.exit(0)
-with open(stamp) as fh:
-    d = json.load(fh)
-d["corrections_hash"] = new_hash
-st = os.stat(stamp)
-fd, tmp = tempfile.mkstemp(dir=os.path.dirname(stamp), prefix=".mycelium-stamp.", suffix=".tmp")
-with os.fdopen(fd, "w") as fh:
-    json.dump(d, fh, indent=2)
-os.utime(tmp, (st.st_atime, st.st_mtime))
-os.replace(tmp, stamp)
-print("read")
-' "$PROJECT_DIR" "$CORRECTIONS_FILE" "$STAMP_FILE" "$CURRENT_HASH" 2>/dev/null || echo "error")"
+    # nolog, unread, or read (and then the stamp carries the new hash): tool_hook_parts.py.
+    _G3_SEEN="$(python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" corrections-read-since-change "$PROJECT_DIR" "$CORRECTIONS_FILE" "$STAMP_FILE" "$CURRENT_HASH" 2>/dev/null || echo "error")"
     _G3_READS_IT=0
     if [ "$HI_TOOL" = "Bash" ] && [[ "$HI_CONTENT" == *corrections.md* ]] \
        && [[ "$HI_CONTENT" =~ ^[[:space:]]*(cat|head|tail|sed|less|more|grep|rg|awk|nl|bat|wc)[[:space:]] ]]; then

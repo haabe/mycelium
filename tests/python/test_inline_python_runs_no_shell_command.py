@@ -7,8 +7,10 @@ shell run them as commands, at every session start (`session-start.sh`) and at e
 either name on the person's PATH would have been run. Seen as two "command not found" lines
 on stderr while session start was being timed.
 
-Since 0.339.6 those two hooks carry no inline Python: it is in scripts/hook_parts.py. This test
-still reads every shell file, because the other hooks carry such blocks.
+Since 0.339.6 those two hooks carry no inline Python: it is in scripts/hook_parts.py. Since
+0.339.8 no shell file does (scripts/tool_hook_parts.py; test_tool_hook_parts.py holds that, and
+lists the one-line module probes that remain). This test still reads every shell file: it is the
+second net under that one, for the day a block is written into a hook again.
 """
 
 from __future__ import annotations
@@ -48,13 +50,15 @@ def offending(text: str) -> list[tuple[int, str]]:
             for offset, line in enumerate(lines, 1) if RUNS.search(line)]
 
 
-def test_the_scan_finds_the_blocks_it_is_meant_to_read():
-    """An empty scan would pass every file. The two hooks that had the fault carry no inline
-    Python since 0.339.6 (scripts/hook_parts.py, held by test_hook_parts.py); these two still
-    carry double-quoted blocks, and reflexion-gate.sh has more than one."""
-    for name in ("reflexion-gate.sh", "post-write-nudge.sh"):
-        assert blocks((PLUGIN / "hooks" / name).read_text(encoding="utf-8")), name
-    assert len(blocks((PLUGIN / "hooks" / "reflexion-gate.sh").read_text(encoding="utf-8"))) > 1
+def test_the_scan_finds_a_block_when_there_is_one_and_the_shell_files_have_none():
+    """An empty scan would pass every file, so the scan is shown a block first. Until 0.339.8
+    this test pointed at reflexion-gate.sh and post-write-nudge.sh, which carried such blocks;
+    no shell file carries one now, and a new one is found here by name."""
+    two = 'A=$(python3 -c "\nimport sys\n" "$F")\nB=$(python3 -c "\nprint(1)\n")\n'
+    assert [(start, lines) for start, lines in blocks(two)] == [(1, ["import sys"]), (4, ["print(1)"])]
+    assert len(SHELL_FILES) > 40
+    carrying = [p.name for p in SHELL_FILES if blocks(p.read_text(encoding="utf-8", errors="replace"))]
+    assert carrying == [], "Python for a hook goes in scripts/tool_hook_parts.py as a named part"
 
 
 def test_the_scan_catches_the_line_that_was_shipped():

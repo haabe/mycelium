@@ -93,15 +93,11 @@ fi
 # Helper missing in BOTH plugin and legacy paths → fail-closed.
 mycelium_record_denial 2>/dev/null || true
 # Updated bypass instruction names both paths so the user can diagnose.
-python3 -c "
-import json, os
-plugin_root = os.environ.get('CLAUDE_PLUGIN_ROOT', '<CLAUDE_PLUGIN_ROOT not set>')
-print(json.dumps({
-    'hookSpecificOutput': {
-        'hookEventName': 'PreToolUse',
-        'permissionDecision': 'deny',
-        'permissionDecisionReason': f'Mycelium framework-guard: framework_guard.py not found at {plugin_root}/scripts/framework_guard.py NOR at .claude/scripts/framework_guard.py. Reinstall the plugin (/plugin update mycelium) OR delete .claude/state/upstream.json to disable framework-edit enforcement.'
-    }
-}))
-"
+# Plain shell, no Python (0.339.8): this branch runs when the scripts folder is missing or
+# incomplete, so a refusal that needed a script from that folder could be missing with it.
+_FG_ROOT=${CLAUDE_PLUGIN_ROOT-<CLAUDE_PLUGIN_ROOT not set>}
+_FG_ROOT=${_FG_ROOT//[[:cntrl:]]/}  # a line break or tab in the path would make the JSON unreadable
+_FG_ROOT=${_FG_ROOT//\\/\\\\}
+_FG_ROOT=${_FG_ROOT//\"/\\\"}
+printf '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Mycelium framework-guard: framework_guard.py not found at %s/scripts/framework_guard.py NOR at .claude/scripts/framework_guard.py. Reinstall the plugin (/plugin update mycelium) OR delete .claude/state/upstream.json to disable framework-edit enforcement."}}\n' "$_FG_ROOT"
 exit 0

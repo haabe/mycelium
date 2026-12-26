@@ -14,7 +14,6 @@ three failed reads.
 
 import json
 import os
-import re
 import site
 import subprocess
 import sys
@@ -28,6 +27,9 @@ PREFLIGHT = PLUGIN / "hooks" / "preflight.sh"
 #: that an inline block of the hook, which these tests cut out of it).
 SESSION_START_WRITER = [sys.executable, str(PLUGIN / "scripts" / "hook_parts.py"), "write-cache"]
 LOST = "background session-start checks could not be delivered"
+#: What preflight.sh runs to record the delivery (scripts/tool_hook_parts.py since 0.339.8, the
+#: same way; both are started through scripts/part.py, as the hooks start them).
+PREFLIGHT_MARKER = [sys.executable, str(PLUGIN / "scripts" / "part.py"), "mark-delivered"]
 DELIVERED = "MYCELIUM FEEDBACK LOOPS (background run, delivered now)"
 
 
@@ -109,14 +111,6 @@ def test_control_a_file_from_an_older_session_waits_and_says_nothing(tmp_path):
 
 # --------------------------------------------------------------------------- writers replace whole
 
-def _snippet(hook: Path, anchor: str) -> str:
-    """The inline Python of `hook` that contains `anchor`, exactly as the hook runs it."""
-    for code in re.findall(r"python3 -c '\n(.*?)\n' ", hook.read_text(), flags=re.DOTALL):
-        if anchor in code:
-            return code
-    raise AssertionError(f"no inline python containing {anchor!r} in {hook.name}")
-
-
 def test_both_writers_replace_the_file_rather_than_rewrite_it(tmp_path):
     """RED ON 0.334.1: written in place, the file kept its inode and was empty between the
     truncating open and the close. A rename gives it a new inode, which a reader never sees half
@@ -130,8 +124,8 @@ def test_both_writers_replace_the_file_rather_than_rewrite_it(tmp_path):
     after_start = cache.stat().st_ino
     assert after_start != before
     assert json.loads(cache.read_text())["session"] == "s1"
-    subprocess.run([sys.executable, "-c", _snippet(PREFLIGHT, 'd["delivered_to"] = sid'),
-                    "s1", str(cache)], check=True, timeout=60)
+    assert 'python3 "$_THP" mark-delivered "$_PF_SID" "$_PF_CACHE"' in PREFLIGHT.read_text()
+    subprocess.run([*PREFLIGHT_MARKER, "s1", str(cache)], check=True, timeout=60)
     assert cache.stat().st_ino != after_start
     assert json.loads(cache.read_text())["delivered_to"] == "s1"
     assert sorted(p.name for p in state.iterdir()) == ["session-checks.json"]
@@ -166,8 +160,8 @@ def test_a_reader_looping_during_rewrites_always_parses(tmp_path):
 
 
 def test_the_async_tier_writes_the_file_through_the_hook(tmp_path):
-    """The snippets above are cut from the hooks; this runs the hook itself once, so the cut
-    cannot drift from what ships."""
+    """The tests above start the parts by hand; this runs the hook itself once, so what they
+    start cannot drift from what the hook starts."""
     state = _project(tmp_path)
     payload = json.dumps({"hook_event_name": "SessionStart", "source": "startup",
                           "session_id": "s9"})

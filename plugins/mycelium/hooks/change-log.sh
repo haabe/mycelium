@@ -28,49 +28,10 @@ mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || exit 0
 # Read hook input from stdin
 INPUT=$(cat)
 
-# Delegate to Python stdlib for JSON handling
-printf '%s' "$INPUT" | python3 -c "
-import json
-import sys
-from datetime import datetime, timezone
-from pathlib import Path
-
-LOG_FILE = '$LOG_FILE'
-
-# Parse hook input
-try:
-    data = json.load(sys.stdin)
-except Exception:
-    sys.exit(0)
-
-if not isinstance(data, dict):
-    sys.exit(0)
-
-tool_name = data.get('tool_name', 'unknown')
-tool_input = data.get('tool_input', {}) if isinstance(data.get('tool_input'), dict) else {}
-file_path = tool_input.get('file_path', '')
-session_id = data.get('session_id', '')
-
-if not file_path:
-    sys.exit(0)
-
-entry = {
-    'ts': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-    'tool': tool_name,
-    'file_path': file_path,
-    'session_id': session_id,
-}
-
-# Append as JSONL (one line, newline-terminated)
-try:
-    with open(LOG_FILE, 'a') as f:
-        f.write(json.dumps(entry) + '\n')
-except Exception:
-    # Fail-open: logging failure never blocks code changes
-    pass
-
-sys.exit(0)
-" 2>/dev/null
+# One row per write (scripts/tool_hook_parts.py, part log-change). The log's path is an
+# argument: until 0.339.8 the shell pasted it into the Python source between quotes, and a
+# project folder with an apostrophe in its name stopped the log without a word.
+printf '%s' "$INPUT" | python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" log-change "$LOG_FILE" 2>/dev/null
 
 # Hook always exits 0 (observability-only, never blocks)
 exit 0

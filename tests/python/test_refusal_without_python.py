@@ -13,6 +13,7 @@ Now the reason goes to stderr and the status is 2, the block form that needs no 
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -84,3 +85,18 @@ def test_each_function_refuses_on_stderr_when_python3_cannot_run(tmp_path, funct
     assert done.stderr.startswith("the reason")
     if function == "hi_ask":
         assert "could not be put to a person" in done.stderr
+
+
+@pytest.mark.parametrize("function", ["hi_deny", "hi_ask"])
+def test_each_function_refuses_on_stderr_when_the_part_it_prints_with_is_missing(tmp_path, function):
+    """Since 0.339.8 the JSON comes from a part (scripts/part.py). An install that lost that
+    file must still refuse, in the form that needs no JSON, as it does without python3."""
+    scripts = tmp_path / "scripts"
+    shutil.copytree(pf.SCRIPTS, scripts, ignore=shutil.ignore_patterns("part.py", "__pycache__"))
+    env = {"PATH": str(Path(sys.executable).parent) + ":/usr/bin:/bin",
+           "CLAUDE_PROJECT_DIR": str(tmp_path), "PROJECT_DIR": str(tmp_path)}
+    lib = scripts / "_hook_input_read.sh"
+    done = subprocess.run(["bash", "-c", f'. "{lib}"; {function} "the reason"; echo NOT-REACHED'],
+                          capture_output=True, text=True, env=env, check=False)
+    assert (done.returncode, done.stdout) == (BLOCKED, "")
+    assert "the reason" in done.stderr

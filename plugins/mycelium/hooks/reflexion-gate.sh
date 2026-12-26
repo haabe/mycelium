@@ -23,36 +23,17 @@ PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 INPUT=$(cat)
 
 # Extract cwd and command via python3 (safer than jq for arbitrary JSON)
-CWD=$(printf '%s' "$INPUT" | python3 -c "
-import json, sys
-try:
-    data = json.load(sys.stdin)
-    print(data.get('cwd', ''))
-except Exception:
-    print('')
-" 2>/dev/null || echo "")
+# Three values out of the input (scripts/tool_hook_parts.py); each is empty when it cannot be read.
+_THP="$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py"
+CWD=$(printf '%s' "$INPUT" | python3 "$_THP" input-cwd 2>/dev/null || echo "")
 
-COMMAND=$(printf '%s' "$INPUT" | python3 -c "
-import json, sys
-try:
-    data = json.load(sys.stdin)
-    print(data.get('tool_input', {}).get('command', ''))
-except Exception:
-    print('')
-" 2>/dev/null || echo "")
+COMMAND=$(printf '%s' "$INPUT" | python3 "$_THP" input-command 2>/dev/null || echo "")
 
 # The payload has carried the outcome all along; this gate never read it.
 # codex-postfailure-shim.sh reads tool_response.exit_code / .is_error from the
 # same envelope. Without them every firing looked identical in the log, so no
 # one could tell a real failure from a grep that matched nothing.
-EXIT_CODE=$(printf '%s' "$INPUT" | python3 -c "
-import json, sys
-try:
-    r = json.load(sys.stdin).get('tool_response') or {}
-    print(r.get('exit_code') if isinstance(r, dict) and r.get('exit_code') is not None else '')
-except Exception:
-    print('')
-" 2>/dev/null || echo "")
+EXIT_CODE=$(printf '%s' "$INPUT" | python3 "$_THP" input-exit-code 2>/dev/null || echo "")
 
 # Decision logic:
 # 1. If cwd is INSIDE the project directory → project-relevant → emit prompt
@@ -157,35 +138,7 @@ fi
 
 # Emit the reflexion prompt as a command hook output
 # This mirrors the inline prompt that was previously in settings.json
-python3 -c "
-import json, sys
-prompt = '''REFLEXION REQUIRED: A command failed.
-
-Analyze this failure:
-1. What failed and why?
-2. Is this a known pattern from .claude/memory/corrections.md?
-3. What is the root cause (not just the symptom)?
-4. What specific fix is needed?
-5. Should this be logged as a new correction?
-
-Do NOT retry blindly. Diagnose first.
-
-After fixing: if this is a PROJECT-relevant mistake, draft a corrections.md entry with the mistake, correction, and prevention rule. Ask: 'Could this be generalized as a pattern in patterns.md?'
-
-If this is an AGENT-USER learning (preference, communication style, tooling quirk), it belongs in your own memory if your runtime gives you one, not in project corrections.md.
-
-If this is an ENVIRONMENT failure (hardware, network, missing tools), it is not a learning — just fix and move on.'''
-if sys.argv[1:] == ['unlogged']:
-    prompt += '\n\nThis firing could not be written to .claude/state/reflexion-log.jsonl, so it will not be raised again as unanswered. Record the decision now.'
-
-output = {
-    'hookSpecificOutput': {
-        'hookEventName': 'PostToolUseFailure',
-        'additionalContext': prompt
-    }
-}
-print(json.dumps(output))
-" "$RX_LOGGED"
+python3 "$_THP" reflexion-prompt "$RX_LOGGED"
 
 # FIRE RECORD, added v0.236.0. This line is reached ONLY on the emit path -- the two
 # no-fire branches above return at their own `exit 0`, so reaching here means the prompt

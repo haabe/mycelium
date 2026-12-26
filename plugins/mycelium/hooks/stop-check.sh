@@ -29,7 +29,8 @@ fi
 PROJECT_DIR="${CLAUDE_PROJECT_DIR:-.}"
 # The Python this hook needs is in scripts/hook_parts.py (v0.339.6), one named part per step:
 # `python3 "$_HP" <part> [arguments]`. Add Python there, not here; session-start.sh says why.
-_HP="${_MYCELIUM_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd)}/scripts/hook_parts.py"
+# `_HP` is scripts/part.py (v0.339.8), which imports that file and runs the part.
+_HP="${_MYCELIUM_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd)}/scripts/part.py"
 CANVAS_DIR="$PROJECT_DIR/.claude/canvas"
 ACTIVE_FILE="$PROJECT_DIR/.claude/diamonds/active.yml"
 WARNINGS=""

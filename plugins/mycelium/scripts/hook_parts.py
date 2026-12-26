@@ -6,9 +6,11 @@ by no linter and can be called by no test except by running the whole hook, and 
 it first: twice a backtick in a COMMENT inside such a block was run as a command at every session
 start (fixed in 0.339.4 and before). Each block is now a named function here. The hooks call
 
-    python3 "<plugin>/scripts/hook_parts.py" <part> [arguments]
+    python3 "<plugin>/scripts/part.py" <part> [arguments]
 
-and read what the part prints, exactly as they read what the inline block printed.
+and read what the part prints, exactly as they read what the inline block printed. Since 0.339.8
+the hooks start part.py, which imports this file: a file Python is started with is compiled on
+every run, and an imported one is read back from its cache (part.py has the measurement).
 
 WHAT MUST STAY TRUE WHEN YOU EDIT A PART
   - A part prints what its hook reads and nothing else. The hook decides what to say.
@@ -25,8 +27,8 @@ WHAT MUST STAY TRUE WHEN YOU EDIT A PART
     (tests/python/test_hooks_run_on_python_3_9.py).
 
 Not moved: the two `python3 -c 'import yaml'` probes (session-start.sh and the hook prelude).
-They ask whether the interpreter has PyYAML at all and have no logic to test. Inline Python in
-the other hooks is not moved by this release either.
+They ask whether the interpreter has PyYAML at all and have no logic to test. The inline Python
+of the other hooks moved in 0.339.8, to tool_hook_parts.py.
 """
 from __future__ import annotations
 
@@ -38,14 +40,9 @@ import sys
 # read YAML or a diamond's phase import siblings from it.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-PARTS = {}
+from _part_registry import registry
 
-
-def part(name):
-    def register(fn):
-        PARTS[name] = fn
-        return fn
-    return register
+PARTS, part, main = registry("hook_parts.py")
 
 
 UNREAD = 3
@@ -1002,16 +999,6 @@ def emit_counts(args):
     # JSON as a hook error instead of showing it as text.
     print(json.dumps({"systemMessage": f"Session: {args[0].strip()} corrections, "
                                        f"{args[1].strip()} decisions logged."}))
-
-
-def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    if not argv or argv[0] not in PARTS:
-        sys.stderr.write("hook_parts.py: unknown part {!r}; one of: {}\n".format(
-            argv[0] if argv else "", ", ".join(sorted(PARTS))))
-        return 2
-    PARTS[argv[0]](argv[1:])
-    return 0
 
 
 if __name__ == "__main__":

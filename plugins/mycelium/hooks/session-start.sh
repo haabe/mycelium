@@ -17,7 +17,9 @@ mkdir -p "$PROJECT_DIR/.claude/state" 2>/dev/null && touch "$PROJECT_DIR/.claude
 # step. Until then it sat here as 30 `python3 -c "..."` strings, which no linter reads and which
 # the shell reads first: twice a backtick in a comment inside one was run as a command at every
 # session start. Call a part as `python3 "$_HP" <part> [arguments]`; add Python there, not here.
-_HP="${_MYCELIUM_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." 2>/dev/null && pwd)}/scripts/hook_parts.py"
+# `_HP` is scripts/part.py (v0.339.8), which imports hook_parts.py and runs the part: a file
+# Python is started with is compiled on every run, an imported one is cached.
+_HP="${_MYCELIUM_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." 2>/dev/null && pwd)}/scripts/part.py"
 
 # A CHECK THAT PRINTS NO REPORT IS NAMED (v0.339.6). Ten checks below are scripts whose `--json`
 # report a part of hook_parts.py reads. Each was called as `script 2>/dev/null | part || echo ""`,

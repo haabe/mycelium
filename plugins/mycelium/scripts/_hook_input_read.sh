@@ -55,13 +55,13 @@ hi_deny() {  # $1 reason
   # The refusal goes to the denial ledger, so a call that runs anyway can be seen (0.316.0).
   # shellcheck source=_hook_fire_log.sh
   . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_hook_fire_log.sh" 2>/dev/null && mycelium_record_denial
-  python3 -c 'import json,sys; print(json.dumps({"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":sys.argv[1]}}))' "$1" \
+  python3 "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/part.py" permission-decision deny "$1" \
     || { printf '%s\n' "$1" >&2; exit 2; }
   exit 0
 }
 
 hi_ask() {  # $1 reason
-  python3 -c 'import json,sys; print(json.dumps({"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":sys.argv[1]}}))' "$1" \
+  python3 "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/part.py" permission-decision ask "$1" \
     || { printf '%s\n' "$1 (python3 could not run, so the question could not be put to a person and the call is refused.)" >&2; exit 2; }
   exit 0
 }
