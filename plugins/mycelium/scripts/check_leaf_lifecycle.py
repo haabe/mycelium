@@ -144,8 +144,16 @@ def _load_opportunities(project_dir: Path):
         return None
     try:
         doc = _yaml_load.safe_load(path.read_text(encoding="utf-8")) or {}
-    except yaml.YAMLError as exc:
-        raise RuntimeError(f"opportunities.yml is not parseable: {exc}") from exc
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
+        # OSError and UnicodeDecodeError were not caught until 0.339.7: a file that
+        # could not be opened or decoded ended the script with a traceback.
+        lines = str(exc).strip().splitlines()
+        short = lines[0] if lines else type(exc).__name__
+        # Where the broken construct starts, when the parser knows it.
+        mark = getattr(exc, "context_mark", None) or getattr(exc, "problem_mark", None)
+        if mark is not None:
+            short += f" (line {mark.line + 1})"
+        raise RuntimeError(f"could not read opportunities.yml: {short}") from exc
     if not isinstance(doc, dict):
         raise TypeError("opportunities.yml did not parse to a mapping")
     opps = doc.get("opportunities") or doc.get("opportunity_tree") or []
@@ -444,6 +452,11 @@ def main() -> int:
     try:
         result = audit(project_dir)
     except (RuntimeError, TypeError) as exc:
+        if args.json:
+            # session-start reads --json with stderr discarded (0.339.7): until then
+            # this branch printed nothing on stdout, and the hook could say only that
+            # the check "did not report".
+            print(json.dumps({"status": "could-not-read", "detail": str(exc)}))
         print(f"check_leaf_lifecycle: ERROR — {exc}", file=sys.stderr)
         return 2
 

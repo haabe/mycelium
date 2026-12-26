@@ -4,6 +4,39 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-26.
 
+## v0.339.7 - two session-start checks say which file they could not read, and the turn-end check no longer crashes on a diamonds file that does not parse
+
+**2026-12-26.** Three scripts and one hook changed. This is the item 0.339.6 listed as not fixed.
+
+- **What was wrong.** On a canvas file that does not parse, `check_cycle_recording.py` and
+  `check_leaf_lifecycle.py` stopped on purpose with exit 2 and an error on stderr. Session start
+  reads their `--json` report and discards stderr, so nothing reached it, and since 0.339.6 it
+  could say only `CHECKS DID NOT REPORT` with their names.
+- **The fix.** Under `--json` both now print `{"status": "could-not-read", "detail": ...}`, where
+  the detail is one line: the file, the parser's first line, and the line where the broken
+  construct starts. The exit status stays 2 and the full error stays on stderr. The parts
+  `cycle-state` and `unscored-leaves` pass it on, and session start says "Work-recording check
+  could not look: ..." or "Solution-leaf check could not look: ...", with what was not measured.
+- **Two tracebacks.** `check_leaf_lifecycle.py` caught only a parse error, so an
+  `opportunities.yml` that could not be opened or decoded ended it with a traceback;
+  `check_cycle_recording.py` did the same on a `cycle-history.yml` that could not be decoded.
+  Both are caught and reported as above.
+- **Turn end.** The `has-l4` part of `hook_parts.py` stopped with a traceback on a diamonds file
+  that does not parse or is not a mapping. The hook answered "no" for it and skipped the delivery
+  warnings. It now uses the word test it already used where PyYAML is missing, which errs toward
+  showing the warnings. This was the same before the 0.339.6 move.
+- **A wrong sentence corrected.** A comment added to `session-start.sh` in 0.339.6 said the two
+  checks "stop with a traceback" on a canvas that does not parse. They stopped with exit 2 and a
+  plain error. The changelog of 0.339.6 did not say it.
+- **How it was looked for.** Session start and the turn-end check were run on a project whose
+  canvas and diamonds files do not parse, with a wrapper that logged every `python3` call that
+  exited non-zero or wrote to stderr. After the change none ends in a traceback. The other hooks
+  were not run this way.
+- **Held by.** Thirteen cases: four each in `test_check_cycle_recording.py` and
+  `test_check_leaf_lifecycle.py` (a file that does not parse, one that does not decode, one of
+  the wrong shape, and a control), five in `test_hook_parts.py`.
+- **On a project whose files parse, nothing changes.**
+
 ## v0.339.6 - the Python of session start and the turn-end check is in one file, and what the two hooks could not read they now name
 
 **2026-12-26.** Three hooks and the hook prelude changed, one script added, four scripts changed,

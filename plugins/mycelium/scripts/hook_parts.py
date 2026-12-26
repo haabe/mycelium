@@ -296,6 +296,8 @@ def cycle_state(_args):
         print("cannotmeasure:{}".format(d.get("detail") or ""))
     elif status == "release-repo-missing":
         print("norepo:{}".format(d.get("detail") or ""))
+    elif status == "could-not-read":
+        print("unread:{}".format(d.get("detail") or ""))
 
 
 @part("unreconciled-count")
@@ -313,6 +315,8 @@ def unscored_leaves(_args):
         # finding cannot render as an ICE sentence with a zero in it.
         print("%d:%d" % (len(d.get("violations") or []),  # noqa: UP031
                          len(d.get("four_risks_violations") or [])))
+    elif d.get("status") == "could-not-read":
+        print("unread:{}".format(d.get("detail") or ""))
 
 
 @part("published-violations")
@@ -899,18 +903,27 @@ def has_l4(args):
 
     Until then the hook matched the substrings "L4" and "deliver" anywhere in the file. Without
     PyYAML it falls back to that substring test, which errs toward the warning.
+    A file that does not parse, or is not a mapping, gets the same substring test (0.339.7).
+    Until then the part stopped with a traceback there, the hook read "no", and the delivery
+    warnings were skipped for a file nobody had been able to read.
     """
     path = args[0]
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        content = fh.read()
+    doc = None
     try:
         import _yaml_load  # noqa: PLC0415
+        import yaml  # noqa: PLC0415
+        try:
+            doc = _yaml_load.safe_load(content) or {}
+        except yaml.YAMLError:
+            doc = None
     except ImportError:
-        with open(path) as fh:
-            content = fh.read()
+        pass
+    if not isinstance(doc, dict):
         lowered = content.lower()
         print("yes" if "L4" in content and ("deliver" in lowered or "develop" in lowered) else "no")
         return
-    with open(path) as fh:
-        doc = _yaml_load.safe_load(fh) or {}
     live = [d for d in (doc.get("active_diamonds") or []) if isinstance(d, dict)]
     phase_of = _phase_of(lambda d: str(d.get("phase")))
     found = any(str(d.get("scale")) == "L4" and phase_of(d) in ("develop", "deliver")

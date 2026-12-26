@@ -23,8 +23,9 @@ _HP="${_MYCELIUM_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." 2>/dev/null && p
 # report a part of hook_parts.py reads. Each was called as `script 2>/dev/null | part || echo ""`,
 # so a script that stopped on an error printed nothing, its error went to /dev/null, the part
 # said nothing, and session start read "nothing to report". Measured on a project whose canvas
-# does not parse: check_cycle_recording.py and check_leaf_lifecycle.py both stop with a traceback
-# there, and neither was mentioned. Every one of the ten prints JSON whenever it runs to its end
+# does not parse: check_cycle_recording.py and check_leaf_lifecycle.py both stopped there with
+# exit 2 and an error on stderr only, and neither was mentioned (since 0.339.7 both say it in
+# their report, and their own reminder names the file). Every one of the ten prints JSON whenever it runs to its end
 # (tried on an empty folder, a bare project, a broken one and a real one), so a report that is
 # not JSON means the check did not finish. `_digest VAR SCRIPT PART [DEFAULT]` puts the part's
 # output in VAR; when the part exits non-zero (it exits 3 on a report it cannot read) VAR gets
@@ -267,6 +268,12 @@ if [ -n "$CYCLECHK" ]; then
       # check could not do, and is not being asked to do anything.
       REMINDERS="${REMINDERS}Work-recording check could not measure here: it found no version tags in THIS repo and no commit naming a release version (vX.Y.Z, patch or minor) since the last recorded cycle. If this project's releases ship from a different repo, the check is not covering you — set release_repo under cycle_recording_arc in .claude/canvas/thresholds.yml, or record progress another way. "
       ;;
+    unread:*)
+      # 0.339.7. cycle-history.yml exists and could not be read or parsed. The script
+      # says which file and why in its --json report; before that it said so only on
+      # stderr, which is discarded above.
+      REMINDERS="${REMINDERS}Work-recording check could not look: ${CYCLE_STATE#unread:}. Nothing was measured, so no cycle is known to be owed or not. "
+      ;;
     norepo:*)
       # 0.310.0. A configured release_repo is a path on one machine; on another it
       # is missing, and the script exits 2. That used to reach nobody (stderr is
@@ -325,7 +332,10 @@ elif [ -f "$_MYCELIUM_ROOT/scripts/check_leaf_lifecycle.py" ]; then
 fi
 if [ -n "$LEAFCHK" ]; then
   _digest UNSCORED "$LEAFCHK" unscored-leaves
-  if [ -n "$UNSCORED" ]; then
+  if [ "${UNSCORED#unread:}" != "$UNSCORED" ]; then
+    # 0.339.7. opportunities.yml exists and could not be read or parsed: no leaf was audited.
+    REMINDERS="${REMINDERS}Solution-leaf check could not look: ${UNSCORED#unread:}. No leaf was audited, so none is known to be scored or unscored. "
+  elif [ -n "$UNSCORED" ]; then
     ICE_N="${UNSCORED%%:*}"
     FR_N="${UNSCORED##*:}"
     if [ "${ICE_N:-0}" != "0" ]; then

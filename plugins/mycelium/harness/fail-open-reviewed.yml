@@ -1341,3 +1341,21 @@ reviewed:
     `_left_out` has printed on stderr that its kills are not in the row. Speaks; the scan does
     not see it because the print is in the helper. New in 0.339.6, where this replaced
     `except ...: pass`. Reviewed 2026-12-26, v0.339.6.
+# ---------------------------------------------------------------------------
+# 0.339.7: `has-l4` reads a diamonds file that does not parse with the word test.
+# ---------------------------------------------------------------------------
+- id: hook_parts.py@6e4507b3f5
+  verdict: accepted
+  reason: >-
+    `has_l4` sets the document to None when the diamonds file does not parse, and then answers
+    from the substring test ("L4" with "deliver" or "develop" anywhere in the file), which
+    answers yes more often than the YAML read does, so the delivery warnings are shown, not
+    skipped. The handler itself says nothing about the file; session start prints STATE-FILE
+    BROKEN for it. Before 0.339.7 there was no handler: the part stopped with a traceback and
+    the hook read "no". Reviewed 2026-12-26, v0.339.7.
+- id: hook_parts.py@bc9141fd68
+  verdict: accepted
+  reason: >-
+    `has_l4` without PyYAML: the document stays None and the same substring test answers, as it
+    has since 0.289.0. Session start says once that PyYAML is missing. Reviewed 2026-12-26,
+    v0.339.7.

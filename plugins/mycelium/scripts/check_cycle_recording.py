@@ -182,12 +182,26 @@ def _git(project_dir: Path, *args: str) -> str:
     return result.stdout
 
 
+def _short(exc) -> str:
+    """One line for an error that is carried into a status: the first line of its text,
+    and the line of the file when the parser gave one. A YAML error's full text quotes
+    the file, which belongs on stderr and not in a session-start sentence."""
+    lines = str(exc).strip().splitlines()
+    text = lines[0] if lines else type(exc).__name__
+    # Where the broken construct starts when the parser knows it (an unclosed quote is
+    # found at the end of the file, and is opened on the line a person has to go to).
+    mark = getattr(exc, "context_mark", None) or getattr(exc, "problem_mark", None)
+    if mark is not None:
+        text += f" (line {mark.line + 1})"
+    return text
+
+
 def newest_cycle_completion(cycle_file: Path):
     """Return (iso_date_string, cycle_id) of the newest completed cycle, or None."""
     try:
         data = _yaml_load.safe_load(cycle_file.read_text(encoding="utf-8"))
-    except (OSError, yaml.YAMLError) as exc:
-        raise RuntimeError(f"could not parse {cycle_file.name}: {exc}") from exc
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
+        raise RuntimeError(f"could not read {cycle_file.name}: {_short(exc)}") from exc
 
     if not isinstance(data, dict):
         raise TypeError(f"{cycle_file.name} did not parse to a mapping")
@@ -1080,6 +1094,17 @@ def terminal_leaf_without_cycle_findings(canvas_dir):
     return out
 
 
+def _could_not_look(exc, *, as_json: bool) -> int:
+    """LOUD. "I could not look" must never be reported as "nothing found"."""
+    if as_json:
+        # session-start reads --json with stderr discarded (0.339.7): until then
+        # this branch printed nothing on stdout, and the hook could say only that
+        # the check "did not report", not which file stopped it.
+        print(json.dumps({"status": "could-not-read", "detail": _short(exc)}))
+    print(f"check_cycle_recording: ERROR — {exc}", file=sys.stderr)
+    return 2
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Fail when framework releases have accumulated with no meta-dogfood cycle."
@@ -1173,9 +1198,7 @@ def main() -> int:
             subjects_forced=bool(args.release_pattern),
         )
     except (RuntimeError, TypeError) as exc:
-        # LOUD. "I could not look" must never be reported as "nothing found".
-        print(f"check_cycle_recording: ERROR — {exc}", file=sys.stderr)
-        return 2
+        return _could_not_look(exc, as_json=args.json)
 
     since_label = (
         f"{newest[1]} completed {newest[0]}" if newest
