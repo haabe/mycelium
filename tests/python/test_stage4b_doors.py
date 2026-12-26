@@ -45,7 +45,7 @@ def _root(tmp_path: Path, diamonds: list[dict], opps: dict = OPPS) -> Path:
 
 
 def _door(monkeypatch, tmp_path, diamonds, opps=OPPS, st=None):
-    monkeypatch.setattr(ni.sl, "can_open", lambda *a, **k: [])  # every lock holds
+    monkeypatch.setattr(sys.modules["next_item_doors"].sl, "can_open", lambda *a, **k: [])  # every lock holds
     return ni._entry_door(_root(tmp_path, diamonds, opps), TODAY, st or {}, diamonds, [])
 
 

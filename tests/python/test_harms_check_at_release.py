@@ -25,6 +25,7 @@ SCHEMA = SCRIPTS.parent / "schemas" / "diamonds" / "active.schema.json"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import scale_locks as sl  # noqa: E402
+import scale_locks_exposure as sl_exposure  # noqa: E402  (the part that computes the advice)
 import test_scale_locks as tsl  # noqa: E402 - the suite's canvas ladder
 
 RELEASED = [{"decision": d, "on": "2026-09-20"}
@@ -178,7 +179,7 @@ def test_advice_that_cannot_be_computed_says_so_and_refuses_nothing(tmp_path, mo
     def broken(_pairs):
         raise TypeError("a record of a shape nobody expected")
 
-    monkeypatch.setattr(sl, "harms_check_advice", broken)
+    monkeypatch.setattr(sl_exposure, "harms_check_advice", broken)
     code, out, err = _hook(project, "fly deploy", monkeypatch, capsys)
     assert code == 0 and err == ""
     spoken = json.loads(out)["hookSpecificOutput"]

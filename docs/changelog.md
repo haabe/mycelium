@@ -4,6 +4,81 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-26.
 
+## v0.339.9 - the three largest scripts are each divided into parts, and two validator findings say when their check could not run
+
+**2026-12-26.** Three scripts divided into 17 files, one test file added, nine test files and two
+registers changed. No hook file changed.
+
+- **Where it comes from.** `scale_locks.py` was 2,911 lines, `validate_canvas.py` 2,550 and
+  `next_item.py` 1,790. 78, 99 and 36 other files name those three scripts, so the division
+  had to leave every one of those as it is.
+- **What changed.** Each script keeps its name, its command line and every name it defined.
+  Its text moved to modules beside it, cut along the section headings the file already had:
+
+  | script | lines now | parts (lines) |
+  |---|---|---|
+  | `scale_locks.py` | 510 | `scale_locks_rules` (422), `scale_locks_state` (1,104), `scale_locks_exposure` (667), `scale_locks_edits` (531) |
+  | `validate_canvas.py` | 802 | `validate_canvas_io` (34), `validate_canvas_structure` (290), `validate_canvas_evidence` (481), `validate_canvas_opportunities` (366), `validate_canvas_records` (501), `validate_canvas_references` (306) |
+  | `next_item.py` | 581 | `next_item_ledger` (339), `next_item_evidence` (240), `next_item_delivery` (424), `next_item_doors` (379) |
+
+  The 17 files hold 7,977 lines where the three held 7,251: the difference is the import lists
+  and a heading on each part. A comment at the top of each script says what its parts are.
+- **The rules the parts keep**, each held by `tests/python/test_split_modules.py` (49 cases):
+  every name a part defines is the same object on its script; a part imports only parts before
+  it in its script's list and never the script; no other script or hook names a part; each
+  script still runs from its own file; each part can be imported on its own.
+- **How it was moved.** By a script that takes whole top-level statements with the comments
+  above them and writes them to the new file, so nothing was retyped. Checked against the
+  release before: the 382 top-level statements of the three files (174, 114, 94) are the same
+  syntax trees before and after and in the same order within each file; none of the 572 comment
+  lines is missing; 31 of the 34 hooks, run from 0.339.8 and from this tree on the same 1,295
+  inputs on a copy of a real project and on one whose record does not parse, printed the same
+  and left the same state files; 26 command lines of the three scripts, run the same way on
+  both projects, printed the same and left the same state files. One statement was reordered by
+  hand first: `_ld` in `next_item.py` sat between two imports and now follows them.
+- **Not divided, and why.** The `State` class of `scale_locks.py` is 921 lines and its 55 methods
+  call each other throughout; it moved whole, which makes `scale_locks_state.py` the largest
+  file at 1,104 lines. `hooks/session-start.sh` is 1,158 lines, 561 of them code and 536
+  comment: one sequence of small checks that all add to the same output variables. Dividing it
+  into sourced files would give the one hook that must always speak a new way to fail (a file
+  missing), and 52 test files read it by name.
+- **Changed on purpose.** `purpose_stance_findings` and `cycle_record_findings` in the validator
+  each load another script and return its findings. When that script raised, both returned an
+  empty list, which prints nothing and reads as "nothing found". Each now returns one finding:
+  `not checked: check_purpose_stance.py could not run (<error>)`, and the same for
+  `check_cycle_recording.py`. Found because `harness/fail-open-reviewed.yml` called both
+  handlers "speaks": an id there is a hash of the handler's text, the verdict had been written
+  about other code, and two later handlers with the same text inherited it. Dividing the file
+  put the two in different files, so the scan reported both as new and they were read.
+- **Names the scripts no longer carry.** Names a script only imported and no longer uses itself:
+  `scale_locks.yaml`, `next_item.yaml`, `next_item.sl`, `next_item.dr`, and standard-library
+  modules such as `validate_canvas.importlib`. Nothing in the plugin read them. Tests did: a
+  test that replaces `yaml`, `sl` or `harms_check_advice` now replaces it on the part that
+  reads it (`scale_locks_rules`, `next_item_doors`, `next_item_delivery`,
+  `scale_locks_exposure`), in 11 places across seven test files. Replacing it on the script
+  would change nothing and the test would pass for the wrong reason, so the scripts say this in
+  their opening comment.
+- **Registers.** `harness/fail-open-reviewed.yml`: 33 ids renamed to the part the handler is in
+  now, one entry removed with the note above in its place, and one ruling re-reviewed because
+  its own text said it expires if the function leaves `validate_canvas.py` (the DPIA finding;
+  checked again on a malformed `privacy-assessment.yml`: exit 1, the parse error and the file
+  named, the same output as before). `harness/field-consumers.yml`: six readers named by the
+  part they are in.
+- **Tests.** `test_split_modules.py` is new. `test_validate_canvas.py` gains two tests and one
+  assertion for the two findings above. `test_stale_diamond_prose_says_what_runs.py` reads
+  `_unassessed` from the part that holds it.
+- **Coverage.** Each of the 17 files is between 83% and 100% in the full run.
+- **Speed.** Median of 15 runs each on a copy of a real project, 0.339.8 against this tree:
+  `scale_locks.py --check` 159 ms to 145 ms, `scale_locks.py --exposure-state` 159 to 145,
+  `next_item.py --json` 674 to 668, `validate_canvas.py` 14.04 s to 13.98 s. Python compiles the
+  file it is started with on every run and keeps a compiled copy of what that file imports, so
+  a short start file costs less.
+- **Without PyYAML.** Ten command lines of the three scripts under the system Python 3.9 with
+  no PyYAML printed the same and ended with the same status as before.
+
+**Not in this release.** Nothing is known to behave differently because of the size of these
+files; this is for the next person who reads them.
+
 ## v0.339.8 - no hook carries Python of its own, and three logs are written in a folder with an apostrophe in its name
 
 **2026-12-26.** Fourteen hooks and four shell libraries changed, three scripts and one test file

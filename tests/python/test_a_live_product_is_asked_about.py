@@ -35,6 +35,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import advisory_ledger as al  # noqa: E402
 import next_item as ni  # noqa: E402
 import scale_locks as sl  # noqa: E402
+import scale_locks_rules as sl_rules  # noqa: E402  (the part that reads `yaml`, since 0.339.9)
 import test_scale_locks as tsl  # noqa: E402 - the suite's canvas ladder
 
 TODAY = "2026-10-11"
@@ -445,7 +446,7 @@ def test_without_pyyaml_an_existing_diamonds_file_is_said_and_none_needs_no_yaml
                                                                                  monkeypatch):
     with_file = _project(tmp_path / "a", [_l3()], "vercel.json")
     without = _bare(tmp_path / "b", "vercel.json")
-    monkeypatch.setattr(sl, "yaml", None)
+    monkeypatch.setattr(sl_rules, "yaml", None)
     item, note = ni._already_live_item(with_file, TODAY, {})
     assert item is None and "PyYAML" in note and "was not asked" in note
     item, note = ni._already_live_item(without, TODAY, {})
@@ -453,7 +454,7 @@ def test_without_pyyaml_an_existing_diamonds_file_is_said_and_none_needs_no_yaml
 
 
 def test_without_the_scale_locks_module_it_says_so(tmp_path, monkeypatch):
-    monkeypatch.setattr(ni, "sl", None)
+    monkeypatch.setattr(sys.modules["next_item_doors"], "sl", None)  # the part that asks it
     item, note = ni._already_live_item(_bare(tmp_path, "vercel.json"), TODAY, {})
     assert item is None and "was not asked" in note
 

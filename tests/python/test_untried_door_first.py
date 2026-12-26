@@ -42,7 +42,7 @@ def _root(tmp_path: Path, past=()) -> Path:
 
 
 def _door(monkeypatch, tmp_path, past):
-    monkeypatch.setattr(ni.sl, "can_open", lambda *a, **k: [])  # every lock holds
+    monkeypatch.setattr(sys.modules["next_item_doors"].sl, "can_open", lambda *a, **k: [])  # every lock holds
     return ni._entry_door(_root(tmp_path, past), TODAY, {}, [L1, SERVED, UNTRIED], past)
 
 
@@ -57,7 +57,7 @@ def test_control_with_no_history_file_order_holds(monkeypatch, tmp_path):
 
 
 def test_the_served_door_still_comes_once_the_untried_one_is_ruled_away(monkeypatch, tmp_path):
-    monkeypatch.setattr(ni.sl, "can_open", lambda *a, **k: [])
+    monkeypatch.setattr(sys.modules["next_item_doors"].sl, "can_open", lambda *a, **k: [])
     st = {"door-l3:l2-members": {"ruling": "drop"}}
     item = ni._entry_door(_root(tmp_path, [DONE_L3]), TODAY, st, [L1, SERVED, UNTRIED],
                           [DONE_L3])
