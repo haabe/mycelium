@@ -60,7 +60,10 @@ project's list of findings not yet closed, each read against the source and run 
 - **Tests.** `tests/python/test_runtime_hook_install_keeps_other_hooks.py`, six cases, both
   runtimes: a first install equals the manifest; the person's hook, event and key are there
   after two more runs and no Mycelium entry is doubled; an older install's entries are
-  replaced, on disk and gone; a file that is not JSON is refused untouched.
+  replaced, on disk and gone; a file that is not JSON is refused untouched. And
+  `tests/python/test_merge_runtime_hooks.py`, ten cases that call the merge in-process: the
+  first push of this release failed CI's per-file coverage floor, because a script reached
+  only through another program reads as untested there.
 - **Not done.** The refusal of a file with no "mycelium" in it stays: writing into a file
   that is wholly someone else's, unasked, is a different decision. Nothing is written into
   the file to mark Mycelium's entries, because whether Cursor and Codex accept a key they do
