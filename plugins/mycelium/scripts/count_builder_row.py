@@ -55,12 +55,11 @@ _TERMINAL_KILL = ("killed", "archived")
 
 def first_source_date(project: Path) -> date | None:
     """Date of the first commit adding a code file outside .claude/ and docs/, or None."""
-    _git_safe.harden(project)
     try:
-        out = subprocess.run(
+        out = _git_safe.run(
             ["git", "log", "--diff-filter=A", "--format=%ad", "--date=short", "--name-only",
              "--reverse", "--", ".", ":!.claude", ":!docs"],
-            cwd=project, capture_output=True, text=True, check=False, timeout=60).stdout
+            project, cwd=project, capture_output=True, text=True, check=False, timeout=60).stdout
     except (OSError, subprocess.SubprocessError):
         return None
     current: date | None = None

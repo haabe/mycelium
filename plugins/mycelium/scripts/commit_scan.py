@@ -90,12 +90,13 @@ _MADE = ("commit", "cherry-pick", "revert", "am", "rebase")
 
 def _git(repo: str, *args: str, timeout: int = 15,
          index: str | None = None) -> subprocess.CompletedProcess:
-    _git_safe.harden(repo)  # no command the repository's own config names is run (0.339.10)
-    env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0"}  # a hook never takes the index lock
+    # _git_safe.run: no command the repository's own config names is run (0.339.10), and a
+    # hook never takes the index lock (GIT_OPTIONAL_LOCKS=0 is one of its overrides).
+    env = dict(os.environ)
     if index:
         env["GIT_INDEX_FILE"] = index  # a scratch copy: the repository's own index is not touched
-    return subprocess.run(["git", "-C", repo, *args], text=True, capture_output=True, env=env,
-                          timeout=timeout, check=False)
+    return _git_safe.run(["git", "-C", repo, *args], repo, text=True, capture_output=True,
+                         env=env, timeout=timeout, check=False)
 
 
 def repo_of(folder: str) -> str | None:
@@ -690,13 +691,12 @@ def _gitleaks(repo: str, args: list[str], index: str | None = None) -> tuple[str
     """("clean" | "found" | "error", lines). `found` lines are `file:line (rule)`, never a value."""
     handle, report = tempfile.mkstemp(prefix="mycelium-scan-", suffix=".json")
     os.close(handle)
-    _git_safe.harden(repo)  # gitleaks starts git, and inherits the same overrides
     env = {**os.environ, "GIT_INDEX_FILE": index} if index else None
-    try:
-        done = subprocess.run(
+    try:  # gitleaks starts git, and inherits the overrides from this call
+        done = _git_safe.run(
             [scanner() or "gitleaks", "git", "--no-banner", "--redact", "--exit-code", str(FOUND),
              "--report-format", "json", "--report-path", report, *args, repo],
-            text=True, capture_output=True, timeout=TIMEOUT, check=False, env=env)
+            repo, text=True, capture_output=True, timeout=TIMEOUT, check=False, env=env)
         if done.returncode == 0:
             return "clean", []
         if done.returncode != FOUND:

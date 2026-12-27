@@ -260,11 +260,10 @@ def _self_handles() -> set[str]:
     degrades to "no exclusions" when git is absent. Never fails the scan.
     """
     out: set[str] = set()
-    _git_safe.harden()
     for key in ("user.name", "user.email"):
         try:
-            r = subprocess.run(["git", "config", "--get", key],
-                               capture_output=True, text=True, timeout=5, check=False)
+            r = _git_safe.run(["git", "config", "--get", key],
+                              capture_output=True, text=True, timeout=5, check=False)
         except (OSError, subprocess.SubprocessError):
             continue
         val = _fold((r.stdout or "").strip())
@@ -276,8 +275,8 @@ def _self_handles() -> set[str]:
             if len(part) >= _MIN_NAME_FRAGMENT:
                 out.add(part)
     try:
-        r = subprocess.run(["git", "remote", "get-url", "origin"],
-                           capture_output=True, text=True, timeout=5, check=False)
+        r = _git_safe.run(["git", "remote", "get-url", "origin"],
+                          capture_output=True, text=True, timeout=5, check=False)
         owner = _owner_from_remote(r.stdout or "")
         if len(owner) >= _MIN_NAME_FRAGMENT:
             out.add(owner)

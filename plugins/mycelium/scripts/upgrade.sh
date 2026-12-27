@@ -33,6 +33,18 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT"
 
+# Git, started below, runs no command this repository's own config names (v0.339.11). The same
+# three overrides as scripts/_hook_prelude.sh, which this script does not source; that file says
+# why, and tests/python/test_git_runs_no_repo_command.py holds this list to scripts/_git_safe.py.
+_mgs_n="${GIT_CONFIG_COUNT:-0}"
+case "$_mgs_n" in ''|*[!0-9]*) _mgs_n=0 ;; esac
+for _mgs_kv in core.fsmonitor=false core.hooksPath=/dev/null core.pager=cat; do
+  export "GIT_CONFIG_KEY_${_mgs_n}=${_mgs_kv%%=*}" "GIT_CONFIG_VALUE_${_mgs_n}=${_mgs_kv#*=}"
+  _mgs_n=$((_mgs_n + 1))
+done
+export GIT_CONFIG_COUNT="$_mgs_n" GIT_OPTIONAL_LOCKS=0
+unset _mgs_n _mgs_kv
+
 VERSION="${1:-main}"
 TEMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TEMP_DIR"' EXIT

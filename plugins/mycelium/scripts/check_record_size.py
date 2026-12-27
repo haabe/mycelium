@@ -62,10 +62,9 @@ def records(root: Path) -> list[Path]:
 
 
 def _git(root: Path, *args: str, stdin: str = "") -> str:
-    _git_safe.harden(root)
     try:
-        r = subprocess.run(["git", "-C", str(root), *args], input=stdin, capture_output=True,
-                           text=True, timeout=10, check=False)
+        r = _git_safe.run(["git", "-C", str(root), *args], root, input=stdin,
+                          capture_output=True, text=True, timeout=10, check=False)
     except (OSError, subprocess.SubprocessError):
         return ""  # SPEAKS: growth is then left out of the line, which says it is unknown
     return r.stdout if r.returncode == 0 else ""

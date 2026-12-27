@@ -256,20 +256,19 @@ def _git_original(root: Path, path: Path) -> tuple[str | None, str | None]:
     clone. THAT IS NOT A PASS and callers must not treat it as one: an untracked
     instrument is the habisji failure exactly, and it is reported in its own right.
     """
-    _git_safe.harden(root)
     try:
         rel = str(path.relative_to(root))
-        sha = subprocess.run(
+        sha = _git_safe.run(
             ["git", "-C", str(root), "log", "--follow", "--diff-filter=A",
              "--format=%H", "--", rel],
-            capture_output=True, text=True, timeout=10, check=False,
+            root, capture_output=True, text=True, timeout=10, check=False,
         ).stdout.strip().splitlines()
         if not sha:
             return None, None
         first = sha[-1]
-        blob = subprocess.run(
+        blob = _git_safe.run(
             ["git", "-C", str(root), "show", f"{first}:{rel}"],
-            capture_output=True, text=True, timeout=10, check=False,
+            root, capture_output=True, text=True, timeout=10, check=False,
         )
         if blob.returncode != 0:
             return None, None

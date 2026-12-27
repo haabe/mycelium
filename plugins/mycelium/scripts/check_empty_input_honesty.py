@@ -168,11 +168,10 @@ def _env_for_the_empty_tree() -> dict:
     into its shared config (traced 2026-10-11), and every check then run against the "empty"
     tree asked git about the caller's history instead, so the verdict here was not about an
     empty tree at all."""
-    _git_safe.harden()
     env = {k: v for k, v in os.environ.items() if k not in _GIT_REDIRECTS}
     try:
-        listed = subprocess.run(["git", "rev-parse", "--local-env-vars"], env=env,
-                                capture_output=True, text=True, check=False).stdout.split()
+        listed = _git_safe.run(["git", "rev-parse", "--local-env-vars"], env=env,
+                               capture_output=True, text=True, check=False).stdout.split()
     except OSError:
         listed = []
     return {k: v for k, v in env.items() if k not in listed}
@@ -180,9 +179,8 @@ def _env_for_the_empty_tree() -> dict:
 
 def _is_its_own_repository(empty: Path, env: dict) -> bool:
     """git, run in `empty`, resolves the repository inside `empty` and nowhere else."""
-    _git_safe.harden(empty)
-    asked = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], cwd=empty, env=env,
-                           capture_output=True, text=True, check=False)
+    asked = _git_safe.run(["git", "rev-parse", "--absolute-git-dir"], empty, cwd=empty, env=env,
+                          capture_output=True, text=True, check=False)
     where = os.path.realpath(asked.stdout.strip()) if asked.stdout.strip() else ""
     inside = os.path.realpath(empty)
     return asked.returncode == 0 and where.startswith(inside + os.sep)
@@ -207,9 +205,8 @@ def scan(root: Path) -> dict:
         (empty / SCRIPTS_REL).mkdir(parents=True)
         (empty / "plugins" / "mycelium" / "hooks").mkdir(parents=True)
         env = _env_for_the_empty_tree()
-        _git_safe.harden()
-        subprocess.run(["git", "init", "-q"], cwd=empty, env=env, check=False,
-                       capture_output=True)
+        _git_safe.run(["git", "init", "-q"], empty, cwd=empty, env=env, check=False,
+                      capture_output=True)
         if not _is_its_own_repository(empty, env):
             # Loud, and before any check runs: a fixture that is not its own repository
             # means every answer below would be about some other repository.

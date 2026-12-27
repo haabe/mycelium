@@ -248,7 +248,8 @@ def test_self_handles_keep_fragments_at_the_minimum_and_drop_shorter(scripts_pat
         def __init__(self, s): self.stdout = s
     # Three git calls since v0.226.1: user.name, user.email, then the origin remote.
     answers = iter(["Bo Abc Defg", "ab@example.com", "git@github.com:zed/tool.git"])
-    monkeypatch.setattr(subprocess, "run", lambda *a, **k: R(next(answers)))
+    # the one place the script starts git (scripts/_git_safe.py `run`, since 0.339.11)
+    monkeypatch.setattr(c._git_safe, "run", lambda *a, **k: R(next(answers)))
     got = c._self_handles()
     assert "abc" in got and "defg" in got
     assert "bo" not in got and "ab" not in got
@@ -261,7 +262,7 @@ def test_self_handles_survive_an_empty_git_config(scripts_path, monkeypatch):
 
     class R:
         stdout = ""
-    monkeypatch.setattr(subprocess, "run", lambda *a, **k: R())
+    monkeypatch.setattr(c._git_safe, "run", lambda *a, **k: R())
     assert c._self_handles() == set()
 
 

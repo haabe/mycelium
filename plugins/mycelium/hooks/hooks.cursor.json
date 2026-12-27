@@ -4,14 +4,14 @@
   "hooks": {
     "preToolUse": [
       {
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit|edit|write|Bash|shell|Shell|mcp__filesystem__(write_file|edit_file|move_file)",
+        "matcher": "Write|Edit|MultiEdit|edit|write|NotebookEdit|Bash|shell|Shell|mcp__filesystem__(write_file|edit_file|move_file)",
         "command": "bash \"__MYCELIUM_PLUGIN_ROOT__/hooks/gate.sh\"",
         "type": "command",
         "timeout": 30,
         "failClosed": true
       },
       {
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit|edit|write|Bash|shell|Shell|mcp__filesystem__(write_file|edit_file|move_file)",
+        "matcher": "Write|Edit|MultiEdit|edit|write|NotebookEdit|Bash|shell|Shell|mcp__filesystem__(write_file|edit_file|move_file)",
         "command": "bash \"__MYCELIUM_PLUGIN_ROOT__/hooks/discovery-gate.sh\"",
         "type": "command",
         "timeout": 30
@@ -35,25 +35,25 @@
         "timeout": 10
       },
       {
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit|edit|write|Bash|shell|Shell|mcp__filesystem__(write_file|edit_file|move_file)",
+        "matcher": "Write|Edit|MultiEdit|edit|write|NotebookEdit|Bash|shell|Shell|mcp__filesystem__(write_file|edit_file|move_file)",
         "command": "bash \"__MYCELIUM_PLUGIN_ROOT__/hooks/brownfield-gate.sh\"",
         "type": "command",
         "timeout": 30
       },
       {
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit|edit|write|Bash|shell|Shell|mcp__filesystem__(write_file|edit_file|move_file)",
+        "matcher": "Write|Edit|MultiEdit|edit|write|NotebookEdit|Bash|shell|Shell|mcp__filesystem__(write_file|edit_file|move_file)",
         "command": "bash \"__MYCELIUM_PLUGIN_ROOT__/hooks/scope-gate.sh\"",
         "type": "command",
         "timeout": 30
       },
       {
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit|edit|write|Bash|shell|Shell|mcp__filesystem__(write_file|edit_file|move_file)",
+        "matcher": "Write|Edit|MultiEdit|edit|write|NotebookEdit|Bash|shell|Shell|mcp__filesystem__(write_file|edit_file|move_file)",
         "command": "bash \"__MYCELIUM_PLUGIN_ROOT__/hooks/framework-guard.sh\"",
         "type": "command",
         "timeout": 30
       },
       {
-        "matcher": "Write|Edit|MultiEdit|NotebookEdit|edit|write|Bash|shell|Shell|mcp__filesystem__(write_file|edit_file|move_file)",
+        "matcher": "Write|Edit|MultiEdit|edit|write|NotebookEdit|Bash|shell|Shell|mcp__filesystem__(write_file|edit_file|move_file)",
         "command": "bash \"__MYCELIUM_PLUGIN_ROOT__/hooks/autonomous-evidence-guard.sh\"",
         "type": "command",
         "timeout": 30
@@ -83,25 +83,25 @@
         "timeout": 5
       },
       {
-        "matcher": "Shell",
+        "matcher": "Bash|shell|Shell",
         "command": "bash \"__MYCELIUM_PLUGIN_ROOT__/hooks/shell-safety-guard.sh\"",
         "type": "command",
         "timeout": 5
       },
       {
-        "matcher": "Shell",
+        "matcher": "Bash|shell|Shell",
         "command": "bash \"__MYCELIUM_PLUGIN_ROOT__/hooks/lesson-triggers.sh\"",
         "type": "command",
         "timeout": 5
       },
       {
-        "matcher": "Shell",
+        "matcher": "Bash|shell|Shell",
         "command": "bash \"__MYCELIUM_PLUGIN_ROOT__/hooks/absence-claim-guard.sh\"",
         "type": "command",
         "timeout": 5
       },
       {
-        "matcher": "Shell",
+        "matcher": "Bash|shell|Shell",
         "command": "bash \"__MYCELIUM_PLUGIN_ROOT__/hooks/correction-attribution-guard.sh\"",
         "type": "command",
         "timeout": 5

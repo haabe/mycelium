@@ -42,7 +42,6 @@ import contextlib
 import hashlib
 import json
 import os
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -57,6 +56,9 @@ _MIN_INTERVAL_S = 90
 
 #: `gh` can hang on a bad network. Bound it hard — this runs in the user's turn.
 _TIMEOUT_S = 8
+#: How every question to git or gh is asked here: its answer captured, bounded, never raising on
+#: a non-zero exit.
+_ASK = {"capture_output": True, "text": True, "timeout": _TIMEOUT_S, "check": False}
 
 
 def _stamp_path(project: Path) -> Path:
@@ -79,13 +81,17 @@ def _write_stamp(p: Path, stamp: dict) -> None:
         p.write_text(json.dumps(stamp))
 
 
-def _run(args: list[str], cwd: Path) -> str | None:
+def _ask(start) -> str | None:
+    """What one git or gh call printed, or None when it failed or could not be run.
+
+    `start` makes the call. It is handed in, and not the command, so that each command is
+    written out where scripts/_git_safe.py `run` is called (the one way a script starts git).
+    """
     try:
-        r = subprocess.run(args, cwd=cwd, capture_output=True, text=True,
-                           timeout=_TIMEOUT_S, check=False)
+        done = start()
     except Exception:                                # noqa: BLE001 — fail open
         return None
-    return r.stdout.strip() if r.returncode == 0 else None
+    return done.stdout.strip() if done.returncode == 0 else None
 
 
 def _repo_context(project: Path) -> tuple[str, str] | None:
@@ -96,18 +102,20 @@ def _repo_context(project: Path) -> tuple[str, str] | None:
     """
     if not (project / ".github" / "workflows").is_dir():
         return None
-    _git_safe.harden(project)
-    head = _run(["git", "rev-parse", "HEAD"], project)
-    branch = _run(["git", "rev-parse", "--abbrev-ref", "HEAD"], project)
+    head = _ask(lambda: _git_safe.run(["git", "rev-parse", "HEAD"], project, **_ASK,
+                                      cwd=project))
+    branch = _ask(lambda: _git_safe.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], project,
+                                        **_ASK, cwd=project))
     if not head or not branch or branch == "HEAD":   # detached: no branch runs
         return None
     return head, branch
 
 
 def _latest_run(project: Path, branch: str) -> dict | None:
-    _git_safe.harden(project)  # `gh` starts git too, and inherits the same overrides
-    out = _run(["gh", "run", "list", "--branch", branch, "--limit", "1",
-                "--json", "databaseId,conclusion,status,headSha,name"], project)
+    # `gh` starts git too, and inherits the overrides from this call
+    out = _ask(lambda: _git_safe.run(
+        ["gh", "run", "list", "--branch", branch, "--limit", "1",
+         "--json", "databaseId,conclusion,status,headSha,name"], project, **_ASK, cwd=project))
     if not out:
         return None
     try:

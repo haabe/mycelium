@@ -4,6 +4,84 @@
 **Time to read**: 10 min.
 **Last updated**: 2026-12-27.
 
+## v0.339.11 - four places where a later edit could weaken what 0.339.10 shipped, with no test failing, are closed
+
+**2026-12-27.** Found by reading the merged 0.339.10 the day it shipped; nothing here was seen
+to behave wrongly. Seventeen scripts, two shell scripts and the Cursor hook manifest changed; one
+developer's tool added; five test files changed. The register of reviewed error handlers has
+one entry re-read where its handler moved and one reworded, and the hooks README says how a
+matcher is now written.
+
+### 1. Git is started in one place, and this process's environment is no longer changed
+
+- **What was weak.** `_git_safe.harden(repo)` wrote the overrides into `os.environ`. Every
+  program the process started afterwards carried them, whatever it was; the overrides read for
+  one repository stayed in place for a call into another; and the installer of the secret hook
+  needed an exception on the day it shipped, because it asks git where the person's own hooks
+  folder is. Each of 16 scripts had to remember to call it before starting git.
+- **What changed.** `_git_safe.run(cmd, repo, ...)` is `subprocess.run` with the overrides in
+  the environment of that one call; `gh` and gitleaks, which start git themselves, inherit them
+  from the call. `_git_safe.safe_env(repo, base)` returns that environment and changes neither
+  `os.environ` nor the one handed in. `harden` and `unhardened_env` are gone;
+  `run_with_own_config` is the one call that takes the overrides out, for the installer. The 24
+  places in 16 scripts that start `git`, `gh` or gitleaks go through the two.
+- **What a project sees.** Nothing different: the same overrides reach the same git calls.
+  `hooks/_hook_prelude.sh` still exports the three fixed ones to every hook, because a shell
+  script has no other way to hold them.
+- **Considered and not done.** Keeping `harden` beside the wrapper for scripts not yet moved:
+  two ways in is what the test below exists to refuse.
+
+### 2. The test that finds git calls reads more, and says what each way around it looks like
+
+- **What was weak.** It found a function that starts git only when the command was a list
+  written out with `git` or `gh` first, and then asked only that the function called `harden`
+  somewhere. A command built in a variable was not seen. Gitleaks was held by a text search of
+  the first 900 characters of one function. Shell scripts under `scripts/` were not read; three
+  of them start git.
+- **What changed.** `test_no_script_starts_git_except_through_the_one_wrapper` reads every
+  script and fails, by file and line, on: a list that names `git`, `gh` or `gitleaks` in its
+  first two places and is not handed straight to `_git_safe.run`; a `subprocess` call whose
+  command is not written out as a list; `shell=True`; `os.system` and `os.popen`; and
+  `from subprocess import`. Seven planted sources, one for each way around, show that the scan
+  names it. `test_every_shell_script_that_starts_git_carries_the_fixed_overrides` reads
+  `scripts/*.sh`. `upgrade.sh` now sets the three overrides before its first git call. The two
+  example git hooks are exempt by name, with the reason in the test: git runs them inside a
+  commit or push the person started, after it has read their config.
+- **Not shown.** A program whose name is read from a variable or a file at run time.
+
+### 3. The shell's list of fixed overrides is held to the Python list
+
+- **What was weak.** The three fixed overrides are written in `_git_safe.FIXED` and again in
+  `_hook_prelude.sh`. The test compared what the prelude exports with values typed in the test,
+  so a fourth override added on one side would have failed nothing.
+- **What changed.** The test compares the prelude's exports, key for key and value for value,
+  with `FIXED`, and the list in `upgrade.sh` the same way.
+- **Considered and not done.** One file both languages read. Every hook sources the prelude
+  first, and a second file to find and read there is one more way for the hook that must always
+  run to fail.
+
+### 4. The tool names in Cursor's hook manifest are written once
+
+- **What was weak.** Every `matcher` in `hooks.cursor.json` was typed by hand. Putting the
+  shell tool's name right in 0.339.10 was eight matchers edited by hand.
+- **What changed.** `scripts/cursor_matchers.py`, at the top of the repository and not shipped
+  in the plugin, holds each kind of tool and its spellings. `--write` rewrites the manifest's
+  matchers so that a matcher naming any spelling of a kind names all of them; `--check` lists
+  each that differs and exits 1. `tests/python/test_cursor_manifest_shape.py` runs the check
+  and fails on a name that belongs to no kind.
+- **What a project using Cursor sees.** Two matchers are written differently and match the
+  same tools in Cursor: four entries that said `Shell` now say `Bash|shell|Shell`, and in the
+  long write-and-shell matcher `NotebookEdit` moved two places. No hook was added to or taken
+  from any tool.
+- **Not shown.** Any of it running in Cursor.
+
+**Tests.** `tests/python/test_git_runs_no_repo_command.py`, 26 cases (it had 11);
+`tests/python/test_cursor_manifest_shape.py`, 13 (it had 4). Three test files that replaced
+`subprocess.run` or a helper on a script now replace `_git_safe.run`.
+
+**Not shown, for all four.** A session on the installed 0.339.11. Cursor or Codex themselves.
+Another git version or platform.
+
 ## v0.339.10 - eight things found wrong are fixed: git run by the hooks started programs a repository's config names, eight gates did not name Cursor's shell tool, a script waited without end, an installer deleted a person's own hooks, and four checks missed what they were for
 
 **2026-12-27.** Six scripts, one hook file, one schedule row and one skill changed; one script

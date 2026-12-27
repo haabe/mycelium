@@ -37,7 +37,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -62,8 +61,8 @@ PREVIEW = 3          # instrument names shown before eliding
 
 
 def _git(root, *args):
-    _git_safe.harden(root)
-    r = subprocess.run(("git", "-C", str(root), *args), capture_output=True, text=True, check=False)
+    r = _git_safe.run(("git", "-C", str(root), *args), root, capture_output=True, text=True,
+                      check=False)
     return r.stdout.strip() if r.returncode == 0 else ""
 
 

@@ -125,10 +125,9 @@ def _last_good(project_dir: str) -> dict:
     the last good state is still judged: a new diamond, a rescale, a phase moved without its gates.
     """
     rows: dict[str, dict] = {}
-    _git_safe.harden(project_dir)
     try:
-        r = subprocess.run(["git", "show", "HEAD:./.claude/diamonds/active.yml"], cwd=project_dir,
-                           capture_output=True, text=True, timeout=10, check=False)
+        r = _git_safe.run(["git", "show", "HEAD:./.claude/diamonds/active.yml"], project_dir,
+                          cwd=project_dir, capture_output=True, text=True, timeout=10, check=False)
         if r.returncode == 0:
             doc = _as_dict(_parse(r.stdout, "the committed diamonds/active.yml"))
             rows = {str(d.get("id")): d for d in _as_list(doc.get("active_diamonds"))

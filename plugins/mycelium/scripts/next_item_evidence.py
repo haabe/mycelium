@@ -87,10 +87,9 @@ def _landed_since(root: Path, ts: str, session: str) -> int:
 def _product_files(root: Path) -> list[Path]:
     """What the product is made of: every file git sees outside `.claude/` and the evidence
     folders, committed or not. Outside a git repo there is nothing to read, so nothing wakes."""
-    _git_safe.harden(root)
     try:
-        out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=root,
-                             capture_output=True, text=True, timeout=10, check=False)
+        out = _git_safe.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], root,
+                            cwd=root, capture_output=True, text=True, timeout=10, check=False)
     except (OSError, subprocess.SubprocessError):
         return []  # SPEAKS: no wake is the old behaviour, the snooze holds as ruled
     if out.returncode != 0:

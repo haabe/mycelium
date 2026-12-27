@@ -163,10 +163,10 @@ def _git(project_dir: Path, *args: str) -> str:
     repository with no matching commits. That conflation is the whole class
     this script exists to catch, so it must not appear in the script itself.
     """
-    _git_safe.harden(project_dir)
     try:
-        result = subprocess.run(
+        result = _git_safe.run(
             ["git", "-C", str(project_dir), *args],
+            project_dir,
             capture_output=True,
             text=True,
             timeout=30,
