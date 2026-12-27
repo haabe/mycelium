@@ -18,7 +18,11 @@ from __future__ import annotations
 import argparse
 import os
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _git_safe
 
 # ONE BLOCK, USED BOTH WAYS (0.323.1): it is the body of the hook this script writes, and it is
 # what the script prints for a hook that is already there. Until 0.323.1 the printed text was a
@@ -40,9 +44,13 @@ HOOK = """#!/bin/sh
 
 
 def hook_path(project_dir: str) -> Path | None:
+    # The one call that must see the person's own `core.hooksPath`: this asks git where THEIR
+    # hooks live, so that the hook is written where their commits will run it. `rev-parse
+    # --git-path` starts no program (0.339.10; with the override it answered /dev/null).
     try:
         done = subprocess.run(["git", "-C", project_dir, "rev-parse", "--git-path",
-                               "hooks/pre-commit"], text=True, capture_output=True, check=False)
+                               "hooks/pre-commit"], text=True, capture_output=True, check=False,
+                              env=_git_safe.unhardened_env())
     except OSError:
         return None  # SPEAKS: main() says this is not a git repository
     if done.returncode != 0 or not done.stdout.strip():

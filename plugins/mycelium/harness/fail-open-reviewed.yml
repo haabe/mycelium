@@ -1255,3 +1255,20 @@ reviewed:
     `next_item_repeat` could not write the mark that says the item was repeated. The item is
     still said now, and is said again at the next turn end: the louder of the two ways to be
     wrong, chosen over staying quiet. Reviewed 2026-12-26.
+- id: validate_canvas.py@2ffce3be36
+  verdict: accepted
+  reason: >-
+    `duplicate_ids_in_file` (0.339.10) gives no duplicate-id findings for a canvas file it cannot
+    read or parse. Its one caller, canvas_write_check.errors_for, adds these findings to those of
+    `validate_canvas_against_schema` on the same file, which names the unreadable or unparseable
+    file ("YAML parse error in ..."), so the write is still reported.
+    tests/python/test_canvas_write_check.py::test_broken_yaml_is_named holds that. If this
+    function gets a caller that does not also run the schema pass, this entry no longer holds.
+    Reviewed 2026-12-27.
+- id: _git_safe.py@23444c3489
+  verdict: accepted
+  reason: >-
+    `_own_drivers` (0.339.10) could not ask git for the repository's own filter names. It says
+    so on stderr, naming what was not switched off, unless git is not installed at all, in
+    which case no git call can start anything. The fixed overrides are already in the
+    environment by then. Reviewed 2026-12-27.

@@ -39,6 +39,7 @@ import datetime as _dt
 import json
 import os
 import re
+import select
 import sys
 from pathlib import Path
 
@@ -420,12 +421,49 @@ def prompt_line(root: Path) -> str:
             f"{st.get('text_human') or st.get('text', '')}")
 
 
+#: Seconds to wait for input that is offered and never arrives, before reading it as empty.
+STDIN_WAIT = 3.0
+
+
+def _read_stdin(wait: float = STDIN_WAIT) -> str:
+    """What a hook piped in, or "" when nothing was. Never waits past `wait` for more.
+
+    Until 0.339.10 this was `sys.stdin.read()` whenever stdin was not a terminal. A hook pipes
+    its text and closes the pipe at once, so that returned. Run by hand it did not always: in
+    Claude Code a tool command that contains a heredoc gets a stdin socket that never reaches end
+    of file, and the script waited on it for good (dogfood 2026-12-27, over two minutes until it
+    was stopped; hooks/preflight.sh had the same wait until 0.316.3). Now each wait for more
+    input is bounded: input that stays open and silent for `wait` seconds is read as what has
+    arrived so far, and stderr says so. Where the wait cannot be bounded (no select on this
+    stream) the read is the plain one, as before.
+    """
+    if sys.stdin.isatty():
+        return ""
+    try:
+        fd = sys.stdin.fileno()
+        chunks = []
+        while True:
+            ready, _, _ = select.select([fd], [], [], wait)
+            if not ready:
+                print(f"next-item: standard input stayed open with nothing on it for {wait:g} s; "
+                      "read as it stood. Close it (`</dev/null`) to skip the wait.",
+                      file=sys.stderr)
+                break
+            chunk = os.read(fd, 65536)
+            if not chunk:
+                break
+            chunks.append(chunk)
+    except (OSError, ValueError, AttributeError):
+        return sys.stdin.read()
+    return b"".join(chunks).decode("utf-8", errors="replace")
+
+
 def _one_line(root: Path, *, claim: bool) -> int:
     """--claim-human (session start on resume) or --prompt-line (each user prompt)."""
     if claim:
         line = claim_human(root)
     else:
-        payload = sys.stdin.read() if not sys.stdin.isatty() else ""
+        payload = _read_stdin()
         prompt = _prompt_of(payload)
         line = "\n".join(x for x in (prompt_line(root), answer_line(root, prompt),
                                       conditions_line(root, _session_of(payload),
@@ -527,7 +565,7 @@ def main(argv=None) -> int:
         return 0
     if args.claim_human or args.prompt_line:
         return _one_line(root, claim=args.claim_human)
-    reminders = sys.stdin.read() if not sys.stdin.isatty() else ""
+    reminders = _read_stdin()
     item, note = pick(root, reminders, args.today)
     if note:
         print(

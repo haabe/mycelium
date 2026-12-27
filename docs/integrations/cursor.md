@@ -48,6 +48,7 @@ cd mycelium
 bash plugins/mycelium/hooks/install-runtime-hooks.sh cursor "$project_root"
 
 #    Re-run it after every plugin upgrade — the resolved path carries the version.
+#    Hooks of your own in that file are kept (since 0.339.10; before that a re-run removed them).
 
 # 4. Confirm CLAUDE_PROJECT_DIR is exported (Cursor 1.7 sets this automatically;
 #    fall back to a shell-level export if you run hooks from a non-Cursor terminal)

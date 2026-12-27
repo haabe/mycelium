@@ -2,7 +2,196 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-26.
+**Last updated**: 2026-12-27.
+
+## v0.339.10 - eight things found wrong are fixed: git run by the hooks started programs a repository's config names, eight gates did not name Cursor's shell tool, a script waited without end, an installer deleted a person's own hooks, and four checks missed what they were for
+
+**2026-12-27.** Six scripts, one hook file, one schedule row and one skill changed; one script
+and two test files added; four test files extended. The system card says what the installer
+does to a file that is already there, the Cursor and Codex guides say a re-run keeps a person's
+own hooks, and the register of reviewed error handlers has one new entry (the new function in
+`validate_canvas.py`). For items 7 and 8: one script and two test files more are added, sixteen
+scripts call the new one before they start git, the hook prelude and the Cursor manifest
+changed, and the hook README says what was found. Seven of the eight come from the dogfood
+project's list of findings not yet closed, each read against the source and run again on
+2026-12-27 before it was changed.
+
+### 1. `next_item.py` no longer waits without end on an input that stays open
+
+- **Where it comes from.** On the dogfood project the script was run by hand in a tool command
+  that also held a heredoc. It printed nothing and was stopped after more than two minutes.
+  Run alone it answers in 0.7 seconds.
+- **The cause.** Both places that take input (`main` for the session-start reminders,
+  `--prompt-line` for the prompt) read standard input to end of file whenever it was not a
+  terminal. A hook pipes its text and closes the pipe at once. In Claude Code a tool command
+  that contains a heredoc gets a standard input that is a socket and never reaches end of
+  file, so the read never returned. `hooks/preflight.sh` had the same wait until 0.316.3.
+- **What changed.** `_read_stdin` waits at most 3 seconds (`STDIN_WAIT`) each time it asks
+  for more input. Input that stays open and silent that long is read as what has arrived, and
+  one line on stderr says the wait was cut short and that `</dev/null` skips it. Where the
+  wait cannot be bounded (a stream with no `select`), the read is the plain one, as before.
+  Text a hook pipes in and closes is read whole, with no wait and nothing on stderr.
+- **Tests.** `tests/python/test_next_item_does_not_wait_on_open_stdin.py`, three cases. The
+  first was run against 0.339.9 by hand: still waiting after 12 seconds.
+- **Considered and not done.** Reading nothing unless a flag asks for it: the two hooks
+  that pipe text in (`session-start.sh`, `preflight.sh`) would each have to change, and a hook
+  from an older install would be read as empty. Giving every script that reads standard input
+  the same bound: the hook handlers are fed by the runtime, and `advisory_ledger.py settle`,
+  `verify_citations.py`, `validate_mermaid.py`, `ingest_warnings.py` and `safe_replace.py`
+  read standard input because the caller asked them to.
+
+### 2. The hook installer keeps hooks that are not Mycelium's
+
+- **What was wrong.** `install-runtime-hooks.sh` refuses a `.cursor/hooks.json` or
+  `.codex/hooks.json` with no "mycelium" in it and tells the person to merge by hand. A merged
+  file holds the word, and the next run replaced it whole. Run on 0.339.9 on 2026-12-27: a
+  file with one hook of the person's own had none after the run; exit 0, nothing said. The
+  guides say to run the installer again after each upgrade.
+- **What changed.** When a file is already there, the installer hands it to the new
+  `scripts/merge_runtime_hooks.py`. Mycelium's entries are taken out and its new ones put
+  first under each event; every other entry, event and top-level key is kept; the installer
+  says how many were kept. A file that is not JSON, or not shaped like a hooks file, is
+  refused and left as it was.
+- **Which entries are Mycelium's.** One whose command names a `.sh` in the `hooks` folder of
+  the plugin being installed, of another copy still on disk (known by holding `gate.sh` and
+  `hooks.cursor.json`), or of a folder that is gone whose path has `mycelium` in it and whose
+  script name the new manifest also installs; and any entry the new manifest holds word for
+  word. The rules lean towards "not ours": a wrong "ours" deletes a person's hook.
+- **Tests.** `tests/python/test_runtime_hook_install_keeps_other_hooks.py`, six cases, both
+  runtimes: a first install equals the manifest; the person's hook, event and key are there
+  after two more runs and no Mycelium entry is doubled; an older install's entries are
+  replaced, on disk and gone; a file that is not JSON is refused untouched. And
+  `tests/python/test_merge_runtime_hooks.py`, ten cases that call the merge in-process: the
+  first push of this release failed CI's per-file coverage floor, because a script reached
+  only through another program reads as untested there.
+- **Not done.** The refusal of a file with no "mycelium" in it stays: writing into a file
+  that is wholly someone else's, unasked, is a different decision. Nothing is written into
+  the file to mark Mycelium's entries, because whether Cursor and Codex accept a key they do
+  not know was not checked; so a deleted copy of the plugin that sat in a folder with no
+  `mycelium` in its path leaves its entries behind. Not run in Cursor or Codex themselves.
+- **Seen on the way, not changed.** `hooks.cursor.json` holds a `PreToolUse` event (capital
+  P) with two entries whose `hooks` lists are empty. They run nothing.
+
+### 3. Two entries with one id are named as the file is written
+
+- **What was wrong.** `canvas_write_check.py`, which runs after each canvas edit, reported
+  schema errors and duplicate keys. Two entries with one id match the schema, so only the full
+  `validate_canvas.py` run reported them, later.
+- **What changed.** `validate_canvas.duplicate_ids_in_file` gives the full run's own finding
+  for one file, and the write check adds it. The rule is one function, used by both.
+- **Tests.** Two cases in `tests/python/test_canvas_write_check.py`: a duplicate id is the
+  only thing reported; ids that differ say nothing.
+
+### 4. The citation check reads a ruling that follows the figure
+
+- **What was wrong.** `check_citations.py` skips a figure its block already marks as ruled
+  on, and read only the lines before it. "The vendor repeats the claim that 40% ..., which the
+  register rules a prediction", folded over two lines, was reported and blocked a push
+  (dogfood 2026-12-21).
+- **What changed.** It also reads the next two lines (`LOOKAHEAD`) of the same block, and
+  stops at a blank line, a line indented less, or the next list item. Reaching the block's
+  opening line on the way back no longer ends the question before the lines after are read.
+- **Tests.** Three cases in `tests/python/test_check_citations.py`, one of them that a caveat
+  word three lines down does not excuse a bare claim.
+
+### 5. The review schedule refuses a record its row never reads
+
+- **What was wrong.** `review_schedule.py --record <id>` wrote a line for any id and printed
+  "recorded"; only rows with `last_run: {stamp: true}` read that line. And the eval-run row
+  took the newest date in any `*.json` name under `.claude/evals/results`, so a dated file
+  that was not a run moved the date (dogfood 2026-12-04).
+- **What changed.** `--record` exits 1 for a row that does not read such records, says where
+  that row's last run is read from, and writes nothing. The eval-run row is
+  `last_run: {stamp: true}`, and `/mycelium:eval-runner` records its run.
+- **What a project sees.** One that ran evals before this release has no such record, so the
+  review reads as never run until the line in the skill is run once with `--date`.
+- **Tests.** Two cases in `tests/python/test_review_schedule.py`.
+
+### 6. A hook file that is there is no longer called installed for that alone
+
+- **What was wrong.** `check_hook_delivery.runtime_manifests` reported "Mycelium enforcement
+  installed" for any `.cursor/hooks.json` or `.codex/hooks.json` that existed. The installer
+  writes the plugin's version folder into the file, so after an upgrade it names the old
+  folder; if that folder is gone the scripts exit 127, which a runtime reads as allowed.
+- **What changed.** The check reads the folders the file names and says one of: installed;
+  names no Mycelium hook; names a plugin folder that is gone; names another version than the
+  one running. The last three give the command to run.
+- **Tests.** Three new cases and one changed in `tests/python/test_check_hook_delivery.py`.
+  The changed one wrote `{}` and expected "present"; a file with no Mycelium hook in it is
+  the thing this fix stops calling installed.
+- **Known limit.** The line is printed by the running plugin. In a project used only from
+  the runtime whose hooks are dead, nothing prints it.
+
+### 7. Git, started by Mycelium, runs no program a repository's own config names
+
+- **What was wrong.** A repository's `.git/config` can name programs git itself starts on a
+  plain read. Mycelium's hooks call git in the project at session start and before and after
+  every shell command. Measured on git 2.98.0 on 2026-12-27 in a scratch repository with a
+  marker program under each key: `core.fsmonitor` ran on `status`, `diff`, `ls-files`,
+  `check-ignore` and `grep`; a `filter.<name>.clean` on `status` and `diff`; a
+  `diff.<name>.textconv` on `log -p` and `show`; `diff.external` on `diff`; a
+  `post-index-change` hook under `core.hooksPath` on `status`. A clone does not carry
+  `.git/config`, so this needs a project that arrived with its `.git` folder: a zip from a
+  client, a copied folder, a restored backup. In such a project the programs ran when a
+  session opened, before the builder had run git themselves.
+- **What changed.** The new `scripts/_git_safe.py` puts overrides in the process environment,
+  which git reads before any config file and every program started afterwards inherits
+  (`gh` and `gitleaks` start git too): `core.fsmonitor=false`, `core.hooksPath=/dev/null`,
+  `core.pager=cat`, `GIT_OPTIONAL_LOCKS=0`; each filter the repository's own config names
+  (files it includes are read too) set to empty and not required; each text converter set to
+  `cat`. Every function in `scripts/` that starts `git` or `gh` calls it first, sixteen
+  scripts in all. `scripts/_hook_prelude.sh` exports the fixed three for every hook as well.
+- **An external diff program cannot be switched off this way.** Set to empty, git stops with
+  "cannot run". So the five calls that ask git for a patch, all in `commit_scan.py`, pass
+  `--no-ext-diff --no-textconv`. This also closes a way round the secret scan that nobody had
+  reported: a text converter that prints nothing would have hidden a file's lines from the
+  scan of a commit. gitleaks 8.30.1 passes `--no-ext-diff` itself (read from its trace) and
+  not `--no-textconv`, which the `cat` override covers.
+- **Left alone on purpose.** Config the person set for their account or machine. The three
+  lines Git LFS writes, when a repository's own config carries them word for word: they start
+  `git-lfs` from the person's PATH. `install_git_secret_hook.py` asking git where the
+  person's own hooks folder is: with the override it answered `/dev/null/pre-commit`, which an
+  existing test caught while this was built.
+- **What a project sees.** In a repository whose own config sets a filter that is not Git
+  LFS, Mycelium's git calls read files without it, so a file the filter would have normalised
+  can read as changed to a hook. The builder's own git is not changed.
+- **Tests.** `tests/python/test_git_runs_no_repo_command.py`, eleven cases: a control (without
+  the overrides the markers run, on this machine's git); with them none run and every call
+  still answers, a required filter included; the person's own overrides and the LFS lines are
+  kept; outside a repository nothing is raised; a real entry point (`_scan_lib.ignored_paths`)
+  and the hook prelude each run none; every function that starts git or gh is read from the
+  source and fails by name without the call; every patch call carries the flags; no shell hook
+  starts git itself; the secret-hook installer still finds the person's hooks folder; and no
+  variable set from outside switches it off (a first draft carried an "already done" marker,
+  which was such a switch, and it was taken out before release).
+- **Known limits.** Git calls that reach the network (`core.sshCommand`,
+  `credential.helper`): no hook makes one. `git-pre-commit-example.sh` and
+  `git-pre-push-example.sh` run inside a commit or push the person started, where git has
+  already read their config. A key git adds later that starts a program is not covered until
+  it is added. Measured on one git version, on macOS.
+
+### 8. The Cursor manifest names Cursor's shell tool on every gate, and a dead block is gone
+
+- **What was wrong.** Eight shell matchers in `hooks.cursor.json` said `Bash|shell`, on
+  `gate.sh`, `discovery-gate.sh`, `brownfield-gate.sh`, `framework-guard.sh`, `scope-gate.sh`,
+  `autonomous-evidence-guard.sh`, `exposure-gate.sh` and `reflexion-gate.sh`, where `hooks/README.md`
+  records, from Cursor's hooks page, that Cursor's tool is `Shell`. Seven other entries in the
+  same file already said `Shell`. If Cursor compares a matcher by case, those gates did not
+  run on a shell command there. Whether it does was not established: Cursor's hooks page
+  could not be reached on 2026-12-27 (its address redirected to another site).
+- **And** a `PreToolUse` event in Claude Code's nested shape, with two entries whose `hooks`
+  lists were empty. It ran nothing. The same block was found and removed at 0.83.0 and came
+  back at 0.196.0; nothing checked for it.
+- **What changed.** Every shell matcher names `Bash`, `shell` and `Shell`. The block is
+  removed.
+- **Tests.** `tests/python/test_cursor_manifest_shape.py`, four cases: only events Cursor
+  has; every entry flat and running a script that exists; every shell matcher names `Shell`;
+  every gate on `Bash` in Claude Code is on `Shell` in Cursor.
+- **Not shown.** Any of it running in Cursor. These tests read our own file, which is the
+  kind of check that passed while the block was there the first time.
+
+**Not shown, for all eight.** A session on the installed 0.339.10. Cursor or Codex themselves.
+Windows, where `select` does not take a pipe: the plain read is used there.
 
 ## v0.339.9 - the three largest scripts are each divided into parts, and two validator findings say when their check could not run
 

@@ -35,10 +35,14 @@ separate decision the person makes. Exit 0 always.
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _git_safe
 
 #: Claude Code's Read tool refuses a file over 256 KB (measured 2026-10-16;
 #: see the docstring for the source and for what this number does not cover).
@@ -58,6 +62,7 @@ def records(root: Path) -> list[Path]:
 
 
 def _git(root: Path, *args: str, stdin: str = "") -> str:
+    _git_safe.harden(root)
     try:
         r = subprocess.run(["git", "-C", str(root), *args], input=stdin, capture_output=True,
                            text=True, timeout=10, check=False)

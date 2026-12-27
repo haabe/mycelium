@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _git_safe
+
 try:
     import _yaml_load  # the C parser when PyYAML has one (0.339.4)
     import yaml
@@ -85,6 +87,7 @@ def _landed_since(root: Path, ts: str, session: str) -> int:
 def _product_files(root: Path) -> list[Path]:
     """What the product is made of: every file git sees outside `.claude/` and the evidence
     folders, committed or not. Outside a git repo there is nothing to read, so nothing wakes."""
+    _git_safe.harden(root)
     try:
         out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=root,
                              capture_output=True, text=True, timeout=10, check=False)

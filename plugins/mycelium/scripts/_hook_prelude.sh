@@ -53,6 +53,26 @@ export _MYCELIUM_ROOT
 # _safe_c.py itself; tests/python/test_hooks_import_nothing_from_the_project.py plants canaries
 # for every registered hook and holds both halves.
 export PYTHONSAFEPATH=1
+
+# GIT, STARTED BY A HOOK, RUNS NO COMMAND THE REPOSITORY'S OWN CONFIG NAMES (v0.339.10). A
+# `.git/config` can name programs git itself starts on a plain read (`core.fsmonitor` on `status`,
+# `ls-files`, `check-ignore`, `grep` and `diff`; a hook under `core.hooksPath` on `status`), and the
+# hooks call git in the project before and after every shell command. The three overrides below are
+# read by git before any config file, and every program this hook starts inherits them. They are
+# appended after any the caller already set. The filters and diff programs a repository names are
+# blanked by scripts/_git_safe.py, which every script that starts git calls: their names are the
+# repository's to choose, so they have to be read first. That file holds the measurement and the
+# limits; tests/python/test_git_runs_no_repo_command.py holds both halves.
+# No variable says "already done": one that could be set from outside would switch this off. A
+# second append in a nested hook repeats the same three values, which changes nothing.
+_mgs_n="${GIT_CONFIG_COUNT:-0}"
+case "$_mgs_n" in ''|*[!0-9]*) _mgs_n=0 ;; esac
+for _mgs_kv in core.fsmonitor=false core.hooksPath=/dev/null core.pager=cat; do
+  export "GIT_CONFIG_KEY_${_mgs_n}=${_mgs_kv%%=*}" "GIT_CONFIG_VALUE_${_mgs_n}=${_mgs_kv#*=}"
+  _mgs_n=$((_mgs_n + 1))
+done
+export GIT_CONFIG_COUNT="$_mgs_n" GIT_OPTIONAL_LOCKS=0
+unset _mgs_n _mgs_kv
 _mycelium_py() {  # $1 = the interpreter (a name or a path); the rest = its arguments
   local _bin="$1" _safe="$_MYCELIUM_ROOT/scripts/_safe_c.py"
   shift

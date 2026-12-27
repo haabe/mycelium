@@ -103,6 +103,28 @@ if [ -n "$missing" ]; then
   write a manifest whose hooks would exit 127 and silently fail open."
 fi
 
+# A FILE THAT IS ALREADY THERE IS MERGED INTO, NEVER REPLACED (0.339.10). The refusal above only
+# covers a file with no "mycelium" in it. A person who merged by hand, as that refusal tells them
+# to, has a file with the word in it and their own hooks beside Mycelium's; until 0.339.10 the
+# next run replaced that file whole and their hooks were gone, with exit 0 (dogfood 2026-12-17).
+# merge_runtime_hooks.py takes out Mycelium's entries, keeps every other entry, and prints the
+# result; if it cannot read the file as a hooks file, this script stops and the file stays as it was.
+KEPT_NOTE=""
+if [ -f "$TARGET" ]; then
+  MERGED="$(mktemp)"; MERGE_ERR="$(mktemp)"
+  trap 'rm -f "$TMP" "$MERGED" "$MERGE_ERR"; mycelium_state_ignore 2>/dev/null || true' EXIT
+  if ! python3 "$PLUGIN_ROOT/scripts/merge_runtime_hooks.py" --existing "$TARGET" \
+        --manifest "$TMP" --plugin-root "$PLUGIN_ROOT" > "$MERGED" 2> "$MERGE_ERR"; then
+    die "$TARGET is already there and could not be merged into, so it was left as it is.
+  $(cat "$MERGE_ERR")
+  Move it aside and run this again, or add Mycelium's hooks to it by hand from $SOURCE."
+  fi
+  [ -s "$MERGED" ] || die "merging into $TARGET produced nothing; the file was left as it is."
+  KEPT_NOTE="$(cat "$MERGE_ERR")"
+  mv "$MERGED" "$TMP"
+  rm -f "$MERGE_ERR"
+fi
+
 mv "$TMP" "$TARGET"
 trap 'mycelium_state_ignore 2>/dev/null || true' EXIT
 
@@ -110,6 +132,7 @@ count="$(grep -c "$PLUGIN_ROOT/hooks/" "$TARGET" || true)"
 echo "Wrote $TARGET"
 echo "  plugin root: $PLUGIN_ROOT"
 echo "  $count hook command(s), every referenced script verified present"
+[ -z "$KEPT_NOTE" ] || echo "  $KEPT_NOTE"
 echo
 # FIRE RECORD, added v0.236.0. An installer is not an event hook, and "did it fire in the
 # window" reads oddly for one -- but the question check_retirement_candidates.py actually

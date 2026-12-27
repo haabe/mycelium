@@ -71,7 +71,10 @@ reviews:
   - id: eval-runner
     skill: /mycelium:eval-runner
     cadence: {days: 90}
-    last_run: {files: ".claude/evals/results/*.json"}
+    # A stamp since v0.339.10. Until then this row read the newest dated *.json under
+    # .claude/evals/results, and any dated JSON kept there moved the date: on the dogfood project an
+    # assumption test's score file was read as an eval run of 2026-09-07. The skill records its run.
+    last_run: {stamp: true}
     applies_if: .claude/evals/scenarios
 
   - id: corrections-audit

@@ -47,6 +47,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _git_safe
+
 #: Don't hit the network more than this often. Stop fires after every response;
 #: a round-trip per turn would make the harness feel slow for a signal that
 #: changes on the order of minutes.
@@ -93,6 +96,7 @@ def _repo_context(project: Path) -> tuple[str, str] | None:
     """
     if not (project / ".github" / "workflows").is_dir():
         return None
+    _git_safe.harden(project)
     head = _run(["git", "rev-parse", "HEAD"], project)
     branch = _run(["git", "rev-parse", "--abbrev-ref", "HEAD"], project)
     if not head or not branch or branch == "HEAD":   # detached: no branch runs
@@ -101,6 +105,7 @@ def _repo_context(project: Path) -> tuple[str, str] | None:
 
 
 def _latest_run(project: Path, branch: str) -> dict | None:
+    _git_safe.harden(project)  # `gh` starts git too, and inherits the same overrides
     out = _run(["gh", "run", "list", "--branch", branch, "--limit", "1",
                 "--json", "databaseId,conclusion,status,headSha,name"], project)
     if not out:

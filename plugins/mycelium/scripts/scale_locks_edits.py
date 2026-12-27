@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _git_safe
 from scale_locks_exposure import new_person_exposures
 from scale_locks_rules import (
     CLOSED,
@@ -124,6 +125,7 @@ def _last_good(project_dir: str) -> dict:
     the last good state is still judged: a new diamond, a rescale, a phase moved without its gates.
     """
     rows: dict[str, dict] = {}
+    _git_safe.harden(project_dir)
     try:
         r = subprocess.run(["git", "show", "HEAD:./.claude/diamonds/active.yml"], cwd=project_dir,
                            capture_output=True, text=True, timeout=10, check=False)

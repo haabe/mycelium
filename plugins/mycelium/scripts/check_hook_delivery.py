@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -255,6 +256,46 @@ def gate_blocks(project: Path, since: datetime) -> str | None:
 
 
 RUNTIME_DIRS = {"codex": ".codex", "cursor": ".cursor"}
+#: The plugin this script runs from: what an installed hooks.json should name.
+RUNNING_ROOT = Path(__file__).resolve().parent.parent
+_HOOK_SCRIPT = re.compile(r"""([^\s"']+)/hooks/[A-Za-z0-9_.-]+\.sh""")
+
+
+def _manifest_line(manifest: Path, rel: str, runtime: str) -> str:
+    """What an installed hooks.json says about itself (v0.339.10).
+
+    Until then a file that was there read as "enforcement installed". The installer writes the
+    plugin's full path into it, version folder included, so after an upgrade the file names the
+    old folder: the old checks run, or none if that folder is gone, and a missing script exits
+    127, which a runtime reads as not blocked (dogfood 2026-12-17, in a scratch project). This
+    reads the folders the file names and compares them with the plugin that is running.
+    KNOWN LIMIT: this line is printed by a hook or a skill of the running plugin. In a project
+    that is used only from the runtime whose hooks are dead, nothing prints it.
+    """
+    again = f"Run install-runtime-hooks.sh {runtime} again"
+    try:
+        text = manifest.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return (f"runtime-hooks: {rel}/hooks.json could not be read ({type(exc).__name__}) — "
+                f"whether Mycelium enforcement is installed for {runtime} is NOT known")
+    roots = sorted({m.group(1) for m in _HOOK_SCRIPT.finditer(text)
+                    if "mycelium" in m.group(1).lower() or Path(m.group(1)) == RUNNING_ROOT
+                    or (Path(m.group(1)) / "hooks" / "gate.sh").is_file()})
+    if not roots:
+        return (f"runtime-hooks: {rel}/hooks.json is there and names NO Mycelium hook — Mycelium "
+                f"enforcement is not installed for {runtime}. {again}")
+    gone = [r for r in roots if not (Path(r) / "hooks").is_dir()]
+    if gone:
+        return (f"runtime-hooks: {rel}/hooks.json names a plugin folder that is GONE ({gone[0]}) — "
+                f"those hooks cannot run, so Mycelium enforcement is not working for {runtime}. "
+                f"{again}")
+    other = [r for r in roots if Path(r).resolve() != RUNNING_ROOT]
+    if other:
+        return (f"runtime-hooks: {rel}/hooks.json names another version of the plugin "
+                f"({other[0]}) than the one running ({RUNNING_ROOT}) — {runtime} runs that "
+                f"version's checks. {again}")
+    return (f"runtime-hooks: {rel}/hooks.json present — Mycelium enforcement installed "
+            f"for {runtime}")
 
 
 def runtime_manifests(project: Path) -> list[str]:
@@ -274,8 +315,7 @@ def runtime_manifests(project: Path) -> list[str]:
         if not d.is_dir():
             continue
         if (d / "hooks.json").is_file():
-            out.append(f"runtime-hooks: {rel}/hooks.json present — Mycelium enforcement installed "
-                       f"for {runtime}")
+            out.append(_manifest_line(d / "hooks.json", rel, runtime))
         else:
             out.append(f"runtime-hooks: {rel}/ exists with NO hooks.json — Mycelium enforcement is "
                        f"not installed for {runtime}; the contract there is prose only. Run "

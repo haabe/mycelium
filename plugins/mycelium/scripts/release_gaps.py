@@ -28,9 +28,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _git_safe
 
 # Releases begin at 0.49.0. Everything before that predates release automation
 # entirely and is history, not drift -- 149 versions were bumped on main in that era
@@ -189,6 +193,7 @@ def partition_undocumented(introduced, documented) -> tuple[list[dict], list[dic
 
 
 def _git(*args: str) -> str:
+    _git_safe.harden()
     r = subprocess.run(("git", *args), capture_output=True, text=True, check=False)
     return r.stdout.strip() if r.returncode == 0 else ""
 
@@ -361,6 +366,7 @@ def _released_from_gh() -> list[str]:
     # newest first: v0.325.1 was the 501st release, the oldest one the check counts
     # (v0.49.19) fell off the end, and the backstop reported a published release missing.
     # A larger limit only moves that cliff; the releases endpoint paged has none.
+    _git_safe.harden()  # `gh` starts git too
     r = subprocess.run(
         ["gh", "api", "--paginate", "repos/{owner}/{repo}/releases?per_page=100",
          "--jq", ".[].tag_name"],

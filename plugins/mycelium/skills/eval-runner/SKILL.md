@@ -24,6 +24,14 @@ Benchmark the agent's performance against defined scenarios. Adapted from n-trax
 8. Write result JSON to `.claude/evals/results/<timestamp>-<name>.json`
 9. Report summary
 
+**Then record the run (v0.339.10), after `run`, `run-all` or `run-split`.** Eval runs are on the review schedule (`engine/review-schedule.yml`, every 90 days), and since v0.339.10 the schedule reads this record and not the file names under `.claude/evals/results/`, where any other dated JSON was read as a run. Run:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/review_schedule.py" --record eval-runner --project-dir .
+```
+
+Without it, session start reports eval runs as past their cadence. A project that ran evals before v0.339.10 has no such record: run the line once, with `--date` set to the day of its last real run.
+
 ### `run-all [category]`
 1. Glob `.claude/evals/scenarios/**/*.yml`
 2. Skip scenarios with `status: retired`

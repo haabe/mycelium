@@ -45,6 +45,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _git_safe
 import _yaml_load  # one loader for every YAML read (v0.339.5)
 
 # NO TIME THRESHOLD. THE FIRST VERSION HAD ONE AND IT WAS BLIND (2026-09-04).
@@ -61,6 +62,7 @@ PREVIEW = 3          # instrument names shown before eliding
 
 
 def _git(root, *args):
+    _git_safe.harden(root)
     r = subprocess.run(("git", "-C", str(root), *args), capture_output=True, text=True, check=False)
     return r.stdout.strip() if r.returncode == 0 else ""
 
