@@ -113,6 +113,7 @@ except ImportError:  # pragma: no cover - dependency is declared framework-wide
     sys.exit(2)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _git_safe
 import _yaml_load  # the C parser when PyYAML has one (0.339.4)
 
 DEFAULT_THRESHOLD = 5
@@ -162,6 +163,7 @@ def _git(project_dir: Path, *args: str) -> str:
     repository with no matching commits. That conflation is the whole class
     this script exists to catch, so it must not appear in the script itself.
     """
+    _git_safe.harden(project_dir)
     try:
         result = subprocess.run(
             ["git", "-C", str(project_dir), *args],

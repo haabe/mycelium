@@ -40,6 +40,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _git_safe
 import _yaml_load  # one loader for every YAML read (v0.339.5)
 
 _DATE = re.compile(r"(\d{4}-\d{2}-\d{2})")
@@ -54,6 +55,7 @@ _TERMINAL_KILL = ("killed", "archived")
 
 def first_source_date(project: Path) -> date | None:
     """Date of the first commit adding a code file outside .claude/ and docs/, or None."""
+    _git_safe.harden(project)
     try:
         out = subprocess.run(
             ["git", "log", "--diff-filter=A", "--format=%ad", "--date=short", "--name-only",

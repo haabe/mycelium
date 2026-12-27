@@ -82,6 +82,29 @@ def test_a_duplicate_key_is_named_as_it_is_written(tmp_path):
     assert "duplicate key 'last_assessed'" in out["reason"]
 
 
+def _components(*ids: str) -> str:
+    return "components:\n" + "".join(
+        f"  - id: {i}\n    name: n\n    provenance:\n      evidence_type: speculation\n"
+        "      evidence_sources: [a note]\n      source_classes: [internal_desk]\n" for i in ids)
+
+
+def test_two_entries_with_one_id_are_named_as_they_are_written(tmp_path):
+    """v0.339.10. The file matches its schema, so until then only the full validator said so."""
+    _write(tmp_path, "canvas/landscape.yml",
+           _components("comp-007", "comp-007"))
+    reply = _run(tmp_path, "canvas/landscape.yml")
+    assert reply, "a duplicate id was written and the check said nothing"
+    reason = json.loads(reply)["reason"]
+    assert reason.count("  - ") == 1, f"the duplicate id is not the only thing reported: {reason}"
+    assert "duplicate id 'comp-007'" in reason
+
+
+def test_ids_that_differ_say_nothing(tmp_path):
+    _write(tmp_path, "canvas/landscape.yml",
+           _components("comp-007", "comp-008"))
+    assert _run(tmp_path, "canvas/landscape.yml") == ""
+
+
 def test_broken_yaml_is_named(tmp_path):
     _write(tmp_path, "canvas/privacy-assessment.yml", "last_assessed: [unclosed\n")
     out = json.loads(_run(tmp_path, "canvas/privacy-assessment.yml"))

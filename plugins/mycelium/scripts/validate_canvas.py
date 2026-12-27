@@ -414,17 +414,42 @@ def collect_trace_graph(canvas_dir: Path | None = None):
         _walk_canvas(data, stem, ctx)
 
         # Per-file ID uniqueness check.
-        seen: dict[str, int] = {}
-        for nid in file_ids:
-            seen[nid] = seen.get(nid, 0) + 1
-        duplicates = sorted(nid for nid, count in seen.items() if count > 1)
-        errors.extend(
-            f"{canvas_path.name} :: duplicate id '{dup}' "
-            f"(appears {seen[dup]}x within file — ids must be unique per canvas)"
-            for dup in duplicates
-        )
+        errors.extend(_duplicate_id_errors(canvas_path.name, file_ids))
 
     return graph, all_ids, errors
+
+
+def _duplicate_id_errors(name: str, file_ids: list[str]) -> list[str]:
+    seen: dict[str, int] = {}
+    for nid in file_ids:
+        seen[nid] = seen.get(nid, 0) + 1
+    return [
+        f"{name} :: duplicate id '{dup}' "
+        f"(appears {seen[dup]}x within file — ids must be unique per canvas)"
+        for dup in sorted(nid for nid, count in seen.items() if count > 1)
+    ]
+
+
+def duplicate_ids_in_file(canvas_path: Path) -> list[str]:
+    """The duplicate-id errors of ONE canvas file, as collect_trace_graph reports them.
+
+    For canvas_write_check.py, which runs on the file just written (v0.339.10). Until then the
+    check at the write reported schema errors and duplicate keys and not two entries with one
+    id, which only the full run found: on the dogfood project a duplicate id sat in the working
+    tree for days (2026-05-15), and a blind reader wrote one on 2026-12-27 and was told nothing.
+    A file that cannot be read or parsed gives [] here; the schema check names that.
+    """
+    try:
+        data = load_yaml(canvas_path)
+    except (yaml.YAMLError, OSError):
+        return []  # SPEAKS: validate_canvas_against_schema reports the unreadable file
+    if not isinstance(data, dict):
+        return []
+    file_ids: list[str] = []
+    ctx = {"stem": canvas_path.stem, "graph": defaultdict(set), "all_ids": set(),
+           "file_ids": file_ids}
+    _walk_canvas(data, canvas_path.stem, ctx)
+    return _duplicate_id_errors(canvas_path.name, file_ids)
 
 
 def validate_diamonds(canvas_dir: Path, registry: Registry) -> list[str]:

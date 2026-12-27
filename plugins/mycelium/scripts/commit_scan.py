@@ -49,8 +49,10 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _git_safe
 import _state_dir
 
+_PLAIN = _git_safe.PLAIN_PATCH  # every call for a patch: no external diff, no text converter
 FOUND = 42          # gitleaks' exit code for "found", set by --exit-code so an error stays distinct
 TIMEOUT = 45        # seconds for one scan; past it the scan "could not run"
 MAX_FALLBACK = 2_000_000   # characters of added lines the fallback list reads
@@ -88,6 +90,7 @@ _MADE = ("commit", "cherry-pick", "revert", "am", "rebase")
 
 def _git(repo: str, *args: str, timeout: int = 15,
          index: str | None = None) -> subprocess.CompletedProcess:
+    _git_safe.harden(repo)  # no command the repository's own config names is run (0.339.10)
     env = {**os.environ, "GIT_OPTIONAL_LOCKS": "0"}  # a hook never takes the index lock
     if index:
         env["GIT_INDEX_FILE"] = index  # a scratch copy: the repository's own index is not touched
@@ -687,6 +690,7 @@ def _gitleaks(repo: str, args: list[str], index: str | None = None) -> tuple[str
     """("clean" | "found" | "error", lines). `found` lines are `file:line (rule)`, never a value."""
     handle, report = tempfile.mkstemp(prefix="mycelium-scan-", suffix=".json")
     os.close(handle)
+    _git_safe.harden(repo)  # gitleaks starts git, and inherits the same overrides
     env = {**os.environ, "GIT_INDEX_FILE": index} if index else None
     try:
         done = subprocess.run(
@@ -747,9 +751,9 @@ def scan_staged(repo: str, wider: bool,
     file contents into git's store that the command's own `git add` is about to write.)
     An add that cannot be replayed exactly as written answers "unfollowed": until 0.337.5 it
     was replayed as `git add -A`, which scanned files the commit would not take."""
-    passes = [(["--pre-commit", "--staged"], ["diff", "--cached", "-U0", "--no-color"])]
+    passes = [(["--pre-commit", "--staged"], ["diff", "--cached", "-U0", "--no-color", *_PLAIN])]
     if wider:
-        passes.append((["--pre-commit"], ["diff", "-U0", "--no-color"]))
+        passes.append((["--pre-commit"], ["diff", "-U0", "--no-color", *_PLAIN]))
     if not adds:
         return _run(repo, passes)
     handle, scratch = tempfile.mkstemp(prefix="mycelium-index-")
@@ -791,21 +795,21 @@ def scan_unpushed(repo: str, words: list[str] | None = None) -> tuple[str, list[
                 tips.append(done.stdout.strip())
     names = ["--branches", "--tags"] + (["--all"] if "--mirror" in (words or []) else [])
     revs = names + tips + ["--not", "--remotes"]
-    passes = [(["--log-opts", " ".join(revs)], ["log", "-p", "-U0", "--no-color", *revs])]
+    passes = [(["--log-opts", " ".join(revs)], ["log", "-p", "-U0", "--no-color", *_PLAIN, *revs])]
     for tip in tips[1:] if tips[:1] == ["HEAD"] else tips:
         # A named commit with two parents (a stash is one) holds lines that a walk of the log
         # shows under neither parent. Read it against its first parent.
         if len(_git(repo, "rev-list", "--parents", "-n", "1", tip).stdout.split()) > len("xy"):
             one = ["--no-walk", "--diff-merges=first-parent", tip]
             passes.append((["--log-opts", " ".join(one)],
-                           ["show", "-U0", "--no-color", "--format=", *one[1:]]))
+                           ["show", "-U0", "--no-color", *_PLAIN, "--format=", *one[1:]]))
     return _run(repo, passes)
 
 
 def scan_commits(repo: str, shas: list[str]) -> tuple[str, list[str]]:
     """The named commits and nothing else."""
     return _run(repo, [(["--log-opts", "--no-walk " + " ".join(shas)],
-                        ["show", "-U0", "--no-color", "--format=", *shas])])
+                        ["show", "-U0", "--no-color", *_PLAIN, "--format=", *shas])])
 
 
 def _run(repo: str, passes: list[tuple[list[str], list[str]]],

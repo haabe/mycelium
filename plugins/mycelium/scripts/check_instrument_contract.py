@@ -86,6 +86,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _git_safe
 import _yaml_load  # the C parser when PyYAML has one (0.339.4)
 
 #: Where instruments live. A single directory, because a checker needs somewhere to
@@ -255,6 +256,7 @@ def _git_original(root: Path, path: Path) -> tuple[str | None, str | None]:
     clone. THAT IS NOT A PASS and callers must not treat it as one: an untracked
     instrument is the habisji failure exactly, and it is reported in its own right.
     """
+    _git_safe.harden(root)
     try:
         rel = str(path.relative_to(root))
         sha = subprocess.run(

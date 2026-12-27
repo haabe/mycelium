@@ -56,6 +56,10 @@ _ANNOTATED = re.compile(
     re.IGNORECASE)
 
 
+#: Lines after the matched one in which a ruling still counts as being about it.
+LOOKAHEAD = 2
+
+
 def _annotated_block(lines, idx, lookback=12):
     """Is this line inside a block that already annotates the claim as ruled-on?
 
@@ -73,8 +77,32 @@ def _annotated_block(lines, idx, lookback=12):
         if not prev.strip():
             break
         if len(prev) - len(prev.lstrip()) < indent and prev.strip().endswith((":", ">-", "|")):
-            return bool(_ANNOTATED.search(prev))
+            if _ANNOTATED.search(prev):
+                return True
+            break  # the block's own opening line: nothing above it is about this claim
         if _ANNOTATED.search(prev):
+            return True
+    # AND THE RULING THAT FOLLOWS THE FIGURE (v0.339.10). A sentence most naturally says the claim
+    # and then what it is worth: "the vendor repeats the forecast that 40% ... which the register
+    # rules an analyst prediction". Folded, the figure is on one line and the ruling on the next,
+    # and until 0.339.10 only the lines before were read, so a claim already caveated was reported
+    # (dogfood 2026-12-21, landscape.yml#comp-231, which blocked a push). Read on for LOOKAHEAD
+    # lines of the same block and no further: a caveat word far down a long block is about
+    # something else, and must not excuse a bare repeat above it.
+    return _ruling_follows(lines, idx, indent)
+
+
+def _ruling_follows(lines, idx, indent):
+    """Does a ruling sit in the LOOKAHEAD lines after this one, inside the same block?"""
+    for ahead in range(1, LOOKAHEAD + 1):
+        j = idx + ahead
+        if j >= len(lines):
+            break
+        nxt = lines[j]
+        if (not nxt.strip() or len(nxt) - len(nxt.lstrip()) < indent
+                or nxt.lstrip().startswith("- ")):  # the next list item is another statement
+            break
+        if _ANNOTATED.search(nxt):
             return True
     return False
 

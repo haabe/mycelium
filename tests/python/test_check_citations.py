@@ -247,3 +247,36 @@ def test_the_lookback_reaches_exactly_lookback_lines(tmp_path):
     lines = ["  DISPUTED:"] + ["  filler"] * 11 + ["  42% of teams"]
     assert m._annotated_block(lines, 12, lookback=12) is True
     assert m._annotated_block(lines, 12, lookback=11) is False
+
+
+# --- a ruling that follows the figure (v0.339.10) ---------------------------------------------
+
+def test_a_ruling_on_the_line_after_the_figure_is_read(tmp_path):
+    """Dogfood 2026-12-21: the caveat came straight after the figure, one folded line down, and
+    the claim was reported and blocked a push. Until 0.339.10 only the lines before were read."""
+    canvas = ("notes: >-\n"
+              "  The vendor repeats the claim that 42% of teams ship faster, which\n"
+              "  the do-not-cite register rules as having no primary source.\n")
+    findings, _, _ = _mod().scan(_project(tmp_path, canvas))
+    assert findings == [], f"the ruling one line down was not read: {findings}"
+
+
+def test_a_caveat_word_far_down_the_block_does_not_excuse_a_bare_repeat(tmp_path):
+    canvas = ("notes: >-\n"
+              "  Research shows 42% of teams ship faster.\n"
+              "  One line about something else.\n"
+              "  A second line about something else.\n"
+              "  A third thing, which is contested.\n")
+    findings, _, _ = _mod().scan(_project(tmp_path, canvas))
+    assert len(findings) == 1, "a caveat three lines down excused the claim"
+
+
+def test_the_lookahead_reaches_exactly_lookahead_lines_and_stays_in_the_block(tmp_path):
+    m = _mod()
+    assert m.LOOKAHEAD == 2
+    assert m._annotated_block(["  42% of teams", "  filler", "  DISPUTED"], 0) is True
+    assert m._annotated_block(["  42% of teams", "  filler", "  filler", "  DISPUTED"], 0) is False
+    assert m._annotated_block(["  42% of teams", "", "  DISPUTED"], 0) is False
+    assert m._annotated_block(["  42% of teams", "next: >-", "  DISPUTED"], 0) is False
+    assert m._annotated_block(["  - 42% of teams", "  - DISPUTED, another item"], 0) is False
+    assert m._annotated_block(["  42% of teams"], 0) is False

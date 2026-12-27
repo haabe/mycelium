@@ -22,7 +22,9 @@ VERBS
             schedule or record that cannot be read is said out loud ("UNREADABLE ... did NOT run"),
             never counted as nothing due.
   --list    the whole schedule with each review's last run and state, for /mycelium:feedback-review.
-  --record  append a run of <id> (today unless --date). An id the schedule does not name exits 1.
+  --record  append a run of <id> (today unless --date). An id the schedule does not name exits 1,
+            and so does one whose row does not read stamps (v0.339.10): it says where that
+            row's last run is read from, and writes nothing.
 
 NEVER RUN. A review with no run on record is due once the project's oldest diamond is older than its
 cadence, or, for a corrections cadence, once that many corrections exist. A project with no diamonds
@@ -229,6 +231,18 @@ def check_line(rows: list[dict]) -> str:
 def _record(root: Path, reviews: list[dict], rid: str, when: str, note: str) -> int:
     if rid not in {r["id"] for r in reviews}:
         print(f"review_schedule: '{rid}' is not in the schedule (engine/review-schedule.yml).",
+              file=sys.stderr)
+        return 1
+    # A STAMP ITS ROW NEVER READS IS REFUSED (v0.339.10). Until then `--record` wrote a line for
+    # any id and printed "recorded", while only a row with `last_run: {stamp: true}` reads that
+    # line: on the dogfood project an eval run was recorded on 2026-12-04 and the review stayed due.
+    row_def = next(r for r in reviews if r["id"] == rid)
+    src = row_def.get("last_run") or {}
+    if not src.get("stamp"):
+        reads = (f"dated files matching {src['files']}" if src.get("files")
+                 else row_def.get("checked_by") or "nothing this script reads")
+        print(f"review_schedule: '{rid}' does not read stamps, so recording a run here would "
+              f"change nothing. Its last run is read from {reads}. Nothing was written.",
               file=sys.stderr)
         return 1
     path = root / RUNS_REL

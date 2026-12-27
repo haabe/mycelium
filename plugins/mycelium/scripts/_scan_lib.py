@@ -35,7 +35,11 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _git_safe
 
 
 def ignored_paths(root: Path) -> set[Path]:
@@ -47,6 +51,7 @@ def ignored_paths(root: Path) -> set[Path]:
     right here: this filter exists to remove noise, and a project without git
     should still get its checks run rather than silently get none.
     """
+    _git_safe.harden(root)
     try:
         out = subprocess.run(
             ["git", "ls-files", "--others", "--ignored", "--exclude-standard",

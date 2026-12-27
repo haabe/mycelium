@@ -105,6 +105,26 @@ def test_record_refuses_an_id_the_schedule_does_not_name(tmp_path):
     assert not (root / ".claude/harness/review-runs.jsonl").exists()
 
 
+def test_record_refuses_a_review_whose_row_does_not_read_stamps(tmp_path, capsys):
+    """v0.339.10. It used to print "recorded" and the review stayed due (dogfood 2026-12-04)."""
+    root = _project(tmp_path)
+    assert _run(root, "--record", "weekly-files")[0] == 1
+    said = capsys.readouterr().err
+    assert "does not read stamps" in said and ".claude/evals/metrics/*.md" in said
+    assert _run(root, "--record", "elsewhere")[0] == 1
+    assert "CHECK 1" in capsys.readouterr().err
+    assert not (root / ".claude/harness/review-runs.jsonl").exists()
+    assert _run(root, "--record", "monthly")[0] == 0
+    assert (root / ".claude/harness/review-runs.jsonl").exists()
+
+
+def test_the_shipped_eval_row_is_not_dated_by_file_names(tmp_path):
+    """v0.339.10. Any dated JSON under .claude/evals/results used to be read as an eval run."""
+    doc = yaml.safe_load((PLUGIN / "engine" / "review-schedule.yml").read_text(encoding="utf-8"))
+    row = next(r for r in doc["reviews"] if r["id"] == "eval-runner")
+    assert row["last_run"] == {"stamp": True}
+
+
 def test_a_run_is_read_from_dated_file_names_and_applies_if_gates_the_review(tmp_path):
     root = _project(tmp_path)
     assert "does not apply" in _rows(root)["weekly-files"]

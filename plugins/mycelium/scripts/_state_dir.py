@@ -38,6 +38,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _git_safe
+
 TEMPLATE = Path(__file__).resolve().parent / "state-gitignore.txt"
 
 
@@ -112,6 +115,7 @@ def ignored_decisions(project_dir: Path) -> tuple[list[str], str]:
     present = [name for name in decision_files() if (state / name).is_file()]
     if not present or shutil.which("git") is None:
         return [], ""
+    _git_safe.harden(project_dir)
     ignored: list[str] = []
     for name in present:
         try:

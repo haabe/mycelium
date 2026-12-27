@@ -694,9 +694,11 @@ def cross_repo_activity(_args):
     # The ASCII Record Separator delimits commits: it survives any content in subject or body.
     delim = "\x1e"
     hits = []
+    import _git_safe  # noqa: PLC0415 - a sibling module, found through the path line above
     for p in paths:
         if not os.path.isdir(os.path.join(p, ".git")):
             continue
+        _git_safe.harden(p)
         try:
             out = subprocess.check_output(
                 ["git", "-C", p, "log", "--since=24 hours ago",

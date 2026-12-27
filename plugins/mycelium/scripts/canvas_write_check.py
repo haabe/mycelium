@@ -60,7 +60,8 @@ def _load_validator():
 
 
 def errors_for(path: Path, vc) -> list[str]:
-    """Schema errors for one file, from validate_canvas's own functions, and its duplicate keys.
+    """Schema errors for one file, from validate_canvas's own functions, its duplicate keys, and
+    (canvas files) its duplicate ids.
 
     Duplicate keys since v0.273.1: YAML keeps the second value and drops the first without a word,
     so the file parses and matches its schema. The full validator reported it; this check, the one
@@ -73,7 +74,9 @@ def errors_for(path: Path, vc) -> list[str]:
         dups = []  # SPEAKS: an unreadable or unparseable file is named by the schema check below
     registry = vc.build_registry()
     if path.parent.name == "canvas":
-        return dups + vc.validate_canvas_against_schema(path, registry)
+        # Two entries with one id, since v0.339.10: the full validator's own check, on this file.
+        return (dups + vc.validate_canvas_against_schema(path, registry)
+                + vc.duplicate_ids_in_file(path))
     found = vc.validate_diamonds(path.parent.parent / "canvas", registry)
     return dups + [e for e in found if f"diamonds/{path.name}" in e]
 

@@ -260,12 +260,52 @@ def test_runtime_dirs_report_manifest_presence_and_absent_dirs_say_nothing(tmp_p
     project = tmp_path / "p"
     (project / ".codex").mkdir(parents=True)
     (project / ".cursor").mkdir()
-    (project / ".cursor" / "hooks.json").write_text("{}")
-    lines = _mod().runtime_manifests(project)
+    m = _mod()
+    (project / ".cursor" / "hooks.json").write_text(_hooks_json(m.RUNNING_ROOT))
+    lines = m.runtime_manifests(project)
     assert len(lines) == 2
     assert any("NO hooks.json" in x and "codex" in x for x in lines)
     assert any("present" in x and "cursor" in x for x in lines)
-    assert _mod().runtime_manifests(tmp_path / "none") == []
+    assert m.runtime_manifests(tmp_path / "none") == []
+
+
+def _hooks_json(root) -> str:
+    return json.dumps({"hooks": {"preToolUse": [
+        {"matcher": "Write", "command": f'bash "{root}/hooks/gate.sh"', "type": "command"}]}})
+
+
+def test_an_installed_file_that_names_a_folder_that_is_gone_is_not_called_installed(tmp_path):
+    """v0.339.10. The installer writes the version folder into the file; after an upgrade and a
+    cache clean-up the scripts it names are gone and exit 127, which a runtime reads as allowed.
+    Until then the file being there was reported as enforcement installed."""
+    project = tmp_path / "p"
+    (project / ".cursor").mkdir(parents=True)
+    gone = tmp_path / "cache" / "haabe-mycelium" / "mycelium" / "0.1.0"
+    (project / ".cursor" / "hooks.json").write_text(_hooks_json(gone))
+    (line,) = _mod().runtime_manifests(project)
+    assert "GONE" in line and str(gone) in line and "present" not in line
+    assert "install-runtime-hooks.sh cursor" in line
+
+
+def test_an_installed_file_that_names_another_version_says_so(tmp_path):
+    project = tmp_path / "p"
+    (project / ".codex").mkdir(parents=True)
+    older = tmp_path / "cache" / "haabe-mycelium" / "mycelium" / "0.1.0"
+    (older / "hooks").mkdir(parents=True)
+    (project / ".codex" / "hooks.json").write_text(_hooks_json(older))
+    (line,) = _mod().runtime_manifests(project)
+    assert "another version" in line and str(older) in line and "present" not in line
+    assert "install-runtime-hooks.sh codex" in line
+
+
+def test_a_hooks_file_with_no_mycelium_hook_is_not_called_installed(tmp_path):
+    project = tmp_path / "p"
+    (project / ".cursor").mkdir(parents=True)
+    for text in ("{}", json.dumps({"hooks": {"preToolUse": [
+            {"command": "bash /opt/tools/hooks/format.sh"}]}})):
+        (project / ".cursor" / "hooks.json").write_text(text)
+        (line,) = _mod().runtime_manifests(project)
+        assert "names NO Mycelium hook" in line and "present" not in line
 
 
 # --- mutation sample 2026-10-11 (seed 20260910): lines no test constrained ----------------

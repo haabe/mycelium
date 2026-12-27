@@ -75,6 +75,7 @@ cd mycelium
 bash plugins/mycelium/hooks/install-runtime-hooks.sh codex "$project_root"
 
 #    Re-run it after every plugin upgrade — the resolved path carries the version.
+#    Hooks of your own in that file are kept (since 0.339.10; before that a re-run removed them).
 
 # 4. Codex does NOT auto-export CLAUDE_PROJECT_DIR. Set it once in your shell:
 #    (add to ~/.zshrc or ~/.bashrc; or wrap each codex invocation)

@@ -76,8 +76,9 @@ from pathlib import Path
 # package, or loaded by file path from tests.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 try:
-    from . import _scan_lib
+    from . import _git_safe, _scan_lib
 except ImportError:  # invoked as a script, or loaded by file path
+    import _git_safe
     import _scan_lib
 
 # A claim that the evidence came from outside. These are the tiers whose whole meaning
@@ -259,6 +260,7 @@ def _self_handles() -> set[str]:
     degrades to "no exclusions" when git is absent. Never fails the scan.
     """
     out: set[str] = set()
+    _git_safe.harden()
     for key in ("user.name", "user.email"):
         try:
             r = subprocess.run(["git", "config", "--get", key],
