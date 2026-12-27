@@ -247,11 +247,12 @@ reviewed:
     `_read_stamp` returns {} for a corrupt stamp file. The stamp is a CACHE of the last
     seen CI run, regenerated on the next successful read; an empty one means "re-fetch",
     never "CI is green".
-- id: ci_signal.py@5859ddb672
+- id: ci_signal.py@a009c92a88
   verdict: accepted
   reason: >-
-    `_run` returns None when the subprocess cannot run (no `gh`, no network, timeout).
-    Every caller treats None as "no signal available" rather than as a passing run.
+    `_ask` (0.339.11; `_run` until then, same judgement) returns None when the git or gh call
+    cannot run (no `gh`, no network, timeout). Every caller treats None as "no signal
+    available" rather than as a passing run. Re-read 2026-12-27 when the handler moved.
 - id: ci_signal.py@7f775b35a4
   verdict: accepted
   reason: >-
@@ -1270,5 +1271,6 @@ reviewed:
   reason: >-
     `_own_drivers` (0.339.10) could not ask git for the repository's own filter names. It says
     so on stderr, naming what was not switched off, unless git is not installed at all, in
-    which case no git call can start anything. The fixed overrides are already in the
-    environment by then. Reviewed 2026-12-27.
+    which case no git call can start anything. The fixed overrides are put in the environment
+    of every call whatever this function returns (0.339.11: `_with_fixed`, before it is
+    asked). Reviewed 2026-12-27.

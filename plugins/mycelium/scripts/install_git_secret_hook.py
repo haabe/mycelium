@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import argparse
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -48,9 +47,9 @@ def hook_path(project_dir: str) -> Path | None:
     # hooks live, so that the hook is written where their commits will run it. `rev-parse
     # --git-path` starts no program (0.339.10; with the override it answered /dev/null).
     try:
-        done = subprocess.run(["git", "-C", project_dir, "rev-parse", "--git-path",
-                               "hooks/pre-commit"], text=True, capture_output=True, check=False,
-                              env=_git_safe.unhardened_env())
+        done = _git_safe.run_with_own_config(
+            ["git", "-C", project_dir, "rev-parse", "--git-path", "hooks/pre-commit"],
+            text=True, capture_output=True, check=False)
     except OSError:
         return None  # SPEAKS: main() says this is not a git repository
     if done.returncode != 0 or not done.stdout.strip():

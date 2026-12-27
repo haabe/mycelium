@@ -60,8 +60,9 @@ export PYTHONSAFEPATH=1
 # hooks call git in the project before and after every shell command. The three overrides below are
 # read by git before any config file, and every program this hook starts inherits them. They are
 # appended after any the caller already set. The filters and diff programs a repository names are
-# blanked by scripts/_git_safe.py, which every script that starts git calls: their names are the
-# repository's to choose, so they have to be read first. That file holds the measurement and the
+# blanked by scripts/_git_safe.py, through which every script that starts git does so: their names
+# are the repository's to choose, so they have to be read first. The list below is the same as
+# FIXED in that file, and the test named here fails when the two differ (v0.339.11). That file holds the measurement and the
 # limits; tests/python/test_git_runs_no_repo_command.py holds both halves.
 # No variable says "already done": one that could be set from outside would switch this off. A
 # second append in a nested hook repeats the same three values, which changes nothing.

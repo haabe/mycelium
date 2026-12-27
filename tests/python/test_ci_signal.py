@@ -46,6 +46,18 @@ def project(tmp_path):
     return tmp_path
 
 
+class _Done:
+    def __init__(self, out):
+        self.returncode, self.stdout = (1, "") if out is None else (0, out)
+
+
+def _stub(mod, monkeypatch, answer):
+    """Stand in for the one place ci_signal starts git and gh (scripts/_git_safe.py `run`,
+    since 0.339.11). `answer(args, cwd)` gives the text, or None for a call that failed."""
+    monkeypatch.setattr(mod._git_safe, "run",
+                        lambda cmd, repo=None, **_k: _Done(answer(list(cmd), repo)))
+
+
 def _wire(mod, monkeypatch, *, head="abc123def456", branch="main", runs=None,
           gh_fails=False, raw=None):
     """Stub the two shell-outs so no test touches git or the network."""
@@ -57,7 +69,7 @@ def _wire(mod, monkeypatch, *, head="abc123def456", branch="main", runs=None,
                 return None
             return raw if raw is not None else json.dumps(runs or [])
         return None
-    monkeypatch.setattr(mod, "_run", fake)
+    _stub(mod, monkeypatch, fake)
 
 
 def _run_of(sha, conclusion="failure", status="completed", rid=999):
@@ -76,7 +88,7 @@ def test_green_build_is_silent(mod, project, monkeypatch):
 def test_a_repo_with_no_workflows_never_calls_out(mod, tmp_path, monkeypatch):
     """Cheapest bail-out first: most repos have no CI and must cost nothing."""
     called = []
-    monkeypatch.setattr(mod, "_run", lambda *a, **k: called.append(a) or None)
+    _stub(mod, monkeypatch, lambda *a, **k: called.append(a) or None)
     assert mod.check(tmp_path) is None
     assert called == [], "made a subprocess call before checking for workflows"
 
@@ -85,7 +97,7 @@ def test_the_opt_out_never_calls_out(mod, project, monkeypatch):
     """MYCELIUM_CI_SIGNAL=off: a project WITH workflows and a red build makes no call at all.
     This is the plugin's one automatic network call, so the switch has to be total."""
     called = []
-    monkeypatch.setattr(mod, "_run", lambda *a, **k: called.append(a) or None)
+    _stub(mod, monkeypatch, lambda *a, **k: called.append(a) or None)
     monkeypatch.setenv("MYCELIUM_CI_SIGNAL", "off")
     assert mod.check(project, fresh_session=True) is None
     assert called == [], "called out despite the opt-out"
@@ -157,7 +169,7 @@ def test_the_rate_limit_suppresses_inside_the_window(mod, project, monkeypatch):
             calls.append(1)
             return json.dumps(_run_of("abc123def456"))
         return None
-    monkeypatch.setattr(mod, "_run", stub)
+    _stub(mod, monkeypatch, stub)
 
     mod.check(project, now=5000)
     assert len(calls) == 1, "first check should hit the network"
@@ -194,7 +206,7 @@ def test_malformed_gh_output_fails_open(mod, project, monkeypatch, raw):
 
 
 def test_git_unavailable_fails_open(mod, project, monkeypatch):
-    monkeypatch.setattr(mod, "_run", lambda *a, **k: None)
+    _stub(mod, monkeypatch, lambda *a, **k: None)
     assert mod.check(project) is None
 
 

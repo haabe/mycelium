@@ -698,14 +698,13 @@ def cross_repo_activity(_args):
     for p in paths:
         if not os.path.isdir(os.path.join(p, ".git")):
             continue
-        _git_safe.harden(p)
         try:
-            out = subprocess.check_output(
+            out = _git_safe.run(
                 ["git", "-C", p, "log", "--since=24 hours ago",
                  f"--format={delim}%h%x09%s%n%B"],
-                stderr=subprocess.DEVNULL,
-                timeout=3,
-            ).decode("utf-8", errors="replace")
+                p, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                timeout=3, check=True,
+            ).stdout.decode("utf-8", errors="replace")
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired, FileNotFoundError):
             continue
         repo_label = os.path.basename(os.path.normpath(p)) or p

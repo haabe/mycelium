@@ -51,12 +51,11 @@ def ignored_paths(root: Path) -> set[Path]:
     right here: this filter exists to remove noise, and a project without git
     should still get its checks run rather than silently get none.
     """
-    _git_safe.harden(root)
     try:
-        out = subprocess.run(
+        out = _git_safe.run(
             ["git", "ls-files", "--others", "--ignored", "--exclude-standard",
              "--directory", "-z"],
-            cwd=root, capture_output=True, text=True, timeout=30, check=False,
+            root, cwd=root, capture_output=True, text=True, timeout=30, check=False,
         )
     except (OSError, subprocess.SubprocessError):
         return set()

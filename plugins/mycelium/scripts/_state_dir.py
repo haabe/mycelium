@@ -115,13 +115,13 @@ def ignored_decisions(project_dir: Path) -> tuple[list[str], str]:
     present = [name for name in decision_files() if (state / name).is_file()]
     if not present or shutil.which("git") is None:
         return [], ""
-    _git_safe.harden(project_dir)
     ignored: list[str] = []
     for name in present:
         try:
-            done = subprocess.run(
+            done = _git_safe.run(
                 ["git", "-C", str(project_dir), "check-ignore", "-v", "--",
-                 f".claude/state/{name}"], capture_output=True, text=True, timeout=5, check=False)
+                 f".claude/state/{name}"], project_dir, capture_output=True, text=True,
+                timeout=5, check=False)
         except (OSError, subprocess.SubprocessError) as e:
             return ignored, (f"Mycelium could not ask git whether .claude/state/{name} is ignored "
                              f"({type(e).__name__}); nothing is known about the files not listed.")

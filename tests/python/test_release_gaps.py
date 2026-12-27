@@ -202,7 +202,7 @@ def test_unreadable_release_list_aborts_rather_than_reporting_no_gaps(
         stdout = ""
         stderr = "gh: could not connect"
 
-    monkeypatch.setattr(rg.subprocess, "run", lambda *a, **k: Failed())
+    monkeypatch.setattr(rg._git_safe, "run", lambda *a, **k: Failed())
     try:
         rg._released_from_gh()
     except SystemExit as e:
@@ -219,7 +219,7 @@ def test_released_from_gh_strips_the_v_prefix(scripts_path, monkeypatch):
         stdout = "v0.86.0\nv0.85.0\n"  # `gh api --jq .[].tag_name`: one tag a line (0.325.2)
         stderr = ""
 
-    monkeypatch.setattr(rg.subprocess, "run", lambda *a, **k: OK())
+    monkeypatch.setattr(rg._git_safe, "run", lambda *a, **k: OK())
     assert rg._released_from_gh() == ["0.86.0", "0.85.0"]
 
 
