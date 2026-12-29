@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: 2026-12-17**
+**Last updated: 2026-12-29**
 
 Mycelium is a plugin for AI coding agents (Claude Code, and also Codex, Cursor, opencode and Mistral Vibe). Data goes out in three cases: one automatic request to GitHub, the requests some skills make to other services when you or your agent run them, and the company that runs your agent's model, which receives what the agent reads. Network activity and Third parties, below, name what is sent and where. The author runs no server for Mycelium and gives out no accounts.
 
@@ -14,7 +14,7 @@ Mycelium is a set of shell hooks, Python scripts and markdown skills, all inside
 
 To do their work the hooks read what the agent is about to do. Before a tool call they read the call itself: the file path and the text being written, and for a shell command the whole command. **Secrets, since 0.323.0.** What the agent writes to a file is no longer scanned for secrets. What it commits and pushes is. Before the agent's `git commit` Mycelium scans what the commit would take, and before its `git push` every commit that is on no remote yet; after any shell command it scans commits the command itself made. Since 0.337.4, when the command runs `git add` before its commit, Mycelium works out what that would stage in a scratch copy of git's index and scans the copy; the copy is a temporary file that is deleted when the scan ends, your repository's own index is not changed, and the contents of the files being added are written into git's object store in your repository, where the command's own `git add` is about to write them. If the commit is then refused, those contents stay in the object store with nothing pointing at them until git's own clean-up removes them; they are in no commit and are not pushed. A commit or push the agent makes inside another command (a release script, a make target, a package manager's version command, a git alias) cannot be read from the command's text, so it is not scanned before it runs: such a commit is scanned afterwards and you are told, and such a push is not scanned. A finding refuses the commit or the push, names the file and line, and never repeats the value. gitleaks does the scanning when it is installed, run with its redact option; its report goes to a temporary file that is deleted when the scan ends. When no scanner is installed Mycelium's own short list runs in its place and you are told once a session that it is the weaker check; one small file in `.claude/state/` (`commit-scan-weak-said`) remembers that it has been said. A commit or push you make in your own terminal is not seen at all, unless you let `/mycelium:setup` install a git hook in that clone. That hook is a pre-commit hook: it scans what you stage for a commit, and it does not look at a push. It scans only when gitleaks is installed; without gitleaks it says the commit was not scanned and lets it through. The text of a shell command is still read for something shaped like a password or a key, and such a command is refused, because a value typed on a command line ends up in logs. The scanner's own ways past a finding (`.gitleaksignore`, `.gitleaks.toml`, a `gitleaks:allow` comment) are yours: the agent cannot add one without you being asked. When you send a prompt a hook reads it, to match a few phrases. When a response ends a hook reads the session's transcript (below). The hooks hold what they read in memory. What is kept of it is listed in the tables below. The same commands, prompts and replies also go to the company that runs your agent's model, as everything in a session does.
 
-Nothing installs itself. `/mycelium:setup` offers to install PyYAML from PyPI into the plugin's own data folder, and does it only if you say yes. The build and release gates need PyYAML to judge a project that uses Mycelium, and refuse rather than allow without it. So does the scope hold, once a delivery cycle has named folders. In a project without Mycelium the hooks do nothing, so neither gate runs. In one that uses Mycelium but has no `.claude/diamonds/active.yml` yet, the release gate has nothing to judge and allows, with or without PyYAML.
+Nothing installs itself. `/mycelium:setup` offers to install PyYAML from PyPI into the plugin's own data folder (and, since 0.339.12, jsonschema and referencing with it, for the check of your canvas against its schemas), and does it only if you say yes. The build and release gates need PyYAML to judge a project that uses Mycelium, and refuse rather than allow without it. So does the scope hold, once a delivery cycle has named folders. In a project without Mycelium the hooks do nothing, so neither gate runs. In one that uses Mycelium but has no `.claude/diamonds/active.yml` yet, the release gate has nothing to judge and allows, with or without PyYAML.
 
 ## Where your data lives
 
@@ -94,13 +94,26 @@ There is one automatic network call, and it goes to GitHub on your behalf. If yo
 
 The other requests are made when a skill runs. You can start a skill, and so can your agent, when it judges that the skill fits (until 0.339.1 this page said only you could):
 
-- **`/mycelium:setup`**: the PyYAML install from PyPI, if you accept it.
+- **`/mycelium:setup`**: the install from PyPI, if you accept it: PyYAML, and since 0.339.12 jsonschema and referencing, which the canvas check needs.
 - **`/mycelium:metrics-pull`**: fetches metrics from services you have configured yourself (for example GitHub, Plausible, or Stripe) with your own credentials, and asks Hacker News's search API (hn.algolia.com) for mentions of your repository by name. Each credential is used to sign in to the service it belongs to, and is never written to logs or reports. For a source Mycelium has no instructions for yet, your agent looks up that service's documentation online.
 - **`/mycelium:canvas-health`**: checks that the links cited in your canvas and docs still resolve, by requesting each one, at most once every 14 days. No credentials are sent.
 - **`/mycelium:theory-fidelity`**: uses your agent's own web search and fetch tools to check sources.
 - **`/mycelium:canvas-sync`**: runs `git pull` on your repository.
 - **`/mycelium:migrate-from-legacy`**: for a project that still has the old, copied-in install. It runs the `upgrade.sh` that install left in your project, and that script can download Mycelium's files from GitHub with `npx degit` (`npx` may fetch `degit` itself from the npm registry).
 - **`/mycelium:a11y-check`**: may suggest accessibility tools (`npx axe`, `lighthouse`, `pa11y`) for you to run; it does not run them itself.
+
+**The hosts, by name (since 0.339.12).** The plugin's manifest for Claude Code (`.claude-plugin/plugin.json`, under `network.hosts`) lists the hosts the requests above go to where the host is fixed. The list declares; it allows and blocks nothing.
+
+| Host | Which request |
+|---|---|
+| `api.github.com` | The automatic CI check and `/mycelium:metrics-pull`'s GitHub source, both through `gh`; `scripts/release_gaps.py` |
+| `github.com` | `/mycelium:canvas-sync`'s `git pull` when your remote is GitHub; the download `/mycelium:migrate-from-legacy` can make |
+| `codeload.github.com` | The same download: GitHub serves a repository's archive from this host |
+| `registry.npmjs.org` | `npx` fetching `degit` for that download |
+| `pypi.org`, `files.pythonhosted.org` | The install `/mycelium:setup` offers (PyYAML, and since 0.339.12 jsonschema and referencing) |
+| `hn.algolia.com` | `/mycelium:metrics-pull`'s search for mentions of your repository |
+
+Four kinds of request have no fixed host and so are not on the list: a metrics service you configured yourself other than GitHub, the links your canvas and docs cite (`/mycelium:canvas-health`), whatever your agent's own web search and fetch reach for `/mycelium:theory-fidelity` or a new metrics source, and a git remote that is not GitHub.
 
 Two scripts are run by no hook or skill. `integrations/opencode/check-tool-calling.py`, which you run by hand, sends a short test prompt to the Ollama server named in `OLLAMA_HOST` (your own machine unless you set another). `scripts/release_gaps.py`, part of Mycelium's own release checks, asks GitHub for a repository's releases through `gh`.
 

@@ -37,7 +37,7 @@ it judges that the skill fits.
   days, to check that it still resolves.
 - `/mycelium:theory-fidelity` has your agent search the web and fetch pages to check sources.
 - `/mycelium:canvas-sync` runs `git pull` on your repository.
-- `/mycelium:setup` installs PyYAML from PyPI, if you accept.
+- `/mycelium:setup` installs PyYAML, jsonschema and referencing from PyPI, if you accept.
 - `/mycelium:migrate-from-legacy`, for a project with the old copied-in install, runs that install's
   own script, which can download Mycelium's files from GitHub with `npx degit`.
 

@@ -58,8 +58,8 @@ def python_line(own: str) -> str:
     return (f"On this machine `python3` has no PyYAML, and Mycelium's own Python is {own}. "
             "Wherever a Mycelium file tells you to run one of its scripts with `python3`, run it "
             "with that path in place of `python3`: the scripts read YAML and fail without it. "
-            "(`validate_canvas.py` also needs jsonschema and referencing, which that environment "
-            "does not hold; it says so when it runs.)")
+            "(`validate_canvas.py` also needs jsonschema and referencing; where that environment "
+            "lacks them it says so when it runs, and `/mycelium:setup` adds them.)")
 
 
 def split(text: str, root: str, own_python: str = "") -> list[str]:

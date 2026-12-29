@@ -15,7 +15,8 @@ Two jobs, both read-only. Nothing here writes a file.
 Both status forms print ONE JSON object, `mycelium.intake-status/v1`, for another tool to read.
 
 WHY THE SCHEMA IS INTERPRETED HERE AND NOT WITH `jsonschema`. The environment /mycelium:setup
-creates holds PyYAML only, so a check that needed `jsonschema` would not run where the import runs.
+creates is only sure to hold PyYAML (jsonschema is added since 0.339.12 where the Python is 3.10
+or newer), so a check that needed `jsonschema` would not run everywhere the import runs.
 `_validate` reads the schema file and applies the keywords that file uses; a keyword it does not
 know is an error, not a pass, so the schema cannot grow past this reader unnoticed.
 tests/python/test_intake.py runs both on the same files and requires the same verdict.

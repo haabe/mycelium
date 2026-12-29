@@ -361,8 +361,10 @@ interpreter start per hook call, and only where the environment exists). With no
 `session-start.sh` says once that the canvas was not read (`CANVAS NOT READ`), where until 0.337.9
 it reported an assessment and a measurement as never made, and `contract-part.sh` names the
 environment's Python to the agent where the hooks fell back to it, for the scripts the skills
-call. The environment holds PyYAML only: `validate_canvas.py` also needs jsonschema and
-referencing, and says so when they are missing. `git` and `gh` are optional: the hooks that use them carry on without them. One hook
+call. `validate_canvas.py` also needs jsonschema and referencing. Since 0.339.12 setup installs
+those two as well, in a second step that fails on a Python older than 3.10; an environment
+created before 0.339.12, or on such a Python, holds PyYAML only, and the script says so when
+they are missing. `git` and `gh` are optional: the hooks that use them carry on without them. One hook
 sends data over the network: `ci-signal` (Stop, SessionStart) sends the repository and branch name to
 GitHub, through the user's own `gh` login, and asks for the latest CI result; `MYCELIUM_CI_SIGNAL=off`
 turns it off. What the other hooks return to the agent goes to the company that runs its model, as
