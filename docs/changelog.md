@@ -2,7 +2,106 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-27.
+**Last updated**: 2026-12-29.
+
+## v0.339.12 - three fix-shaped findings from the open list are fixed, and the manifest names the hosts the plugin reaches: setup installs what the canvas check needs, the security review asks about data rules and spend, and the trust document no longer says tag wrapping works reliably
+
+**2026-12-29.** Three findings that had been on the dogfood project's list of open findings
+since 2026-12-03 and 2026-12-05. Each had one obvious repair; the other open findings are choices
+between alternatives and are not touched here. Two skills, one harness document, the hooks
+README, one sentence of the operating contract's interpreter line and one comment changed; one
+test file is new.
+
+### 1. Setup installs what the canvas check needs
+
+`/mycelium:setup` created Mycelium's own Python environment with PyYAML alone.
+`validate_canvas.py`, which the write-time canvas check calls and several skills tell the agent
+to run, also imports jsonschema and referencing. On a machine whose `python3` had no packages, setup reported
+PyYAML installed and the first skill that validated the canvas failed on "jsonschema not
+installed" (dogfood, 2026-12-04 and 2026-12-05). The pages said the environment did not hold the
+two packages; nothing installed them.
+
+Setup now:
+
+- checks the `python3` on the PATH and Mycelium's own environment for all three modules, and
+  prints for each which are missing;
+- installs PyYAML first, as before, and then jsonschema 4.26.0 and referencing 0.37.0 in a
+  **second step**. Those two versions need Python 3.10 or newer and macOS ships 3.9. In one
+  step, a failure there would have left the environment without PyYAML, which the safety gates
+  need. The skill says what to tell the person when the second step fails, and not to report the
+  environment as ready for the validator;
+- says what to do in the case the environment does not help: a `python3` that has PyYAML and
+  lacks the other two. The hooks keep using that `python3`, so the person is told the command
+  for their own Python and it is not run unasked.
+
+An environment created before 0.339.12 holds PyYAML only; running setup again adds the rest.
+The contract's interpreter line and the hooks README say the same.
+
+`tests/python/test_setup_installs_what_the_validator_needs.py` holds the pins in the skill to
+`requirements-ci.txt`, holds the check to the modules the validator imports, and fails if
+PyYAML shares an install line with the other two.
+
+**Alternative not taken:** an older jsonschema that supports Python 3.9. It would be a version
+CI does not test. **Also not taken:** making every hook fall back to Mycelium's environment
+when `python3` lacks jsonschema; that adds two imports to each hook call to serve one script.
+
+**Not shown:** the install running, on any machine. No test downloads a package.
+
+### 2. The security review asks about data rules, a second account and spend
+
+`/mycelium:security-review` carried "Authorization checked on EVERY request" and a rate-limit
+line. Neither names what answers when the product's own server code is not in the path: a hosted
+database the page talks to directly, with a key that is public by design. A new section, **Hosted
+data and paid services**, has three lines and its own row in the scope table, so it is applied
+or recorded as `n/a` like every other section:
+
+- every table or collection the browser's key can reach has a per-row rule;
+- a second account was used to try to read and to change the first account's data, and its own
+  role or plan;
+- every API that bills by use has a spend cap or hard quota at the provider, and its key is not
+  in the page.
+
+These are the failures reported for products built with coding agents in late 2026. The reports
+are sellers' and researchers' samples and not a measured rate, and the skill says so.
+
+**Not shown:** a review run with the new lines.
+
+### 3. The trust document no longer says tag wrapping works reliably
+
+`harness/security-trust.md` said frontier models "reliably weight" tag-bounded directives over
+instructions inside content, and its sources cited about 1% attack success. That figure is for
+attacks written in advance. Anthropic's Claude Opus 5.5 system card gives 1.0% on a static
+benchmark and 54.61% under an attacker trained on the scenarios (11.13% with injection probes).
+The document now drops "reliably", gives both figures together with the source and the date it
+was read, and says that a tool call made on untrusted content needs a check outside the model.
+
+**Not shown:** the card was read on 2026-12-03 for the dogfood project's security sweep and was
+not opened again for this release. It is a vendor measuring its own model.
+
+### 4. The manifest names the hosts the plugin reaches
+
+`claude plugin validate --profile directory` passed on 0.339.11 and printed two lines: it could
+not read which hosts the hooks and skills reach, and `plugin.json` declared none. The manifest
+reference says `network.hosts` lists "the hosts your plugin reaches" and that the field "doesn't
+allow or block any host". `.claude-plugin/plugin.json` now declares the seven hosts that have a
+fixed name: `api.github.com`, `github.com`, `codeload.github.com`, `registry.npmjs.org`,
+`pypi.org`, `files.pythonhosted.org` and `hn.algolia.com`. PRIVACY.md has a table of them with the
+request each belongs to, and names the four kinds of request that have no fixed host and so
+cannot be listed (a metrics service the person configured, the links a canvas cites, the agent's
+own web search, a git remote that is not GitHub). The plugin's README and PRIVACY.md also say
+that setup's install now includes jsonschema and referencing.
+
+`tests/python/test_declared_hosts_match_privacy.py` fails when a host is in one list and not
+the other.
+
+**Why now:** Anthropic's plugin directory has refused every version since 0.339.0 with a
+finding that names no file ("Listing says local-only, but data is sent out"). Support, asked
+whether the missing declaration could be behind it, answered that they could not find
+documentation saying the review reads the field, could not promise it clears the finding, and
+called it "a low-risk change to try". The declaration is true whether or not it helps there.
+
+**Not shown:** whether the directory's review reads the field. The root `plugin.json` follows
+another schema and is left without it.
 
 ## v0.339.11 - four places where a later edit could weaken what 0.339.10 shipped, with no test failing, are closed
 
