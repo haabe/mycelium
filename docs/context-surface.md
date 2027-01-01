@@ -3,7 +3,7 @@
 **Audience**: practitioners + evaluators wanting to understand what the agent has access to mid-session, and operators auditing Mycelium against transparency expectations.
 **Time to read**: 8 min.
 **Last updated**: 2026-12-17.
-**Hook surface reviewed:** 2026-12-29 (digest efa2745b628e)
+**Hook surface reviewed:** 2027-01-01 (digest ef5de189363e)
 
 This document answers a question the audit (`/xai-check` on `svc-mycelium`, 2026-05-04) flagged as a Stage 2 partial: **"What data does the agent see when it makes a recommendation under Mycelium?"** Today the answer is distributed across many files. This is the consolidated map.
 
@@ -113,7 +113,7 @@ The full table, per runtime, is `plugins/mycelium/hooks/README.md`. The ones tha
 | `shell-safety-guard.sh` | Every shell command | Warns on shell traps that mislead about exit status or quoting; since 0.326.0 refuses two shapes the warning did not stop (a multi-file edit that can half-apply, a pipeline gating a commit or push), each with a one-line rewrite. Since 0.335.0 it ignores quoted text and quoted heredoc bodies, as its first rules always did, and in zsh warns on an unquoted glob in an option value and on a word starting with `=` |
 | `contract-part.sh` (four handlers) | Session start | Injects the operating contract, one part per handler, each under the 10,000-character hook cap; part 1 names Mycelium's own Python where the hooks fell back to it |
 | `session-start.sh` | Session start | Wraps quoted canvas text as `<untrusted_user_content>`; emits one NEXT ITEM; since 0.322.2 one `DECISION FILE NOT IN GIT` line when a decision file under `.claude/state/` is ignored by that folder's ignore file; since 0.329.0 one `SCHEDULED REVIEWS DUE` line naming each review past its cadence in `engine/review-schedule.yml`; since 0.339.6 one `CHECKS DID NOT REPORT` line naming each check that printed no report (since 0.339.7 the work-recording and solution-leaf checks say in their own reminder which file they could not read, and are not on that line for it), and `BVSSH CANVAS NOT READ`, `METRICS CANVAS NOT READ`, `CANVAS FILES NOT READ`, `HUMAN TASKS NOT READ` for a file that could not be read, where it used to print nothing or "never assessed"; since 0.337.0 one line naming canonical records past 256 KB, more than one Read call takes (`scripts/check_record_size.py`), only when one is |
-| `next-action-check.sh` | Stop | Blocks the end of a framework turn (a skill the agent ran or the person typed) until it ends on one `Next:` line that cites its trigger as `(per: <source>)` |
+| `next-action-check.sh` | Stop | Blocks the end of a framework turn (a skill the agent ran or the person typed) until it ends on one `Next:` line that cites its trigger as `(per: <source>)`, or on a question to the person (0.339.13) |
 | `next-item-repeat.sh` | Stop | Repeats the NEXT ITEM once if nothing followed it |
 | `bash-state-guard.sh stop` | Stop | Since 0.336.0: compares, puts back and reports what a shell command whose after half never ran (one the Monitor tool starts) did to the off-switch files and the diamonds file |
 | `reflexion-gate.sh` | Bash/tool failures | Prompts the agent to diagnose before retrying; logs the time, exit code and program name, never the command (0.318.0); since 0.339.6 the prompt says so when that line could not be written, because a firing that is not on the log is never raised again as unanswered |

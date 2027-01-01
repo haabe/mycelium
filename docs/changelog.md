@@ -2,7 +2,92 @@
 
 **Audience**: operators upgrading + practitioners tracking what changed.
 **Time to read**: 10 min.
-**Last updated**: 2026-12-29.
+**Last updated**: 2027-01-01.
+
+## v0.339.13 - a turn that ends on a question to the person is no longer blocked, and the corrections file setup has just created is no longer a change to re-read
+
+**2027-01-01.** Two refusals that a first run of `/mycelium:start` met on the installed 0.339.12,
+in a project other than the dogfood one. Both refused something the skill had told the agent to
+do. One Python module, two hooks, one sentence of the operating contract, two skill paragraphs
+and three documents changed; two test files gained cases.
+
+### 1. A question to the person is a next action
+
+`hooks/next-action-check.sh` blocks the end of a turn in which a Mycelium skill ran when the
+last message has no line beginning `Next:`. The interview asks one question per turn and waits.
+Its first turn ended on the scope question ("is this a solo hobby, a solo product, or a team
+product?") and was blocked. The agent added `Next: answer the scope question ...`, which repeated
+the question directly above it, and every later interview turn would have met the same block.
+
+This is the third skill to meet it. `diamond-assess` step 0 and `diamond-progress` step 1b each
+carry a paragraph, added after earlier blocks, that tells the agent to write a `Next:` line
+repeating the question it has just asked. Those were repairs in the skill; the cause was in the
+check, which did not count a question as a next action although contract rule 12 lists "a
+question to answer" as one.
+
+The check now lets a turn through when **the last non-empty line of the last message holds a
+sentence that ends in a question mark** (closing quotes, brackets and emphasis after the mark
+are allowed; a mark inside a link or a code span is not a question). Everything else is as it
+was: a turn with no `Next:` line and no closing question is blocked, and a `Next:` line is
+blocked once when it carries no `(per: <source>)`, also when a question follows it.
+
+- `engine/agent-operating-contract.md`, rule 12: a turn that stops to ask the person something
+  ends on that question and needs no `Next:` line.
+- `skills/diamond-assess/SKILL.md` step 0 and `skills/diamond-progress/SKILL.md` step 1b: the
+  paragraph now says to end the turn on the question and to put nothing after it.
+- `hooks/README.md`, `docs/ai-system-card.md`, `docs/context-surface.md` and the hook's own
+  header say what the check lets through.
+- The block's message no longer offers "a question to answer" as a form of the `Next:` line,
+  and says that a closing question needs no line.
+
+**What this gives up, said plainly.** Until now the cheapest way to end a framework turn was
+one line with a citation. Now a turn can also end on any question, an idle "shall I go on?"
+included, with no citation. That is not a dead end, which is what the check is for, but it is
+a weaker ending than a named action with its source, and nothing measures how often it will be
+chosen. `.claude/state/` keeps a line per block, so the count of blocks can be compared before
+and after; the count of question endings is not logged.
+
+`tests/bash/test_next_action_check.sh` gains six cases. Three were blocked on 0.339.12 and pass
+now: the scope question as the first run met it, a question followed by a short request on the
+same line, and a question inside quotes and emphasis. Three are controls that block before and
+after: a question above a closing statement, a question mark inside a link, and a closing
+question under a `Next:` line with no citation. One existing case ended its message on
+"Commit?" to show that a typed command starts a framework turn; it now ends on a statement,
+since a closing question no longer blocks.
+
+### 2. The corrections file setup creates is not a change to re-read
+
+`hooks/gate.sh` keeps the hash of `.claude/memory/corrections.md` in the preflight stamp and,
+since 0.334.1, refuses a call when the file's hash differs and the read log shows no read since
+the change. On a project that has no `corrections.md` yet, preflight writes `none` as the hash.
+`/mycelium:setup` step 3 then creates the file, with its starter text, and says that
+Read-before-Write does not apply to files that do not exist yet. The gate saw `none` against a
+real hash and refused setup's next three writes (`patterns.md`, `decision-log.md`,
+`warnings-log.md`) with "corrections.md changed after it was last read", until the agent read
+the file it had written seconds before.
+
+A stamp whose hash is `none` now takes the hash of a file created since, and the call goes on.
+There was no earlier text for the agent to have missed. A change made after that is refused
+until the file is read, exactly as before. The stamp is rewritten by a new part,
+`stamp-take-hash`, which shares its code with the rewrite the read check already did; if the
+part fails, the gate goes on to its ordinary check.
+
+`tests/python/test_gate_corrections_reread.py` gains two cases: a file created after a stamp
+that says `none` does not refuse the next write (red on 0.339.12), and a change made to that
+file afterwards is refused until it is read (a control).
+
+### Not changed
+
+The same report noted that `CLAUDE_PLUGIN_ROOT` in the person's shell pointed at a development
+checkout while the skill had loaded from the plugin cache. That is a setting on that machine,
+made on purpose; nothing in the plugin sets it.
+
+### Shown and not shown
+
+Shown: the two test files above, with the new cases; the full gates as run for the pull request.
+Not shown: a first run of `/mycelium:start` on the installed 0.339.13; the Stop check on Codex
+and Cursor, which pass no transcript and where the check reports that it could not run; how
+often agents will now end a turn on a question where a named action would have served better.
 
 ## v0.339.12 - three fix-shaped findings from the open list are fixed, and the manifest names the hosts the plugin reaches: setup installs what the canvas check needs, the security review asks about data rules and spend, and the trust document no longer says tag wrapping works reliably
 

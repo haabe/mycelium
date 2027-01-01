@@ -128,6 +128,47 @@ def test_control_no_read_log_keeps_the_refuse_once_then_retry_behaviour(tmp_path
     assert _bash(tmp_path, "git status").returncode == 0
 
 
+def _project_without_corrections(root: Path) -> Path:
+    """A project as /mycelium:setup finds it: no corrections.md when preflight stamps."""
+    for d in ("canvas", "memory", "state"):
+        (root / ".claude" / d).mkdir(parents=True, exist_ok=True)
+    (root / ".claude" / "state" / "read-log.jsonl").write_text("")
+    subprocess.run(["bash", str(PREFLIGHT)], input="", capture_output=True, text=True,
+                   env=_env(root), check=True, timeout=120)
+    assert json.loads(_stamp(root).read_text())["corrections_hash"] == "none"
+    return root / ".claude" / "memory" / "corrections.md"
+
+
+def _write(root: Path, rel: str) -> subprocess.CompletedProcess:
+    payload = json.dumps({"tool_name": "Write", "session_id": "s1", "tool_use_id": "toolu_2",
+                          "tool_input": {"file_path": str(root / rel), "content": "# x\n"}})
+    return subprocess.run(["bash", str(GATE)], input=payload, capture_output=True, text=True,
+                          env=_env(root), check=False, timeout=120)
+
+
+def test_a_corrections_file_created_since_the_stamp_is_not_a_change_to_reread(tmp_path):
+    """RED ON 0.339.12: setup created corrections.md and its next starter-file writes were
+    refused with "changed after it was last read" (a first run, 2027-01-01)."""
+    corrections = _project_without_corrections(tmp_path)
+    corrections.write_text("# Project corrections\n\nEmpty until the first correction lands.\n")
+    done = _write(tmp_path, ".claude/memory/patterns.md")
+    assert done.returncode == 0, done.stderr
+    assert json.loads(_stamp(tmp_path).read_text())["corrections_hash"] != "none"
+
+
+def test_control_a_change_after_the_file_was_created_still_needs_a_read(tmp_path):
+    """The new file's hash is taken once. What is written to it afterwards is a change."""
+    corrections = _project_without_corrections(tmp_path)
+    corrections.write_text("# Project corrections\n")
+    assert _write(tmp_path, ".claude/memory/patterns.md").returncode == 0
+    _change(corrections)
+    refused = _write(tmp_path, ".claude/memory/patterns.md")
+    assert refused.returncode == 2
+    assert "Read it" in refused.stderr
+    _read(tmp_path, corrections)
+    assert _write(tmp_path, ".claude/memory/patterns.md").returncode == 0
+
+
 def test_control_an_unchanged_file_is_not_refused(tmp_path):
     _project(tmp_path)
     assert _bash(tmp_path, "git status").returncode == 0
