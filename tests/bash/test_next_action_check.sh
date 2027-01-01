@@ -120,7 +120,7 @@ test_per_elsewhere_in_message_does_not_count() {
 }
 
 test_slash_command_turn_is_checked() {
-    local tr; tr=$(_cmd_transcript "Audit written. Commit?")
+    local tr; tr=$(_cmd_transcript "Audit written. The commit is next.")
     local out; out=$(_run "$tr" false); rm -f "$tr"
     assert_contains "$out" '"decision": "block"' "a turn started by a typed /mycelium: command is a framework turn"
     assert_contains "$out" "mycelium:xai-check" "the reason names the typed command"
@@ -142,6 +142,52 @@ test_meta_entry_does_not_reset_the_turn() {
     assert_contains "$out" '"decision": "block"' "an injected meta entry does not hide the skill that ran earlier in the turn"
 }
 
+# A QUESTION IS A NEXT ACTION (0.339.13). RED ON 0.339.12: each of the two turns below was blocked,
+# the first being the interview's scope question as a first run met it on 2027-01-01.
+test_a_turn_that_ends_on_a_question_passes() {
+    local tr; tr=$(_transcript "mycelium:start" $'I will ask one line about the project and 4 short questions.\n\nFirst, so the bars fit the project: is this a solo hobby, a solo product, or a team product?')
+    local out; out=$(_run "$tr" false); rm -f "$tr"
+    assert_eq "" "$out" "a turn whose last line is a question to the person needs no Next: line"
+}
+
+test_a_question_followed_by_a_short_request_passes() {
+    local tr; tr=$(_transcript "mycelium:interview" $'1. Test the biggest assumption\n2. Build a prototype\n\nSomething else? Tell me what.')
+    local out; out=$(_run "$tr" false); rm -f "$tr"
+    assert_eq "" "$out" "the last line holds a question, so the turn is not a dead end"
+}
+
+test_a_question_in_emphasis_or_quotes_passes() {
+    local tr; tr=$(_transcript "mycelium:diamond-assess" $'Before I check the gates:\n\n> **"Where do you think this diamond stands?"**')
+    local out; out=$(_run "$tr" false); rm -f "$tr"
+    assert_eq "" "$out" "closing quotes and emphasis after the question mark do not hide it"
+}
+
+# CONTROLS: green on 0.339.12 too. A question that is not the last line, and a question mark
+# that ends no sentence, leave the turn without a next action.
+test_a_question_above_the_last_line_still_blocks() {
+    local tr; tr=$(_transcript "mycelium:start" $'Is this a solo hobby?\n\nI have written the files.')
+    local out; out=$(_run "$tr" false); rm -f "$tr"
+    assert_contains "$out" '"decision": "block"' "the turn ends on a statement, so the question above it does not count"
+}
+
+test_a_question_mark_inside_a_link_still_blocks() {
+    local tr; tr=$(_transcript "mycelium:start" 'The brief is at https://example.org/page?tab=brief and is saved.')
+    local out; out=$(_run "$tr" false); rm -f "$tr"
+    assert_contains "$out" '"decision": "block"' "a question mark inside a link is not a question"
+}
+
+test_a_question_with_an_uncited_next_line_still_blocks() {
+    local tr; tr=$(_transcript "mycelium:start" $'Next: run /mycelium:assumption-test.\n\nShall I?')
+    local out; out=$(_run "$tr" false); rm -f "$tr"
+    assert_contains "$out" '"decision": "block"' "a Next: line is held to its citation even when a question follows it"
+}
+
+run_test test_a_turn_that_ends_on_a_question_passes
+run_test test_a_question_followed_by_a_short_request_passes
+run_test test_a_question_in_emphasis_or_quotes_passes
+run_test test_a_question_above_the_last_line_still_blocks
+run_test test_a_question_mark_inside_a_link_still_blocks
+run_test test_a_question_with_an_uncited_next_line_still_blocks
 run_test test_blocks_next_line_without_per
 run_test test_per_elsewhere_in_message_does_not_count
 run_test test_slash_command_turn_is_checked

@@ -230,6 +230,17 @@ if [ -f "$CORRECTIONS_FILE" ] && [ -f "$STAMP_FILE" ]; then
   # since on a runtime with no Read tool it is the only way to read it. The next prompt's
   # preflight also re-stamps, as before. A project with no read log, or a check that cannot run,
   # keeps the old behaviour, and the message says that the read could not be seen.
+  # A FILE CREATED SINCE THE STAMP HAS NO EARLIER TEXT TO HAVE MISSED (0.339.13). The stamp says
+  # `none` when the project had no corrections.md at the last preflight. /mycelium:setup then
+  # creates the file, and until 0.339.13 the gate read that as "changed after it was last read"
+  # and refused setup's next three starter-file writes until the agent read the file it had just
+  # written (a first run on the installed 0.339.12, 2027-01-01). The stamp takes the new file's
+  # hash and the call goes on. A later change to the file is checked as before.
+  if [ "$STAMP_HASH" = "none" ] && [ "$CURRENT_HASH" != "unknown" ]; then
+    if [ "$(python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" stamp-take-hash "$STAMP_FILE" "$CURRENT_HASH" 2>/dev/null || echo "")" = "taken" ]; then
+      STAMP_HASH="$CURRENT_HASH"
+    fi
+  fi
   if [ "$CURRENT_HASH" != "unknown" ] && [ -n "$STAMP_HASH" ] && [ "$CURRENT_HASH" != "$STAMP_HASH" ]; then
     # nolog, unread, or read (and then the stamp carries the new hash): tool_hook_parts.py.
     _G3_SEEN="$(python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/part.py" corrections-read-since-change "$PROJECT_DIR" "$CORRECTIONS_FILE" "$STAMP_FILE" "$CURRENT_HASH" 2>/dev/null || echo "error")"

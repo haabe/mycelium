@@ -34,6 +34,11 @@
 # so a message that still lacks the line after one correction is let through
 # rather than looped.
 #
+# A QUESTION IS A NEXT ACTION (0.339.13). A turn whose last line is a question to the person is
+# let through without a Next: line: the person has something to answer, so it is not a dead end.
+# Until then the interview, which ends each of its first turns on one question, was blocked at
+# every one of them, and the line the agent added could only repeat the question.
+#
 # PERSON OVERRIDE. MYCELIUM_NEXT_ACTION_CHECK=off disables it. The contract is
 # "unskippable by the agent, deliberately overridable by the person"; an
 # environment variable is the person's lever, not the agent's.

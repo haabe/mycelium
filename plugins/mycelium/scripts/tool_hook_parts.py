@@ -468,7 +468,6 @@ def corrections_read_since_change(args):
     change; `read` after writing the new hash into the stamp (its times kept, in one step).
     Any failure ends the part without printing and the hook reads `error`.
     """
-    import tempfile  # noqa: PLC0415 - only the path that rewrites the stamp needs it
     project, cfile, stamp, new_hash = args[0:4]
     log = os.path.join(project, ".claude", "state", "read-log.jsonl")
     if not os.path.isfile(log):
@@ -477,6 +476,13 @@ def corrections_read_since_change(args):
     if not _read_since(log, project, os.path.realpath(cfile), os.stat(cfile).st_mtime):
         print("unread")
         return
+    _stamp_take_hash(stamp, new_hash)
+    print("read")
+
+
+def _stamp_take_hash(stamp, new_hash):
+    """Write the new corrections hash into the stamp, its times kept, in one step."""
+    import tempfile  # noqa: PLC0415 - only the paths that rewrite the stamp need it
     with open(stamp) as fh:
         d = json.load(fh)
     d["corrections_hash"] = new_hash
@@ -486,7 +492,15 @@ def corrections_read_since_change(args):
         json.dump(d, fh, indent=2)
     os.utime(tmp, (st.st_atime, st.st_mtime))
     os.replace(tmp, stamp)
-    print("read")
+
+
+@part("stamp-take-hash")
+def stamp_take_hash(args):
+    """gate.sh: the stamp was written when the project had no corrections.md, and the file has
+    been created since. The stamp takes its hash. Prints `taken`; any failure ends the part
+    without printing and the hook goes on to its ordinary check."""
+    _stamp_take_hash(args[0], args[1])
+    print("taken")
 
 
 # ---------------------------------------------------------------------------
@@ -599,6 +613,10 @@ def next_item_repeat(args):
 CMD = re.compile(r"<command-name>/(mycelium:[\w-]+)</command-name>")
 NEXT = re.compile(r"(?im)^\s*(\*\*)?next:.*$")
 PER = re.compile(r"\(per[:\s][^)]+\)", re.IGNORECASE)
+# A sentence that ends in a question mark: the mark, then closing quotes, brackets or emphasis,
+# then a space or the end of the line. The mark inside a URL or a code span is followed by
+# neither, so `page?tab=1` is not a question.
+QUESTION = re.compile(r"\?[\"'\u201d\u2019\u00bb)\]*_`]*(?:\s|$)")
 
 
 def _blocks(content, kind):
@@ -654,15 +672,37 @@ def _skill_and_text(turn):
     return ran_skill, last_text
 
 
+def ends_on_question(text):
+    """True when the last non-empty line of the message holds a sentence ending in `?`."""
+    for line in reversed((text or "").splitlines()):
+        if line.strip():
+            return bool(QUESTION.search(line))
+    return False
+
+
 def next_action_verdict(last_text, ran_skill):
-    """None when the turn ends on a `Next:` line that cites its trigger, else (outcome, reason)."""
+    """None when the turn ends on a `Next:` line that cites its trigger, or on a question put to
+    the person, else (outcome, reason).
+
+    A QUESTION IS A NEXT ACTION (0.339.13). Until then a turn that stopped to ask the person
+    something was blocked unless it also carried a `Next:` line, and the line could only repeat
+    the question above it. Three skills met that: diamond-assess and diamond-progress were each
+    given a paragraph telling the agent to add the line, and then the interview, which ends
+    each of its first turns on one question, was blocked at the scope question on the installed
+    0.339.12 (a first run in another project, 2027-01-01). The person has something to answer,
+    so the turn is not a dead end. A `Next:` line, when there is one, is still held to its
+    citation.
+    """
     next_line = NEXT.search(last_text or "")
     if not next_line:
+        if ends_on_question(last_text):
+            return None
         return "blocked", (
             "Mycelium next-action check (Downe P10, hooks/next-action-check.sh): this turn ran "
             f"/{ran_skill} and the last message names no next action. End the turn with exactly "
-            "one line, 'Next: <one action> (per: <source>)' (a skill to run, a question to answer, "
-            "or 'Next: nothing until <event>'), with what it rests on. One line, then stop.")
+            "one line, 'Next: <one action> (per: <source>)' (a skill to run, or 'Next: nothing "
+            "until <event>'), with what it rests on. One line, then stop. A turn whose last line "
+            "is a question to the person needs no such line.")
     # Contract rule 4 asks for the trigger of a non-trivial move as (per: <source>). The Next:
     # line IS the turn's one recommended move, so the citation is required there (0.311.0).
     if PER.search(next_line.group(0)):
